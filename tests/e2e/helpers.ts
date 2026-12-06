@@ -117,19 +117,58 @@ export async function stagePoint(page: Page, x: number, y: number): Promise<{ x:
   return { x: box.x + x * scale, y: box.y + y * scale };
 }
 
-/** True if the markers layer (2nd Konva canvas) has something drawn at a logical point. */
-export async function markerDrawnAt(page: Page, x: number, y: number): Promise<boolean> {
+/** Konva layers of the editor stage, bottom to top. */
+export const LAYER = { backdrop: 0, annotations: 1, markers: 2 } as const;
+
+/** RGBA of a logical stage point on one layer's canvas. */
+export async function pixelAt(page: Page, layer: number, x: number, y: number): Promise<number[]> {
   return page.evaluate(
-    ([lx, ly, stageWidth]) => {
+    ([index, lx, ly, stageWidth]) => {
       const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-testid="stage"] canvas');
-      const layer = canvases[1];
-      const ctx = layer?.getContext('2d');
-      if (!layer || !ctx) return false;
-      const ratio = layer.width / stageWidth;
-      const pixel = ctx.getImageData(Math.round(lx * ratio), Math.round(ly * ratio), 1, 1).data;
-      return (pixel[3] ?? 0) > 200;
+      const canvas = canvases[index];
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return [0, 0, 0, 0];
+      const ratio = canvas.width / stageWidth;
+      return [...ctx.getImageData(Math.round(lx * ratio), Math.round(ly * ratio), 1, 1).data];
     },
-    [x, y, STAGE_WIDTH] as const,
+    [layer, x, y, STAGE_WIDTH] as const,
+  );
+}
+
+/** True if a layer has something opaque drawn at a logical point. */
+export async function drawnAt(page: Page, layer: number, x: number, y: number): Promise<boolean> {
+  return ((await pixelAt(page, layer, x, y))[3] ?? 0) > 200;
+}
+
+/** True if the markers layer has something drawn at a logical point. */
+export function markerDrawnAt(page: Page, x: number, y: number): Promise<boolean> {
+  return drawnAt(page, LAYER.markers, x, y);
+}
+
+/** Number of opaque pixels of a layer inside a logical rectangle (sampled every few units). */
+export async function opaquePixelsIn(
+  page: Page,
+  layer: number,
+  rect: { x: number; y: number; w: number; h: number },
+): Promise<number> {
+  return page.evaluate(
+    ([index, r, stageWidth]) => {
+      const canvases = document.querySelectorAll<HTMLCanvasElement>('[data-testid="stage"] canvas');
+      const canvas = canvases[index];
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return 0;
+      const ratio = canvas.width / stageWidth;
+      const data = ctx.getImageData(
+        Math.round(r.x * ratio),
+        Math.round(r.y * ratio),
+        Math.max(1, Math.round(r.w * ratio)),
+        Math.max(1, Math.round(r.h * ratio)),
+      ).data;
+      let count = 0;
+      for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 200) count++;
+      return count;
+    },
+    [layer, rect, STAGE_WIDTH] as const,
   );
 }
 

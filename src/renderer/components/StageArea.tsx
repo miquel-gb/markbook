@@ -1,6 +1,7 @@
 import type { DragEvent } from 'react';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import { EditorCanvas } from '../canvas/EditorCanvas';
+import { AnnotationBar } from './AnnotationBar';
 import { PERSON_DRAG_MIME } from '../canvas/dnd';
 import { useElementSize } from '../hooks/useElementSize';
 import { format, t } from '../i18n';
@@ -8,6 +9,8 @@ import { selectCurrentPage, useSongStore } from '../store/songStore';
 import { useUiStore } from '../store/uiStore';
 
 const PADDING = 24;
+/** Strip under the stage for the annotation properties bar (always reserved, so the stage never jumps). */
+const BAR_STRIP = 48;
 
 /** Fits a 16:9 width into a box. */
 export function fitStageWidth(boxWidth: number, boxHeight: number): number {
@@ -20,7 +23,7 @@ export function fitStageWidth(boxWidth: number, boxHeight: number): number {
 export function StageArea() {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const hasPage = useSongStore((s) => selectCurrentPage(s) !== undefined);
-  const width = fitStageWidth(size.width, size.height);
+  const width = fitStageWidth(size.width, size.height - BAR_STRIP);
   const scale = width / STAGE_WIDTH;
 
   const onDragOver = (e: DragEvent<HTMLDivElement>): void => {
@@ -49,14 +52,19 @@ export function StageArea() {
       className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-app"
     >
       {hasPage && width > 0 && (
-        <div
-          className="relative overflow-hidden rounded-lg border border-line"
-          data-testid="stage"
-          onDragOver={onDragOver}
-          onDrop={onDrop}
-        >
-          <EditorCanvas width={width} />
-          <SelectionBar />
+        <div className="flex flex-col items-center">
+          <div
+            className="relative overflow-hidden rounded-lg border border-line"
+            data-testid="stage"
+            onDragOver={onDragOver}
+            onDrop={onDrop}
+          >
+            <EditorCanvas width={width} />
+            <SelectionBar />
+          </div>
+          <div className="flex items-end justify-center" style={{ height: BAR_STRIP }}>
+            <AnnotationBar />
+          </div>
         </div>
       )}
     </main>

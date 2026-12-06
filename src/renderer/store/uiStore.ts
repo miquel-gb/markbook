@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { ID, Marker } from '@shared/model/types';
+import type { Annotation, ID, Marker, ShapeKind } from '@shared/model/types';
+import { type AnnotationStyle, DEFAULT_ANNOTATION_STYLE } from '@shared/ops/annotations';
 import { useSongStore } from './songStore';
 
 export type MainView = 'editor' | 'cast' | 'settings';
@@ -23,8 +24,14 @@ export interface UiState {
   selectedPersonIds: ID[];
   /** Pages selected in the pages panel (the current page is always included). */
   selectedPageIds: ID[];
-  /** Markers copied with Ctrl+C, pasted with Ctrl+V on any page. */
-  clipboard: Marker[];
+  /** Annotations selected on the current page. */
+  selectedAnnotationIds: ID[];
+  /** Look of the next annotation drawn (last style used). */
+  annotationStyle: AnnotationStyle;
+  /** What the shape tool (R) draws. */
+  shapeKind: ShapeKind;
+  /** Items copied with Ctrl+C, pasted with Ctrl+V on any page. */
+  clipboard: Clipboard;
   setView: (view: MainView) => void;
   setTool: (tool: Tool) => void;
   toggleSidebar: () => void;
@@ -33,8 +40,22 @@ export interface UiState {
   setFocusZone: (zone: FocusZone) => void;
   setSelectedPersons: (ids: ID[]) => void;
   setSelectedPages: (ids: ID[]) => void;
-  setClipboard: (markers: Marker[]) => void;
+  setSelectedAnnotations: (ids: ID[]) => void;
+  /** Replaces the whole stage selection (people and annotations). */
+  setSelection: (personIds: ID[], annotationIds: ID[]) => void;
+  setAnnotationStyle: (patch: Partial<AnnotationStyle>) => void;
+  setShapeKind: (kind: ShapeKind) => void;
+  setClipboard: (clipboard: Clipboard) => void;
 }
+
+export interface Clipboard {
+  markers: Marker[];
+  annotations: Annotation[];
+  /** Page the items were copied from (pasted annotations are offset when pasting there). */
+  sourcePageId: ID | null;
+}
+
+export const EMPTY_CLIPBOARD: Clipboard = { markers: [], annotations: [], sourcePageId: null };
 
 export const useUiStore = create<UiState>()(
   persist(
@@ -48,7 +69,10 @@ export const useUiStore = create<UiState>()(
       focusZone: 'stage',
       selectedPersonIds: [],
       selectedPageIds: [],
-      clipboard: [],
+      selectedAnnotationIds: [],
+      annotationStyle: DEFAULT_ANNOTATION_STYLE,
+      shapeKind: 'rect',
+      clipboard: EMPTY_CLIPBOARD,
       setView: (view) => set({ view }),
       setTool: (tool) => set({ tool }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
@@ -57,6 +81,11 @@ export const useUiStore = create<UiState>()(
       setFocusZone: (focusZone) => set({ focusZone }),
       setSelectedPersons: (selectedPersonIds) => set({ selectedPersonIds }),
       setSelectedPages: (selectedPageIds) => set({ selectedPageIds }),
+      setSelectedAnnotations: (selectedAnnotationIds) => set({ selectedAnnotationIds }),
+      setSelection: (selectedPersonIds, selectedAnnotationIds) =>
+        set({ selectedPersonIds, selectedAnnotationIds }),
+      setAnnotationStyle: (patch) => set((s) => ({ annotationStyle: { ...s.annotationStyle, ...patch } })),
+      setShapeKind: (shapeKind) => set({ shapeKind }),
       setClipboard: (clipboard) => set({ clipboard }),
     }),
     {
@@ -68,6 +97,8 @@ export const useUiStore = create<UiState>()(
         sidebarOpen: s.sidebarOpen,
         sidebarTab: s.sidebarTab,
         ghostEnabled: s.ghostEnabled,
+        annotationStyle: s.annotationStyle,
+        shapeKind: s.shapeKind,
       }),
     },
   ),
@@ -81,6 +112,7 @@ useSongStore.subscribe((state, prev) => {
     const keepPages = ui.selectedPageIds.includes(state.currentPageId) && ui.selectedPageIds.length > 1;
     useUiStore.setState({
       selectedPersonIds: [],
+      selectedAnnotationIds: [],
       ...(keepPages ? {} : { selectedPageIds: [state.currentPageId] }),
     });
   }

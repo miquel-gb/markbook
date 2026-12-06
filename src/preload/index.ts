@@ -24,6 +24,7 @@ const api: CoreoApi = {
   clearRecovery: () => invoke('recovery:clear'),
   setDocumentState: (state) => invoke('window:setDocumentState', state),
   confirmClose: () => invoke('window:confirmClose'),
+  pickImage: (path) => (path === undefined ? invoke('image:pick') : invoke('image:pick', path)),
   getPathForFile: (file) => webUtils.getPathForFile(file),
   onCloseRequested: (listener) => subscribe('app:closeRequested', listener),
   onOpenFile: (listener) => subscribe('app:openFile', listener),

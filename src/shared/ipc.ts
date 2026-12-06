@@ -3,7 +3,7 @@
  * Every invoke channel lists its argument tuple and its resolved result;
  * events (main → renderer) list their payload tuple.
  */
-import type { Song } from './model/types';
+import type { Asset, Song } from './model/types';
 import type { RepairCode, SongFileError } from './schema/songFile';
 
 export interface AppInfo {
@@ -37,6 +37,14 @@ export type SaveSongResult =
   | { status: 'cancelled' }
   | { status: 'error'; path: string; error: FileError };
 
+export type ImageErrorCode = 'unsupportedImage' | 'imageTooLarge' | 'readFailed';
+
+/** An image picked to use as a background (not yet part of the song: the renderer gives it an id). */
+export type PickImageResult =
+  | { status: 'ok'; image: Omit<Asset, 'id'> }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; error: { code: ImageErrorCode; details?: string } };
+
 export interface RecentFile {
   path: string;
   title: string;
@@ -69,6 +77,8 @@ export interface IpcContract {
   'recovery:clear': { args: []; result: void };
   'window:setDocumentState': { args: [state: DocumentState]; result: void };
   'window:confirmClose': { args: []; result: void };
+  /** Shows the open dialog for an image (or reads `path`, e.g. a dropped file). */
+  'image:pick': { args: [path?: string]; result: PickImageResult };
 }
 
 export interface IpcEvents {
@@ -96,6 +106,7 @@ export interface CoreoApi {
   clearRecovery(): Promise<void>;
   setDocumentState(state: DocumentState): Promise<void>;
   confirmClose(): Promise<void>;
+  pickImage(path?: string): Promise<PickImageResult>;
   /** Absolute path of a file dropped on the window (empty string if it has none). */
   getPathForFile(file: File): string;
   onCloseRequested(listener: () => void): () => void;

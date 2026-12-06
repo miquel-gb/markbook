@@ -8,11 +8,14 @@ import type {
   IpcEvents,
   IpcResult,
   OpenSongResult,
+  PickImageResult,
   SaveSongResult,
 } from '@shared/ipc';
+import { IMAGE_MIME_TYPES } from '@shared/backgrounds';
 import { SONG_FILE_EXTENSION } from '@shared/schema/songFile';
 import type { RecentFiles } from './files/recent';
 import type { RecoveryStore } from './files/recovery';
+import { readImageFile } from './files/images';
 import { fileNameForTitle, hasSongExtension, readSongFile, writeSongFile } from './files/songFiles';
 import { confirmClose } from './window';
 
@@ -92,6 +95,23 @@ async function saveSong(ctx: MainContext, request: IpcArgs<'file:save'>[0]): Pro
   return { status: 'ok', path, savedAt: result.savedAt };
 }
 
+async function pickImage(ctx: MainContext, requestedPath?: string): Promise<PickImageResult> {
+  let path = requestedPath;
+  if (!path) {
+    const win = ctx.getWindow();
+    const options = {
+      title: es.nativeDialogs.imageTitle,
+      filters: [{ name: es.nativeDialogs.imageFilter, extensions: Object.keys(IMAGE_MIME_TYPES) }],
+      properties: ['openFile' as const],
+    };
+    const choice = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    path = choice.filePaths[0];
+    if (choice.canceled || !path) return { status: 'cancelled' };
+  }
+  const result = await readImageFile(path);
+  return result.ok ? { status: 'ok', image: result.image } : { status: 'error', path, error: result.error };
+}
+
 export function registerIpcHandlers(ctx: MainContext): void {
   handle('app:getInfo', () => ({
     version: app.getVersion(),
@@ -112,6 +132,7 @@ export function registerIpcHandlers(ctx: MainContext): void {
     win.setDocumentEdited(dirty);
     win.setRepresentedFilename(path ?? '');
   });
+  handle('image:pick', (path) => pickImage(ctx, path));
   handle('window:confirmClose', () => {
     const win = ctx.getWindow();
     if (win) confirmClose(win);

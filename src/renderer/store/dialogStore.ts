@@ -35,6 +35,9 @@ interface DialogState {
   request: DialogRequest | null;
   personDialog: PersonDialogState | null;
   newSongDialog: boolean;
+  /** Page whose own background is being edited. */
+  pageBackgroundDialog: ID | null;
+  setPageBackgroundDialog: (pageId: ID | null) => void;
   openPersonDialog: (state: PersonDialogState) => void;
   closePersonDialog: () => void;
   setNewSongDialog: (open: boolean) => void;
@@ -46,6 +49,8 @@ export const useDialogStore = create<DialogState>()((set, get) => ({
   request: null,
   personDialog: null,
   newSongDialog: false,
+  pageBackgroundDialog: null,
+  setPageBackgroundDialog: (pageBackgroundDialog) => set({ pageBackgroundDialog }),
   openPersonDialog: (personDialog) => set({ personDialog }),
   closePersonDialog: () => set({ personDialog: null }),
   setNewSongDialog: (newSongDialog) => set({ newSongDialog }),
@@ -117,5 +122,5 @@ export function askText(options: TextPromptOptions): Promise<string | null> {
 /** True while any modal dialog is open (keyboard shortcuts are then disabled). */
 export function isAnyDialogOpen(): boolean {
   const s = useDialogStore.getState();
-  return s.request !== null || s.personDialog !== null || s.newSongDialog;
+  return s.request !== null || s.personDialog !== null || s.newSongDialog || s.pageBackgroundDialog !== null;
 }

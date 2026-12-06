@@ -1,6 +1,9 @@
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { Search, Upload } from 'lucide-react';
+import { assetDataUrl } from '@shared/backgrounds';
+import { setSongBackground } from '@shared/ops/settings';
 import { createSong, type FirstPageMode } from '@shared/ops/song';
+import { type PickedBackground, pickBackgroundImage } from '../backgroundActions';
 import { startNewDocument } from '../documentActions';
 import { format, t } from '../i18n';
 import { useDialogStore } from '../store/dialogStore';
@@ -9,7 +12,7 @@ import { PersonAvatar } from './PersonAvatar';
 import { Button, Modal } from './ui/Modal';
 import { Switch } from './ui/Switch';
 
-type BackgroundChoice = 'black' | 'grid';
+type BackgroundChoice = 'black' | 'grid' | 'image';
 
 function normalize(s: string): string {
   return s
@@ -32,6 +35,7 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
   const source = useSongStore((s) => s.song);
   const [title, setTitle] = useState('');
   const [background, setBackground] = useState<BackgroundChoice>('black');
+  const [image, setImage] = useState<PickedBackground | null>(null);
   const [firstPage, setFirstPage] = useState<FirstPageMode>('defaultCastRow');
   const [selected, setSelected] = useState(() => new Set(source.people.map((p) => p.id)));
   const [defaults, setDefaults] = useState(() => new Set(source.defaultPersonIds));
@@ -52,6 +56,14 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
     return next;
   };
 
+  const uploadImage = async (): Promise<void> => {
+    const picked = await pickBackgroundImage(image?.background);
+    if (picked) {
+      setImage(picked);
+      setBackground('image');
+    }
+  };
+
   const create = async (): Promise<void> => {
     if (!title.trim()) {
       setShowErrors(true);
@@ -66,8 +78,10 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
       stageFrontLabel: t.stage.defaultFrontLabel,
     });
     song.settings.showGrid = background === 'grid';
+    const withBackground =
+      background === 'image' && image ? setSongBackground(song, image.background, image.asset) : song;
     onClose();
-    await startNewDocument(song);
+    await startNewDocument(withBackground);
   };
 
   return (
@@ -133,14 +147,21 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
                 />
               </BackgroundOption>
               <BackgroundOption
-                label={n.backgroundUpload}
-                active={false}
-                disabled
-                hint={n.backgroundUploadSoon}
+                label={image ? image.asset.name : n.backgroundUpload}
+                active={background === 'image'}
+                onClick={() => void uploadImage()}
               >
-                <span className="flex h-full w-full items-center justify-center rounded bg-raised text-muted">
-                  <Upload size={16} />
-                </span>
+                {image ? (
+                  <img
+                    src={assetDataUrl(image.asset)}
+                    alt=""
+                    className="h-full w-full rounded bg-black object-contain"
+                  />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center rounded bg-raised text-muted">
+                    <Upload size={16} />
+                  </span>
+                )}
               </BackgroundOption>
             </div>
             <p className="mt-2 text-[12px] text-faint">{n.backgroundHint}</p>

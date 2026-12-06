@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import Konva from 'konva';
-import { Layer, Line, Rect, Text } from 'react-konva';
+import { Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
+import { fitImageRect } from '@shared/backgrounds';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
-import type { Background, Page, Person, SongSettings } from '@shared/model/types';
+import type { Asset, Background, Page, Person, SongSettings } from '@shared/model/types';
+import { AnnotationNode } from './AnnotationNode';
 import { CANVAS_FONT } from './fonts';
 import { MarkerNode } from './MarkerNode';
+import { imageSize, useAssetImage } from './useAssetImage';
 
 export type SceneDetail = 'full' | 'thumbnail';
 
@@ -13,6 +16,8 @@ export interface PageSceneProps {
   pageNumber: number;
   people: readonly Person[];
   settings: SongSettings;
+  /** Embedded images (backgrounds). */
+  assets: readonly Asset[];
   detail: SceneDetail;
 }
 
@@ -25,12 +30,21 @@ const NUMBER_FONT_SIZE = 96;
 const NUMBER_POS = { x: 44, y: 36 };
 
 /** Content of one page, drawn in logical 1920×1080 units. The parent Stage applies the scale. */
-export function PageScene({ page, pageNumber, people, settings, detail }: PageSceneProps) {
+export function PageScene({ page, pageNumber, people, settings, assets, detail }: PageSceneProps) {
   const peopleById = usePeopleById(people);
   return (
     <>
       <Layer listening={false}>
-        <StageBackdrop page={page} pageNumber={pageNumber} settings={settings} detail={detail} />
+        <StageBackdrop
+          page={page}
+          pageNumber={pageNumber}
+          settings={settings}
+          assets={assets}
+          detail={detail}
+        />
+        {page.annotations.map((a) => (
+          <AnnotationNode key={a.id} annotation={a} />
+        ))}
       </Layer>
       <Layer listening={false}>
         {page.markers.map((m) => {
@@ -61,16 +75,17 @@ export interface StageBackdropProps {
   page: Page;
   pageNumber: number;
   settings: SongSettings;
+  assets: readonly Asset[];
   detail: SceneDetail;
 }
 
 /** Everything under the markers: background, grid, centre line, front label and page heading. */
-export function StageBackdrop({ page, pageNumber, settings, detail }: StageBackdropProps) {
+export function StageBackdrop({ page, pageNumber, settings, assets, detail }: StageBackdropProps) {
   const full = detail === 'full';
   const background = page.backgroundOverride ?? settings.background;
   return (
     <>
-      <BackgroundRect background={background} />
+      <BackgroundRect background={background} assets={assets} />
       {full && settings.showGrid && <Grid size={settings.gridSize} />}
       {full && (
         <Line
@@ -98,10 +113,22 @@ export function StageBackdrop({ page, pageNumber, settings, detail }: StageBackd
   );
 }
 
-function BackgroundRect({ background }: { background: Background }) {
-  // Image backgrounds arrive in phase 4; until then they render as black.
+function BackgroundRect({ background, assets }: { background: Background; assets: readonly Asset[] }) {
+  const asset = background.kind === 'image' ? assets.find((a) => a.id === background.assetId) : undefined;
+  const image = useAssetImage(asset);
   const color = background.kind === 'color' ? background.color : '#000000';
-  return <Rect x={0} y={0} width={STAGE_WIDTH} height={STAGE_HEIGHT} fill={color} />;
+  let picture = null;
+  if (background.kind === 'image' && image) {
+    const size = imageSize(image);
+    const rect = fitImageRect(size.width, size.height, background.fit);
+    picture = <KonvaImage image={image} {...rect} opacity={background.opacity} />;
+  }
+  return (
+    <>
+      <Rect x={0} y={0} width={STAGE_WIDTH} height={STAGE_HEIGHT} fill={color} />
+      {picture}
+    </>
+  );
 }
 
 function Grid({ size }: { size: number }) {

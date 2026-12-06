@@ -1,10 +1,11 @@
 import { type DragEvent, type MouseEvent, memo, useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { ID, Page, Person, SongSettings } from '@shared/model/types';
+import type { Asset, ID, Page, Person, SongSettings } from '@shared/model/types';
 import { addPage, deletePages, duplicatePages, insertPageBefore, selectedPagesInOrder } from '../actions';
 import { PAGE_DRAG_MIME } from '../canvas/dnd';
 import { PageCanvas } from '../canvas/PageCanvas';
 import { format, t } from '../i18n';
+import { useDialogStore } from '../store/dialogStore';
 import { useSongStore } from '../store/songStore';
 import { useUiStore } from '../store/uiStore';
 import { ContextMenu, type MenuEntry } from './ui/ContextMenu';
@@ -21,6 +22,7 @@ export function PagesPanel() {
   const pages = useSongStore((s) => s.song.pages);
   const people = useSongStore((s) => s.song.people);
   const settings = useSongStore((s) => s.song.settings);
+  const assets = useSongStore((s) => s.song.assets);
   const currentPageId = useSongStore((s) => s.currentPageId);
   const selectedPageIds = useUiStore((s) => s.selectedPageIds);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -108,6 +110,11 @@ export function PagesPanel() {
         onSelect: () => duplicatePages(ids),
       },
       { label: t.pages.menu.rename, disabled: many, onSelect: () => setRenamingId(pageId) },
+      {
+        label: t.pages.menu.background,
+        disabled: many,
+        onSelect: () => useDialogStore.getState().setPageBackgroundDialog(pageId),
+      },
       'separator',
       {
         label: many ? format(t.pages.menu.deleteMany, { count: ids.length }) : t.pages.menu.delete,
@@ -148,6 +155,7 @@ export function PagesPanel() {
               index={index}
               people={people}
               settings={settings}
+              assets={assets}
               current={page.id === currentPageId}
               selected={selected.has(page.id)}
               renaming={renamingId === page.id}
@@ -195,6 +203,7 @@ interface PageItemProps {
   index: number;
   people: readonly Person[];
   settings: SongSettings;
+  assets: readonly Asset[];
   current: boolean;
   selected: boolean;
   renaming: boolean;
@@ -236,6 +245,7 @@ const PageItem = memo(function PageItem(props: PageItemProps) {
             pageNumber={index + 1}
             people={props.people}
             settings={props.settings}
+            assets={props.assets}
             detail="thumbnail"
           />
         </span>

@@ -1,6 +1,22 @@
 import { create, useStore } from 'zustand';
 import { temporal, type TemporalState } from 'zundo';
-import type { ID, Marker, Page, Person, Song } from '@shared/model/types';
+import type { Annotation, Asset, Background, ID, Marker, Page, Person, Song } from '@shared/model/types';
+import {
+  addAnnotations,
+  type AnnotationStylePatch,
+  removeAnnotations,
+  reorderAnnotations,
+  replaceAnnotation,
+  type StackOrder,
+  styleAnnotations,
+  translateAnnotations,
+} from '@shared/ops/annotations';
+import {
+  type SettingsPatch,
+  setPageBackground,
+  setSongBackground,
+  updateSettings,
+} from '@shared/ops/settings';
 import { createSong } from '@shared/ops/song';
 import {
   addPageAfter,
@@ -54,6 +70,22 @@ export interface SongActions {
   updatePerson: (personId: ID, patch: PersonPatch, isDefault?: boolean) => void;
   removePerson: (personId: ID) => void;
   setPersonDefault: (personId: ID, isDefault: boolean) => void;
+  addAnnotations: (annotations: readonly Annotation[]) => void;
+  /** Replaces an annotation of the current page (geometry or text edits). */
+  replaceAnnotation: (annotation: Annotation) => void;
+  styleAnnotations: (ids: readonly ID[], patch: AnnotationStylePatch) => void;
+  reorderAnnotations: (ids: readonly ID[], order: StackOrder) => void;
+  /** Moves people (to absolute positions) and annotations (by a delta) as one undo step. */
+  moveSelection: (moves: readonly MarkerMove[], annotationIds: readonly ID[], dx: number, dy: number) => void;
+  /** Keyboard nudge of people and annotations (consecutive nudges are one undo step). */
+  nudgeSelection: (personIds: readonly ID[], annotationIds: readonly ID[], dx: number, dy: number) => void;
+  removeSelection: (personIds: readonly ID[], annotationIds: readonly ID[]) => void;
+  /** Pastes markers and annotations on the current page as one undo step. */
+  pasteItems: (markers: readonly Marker[], annotations: readonly Annotation[]) => void;
+  updateSettings: (patch: SettingsPatch) => void;
+  setSongBackground: (background: Background, asset?: Asset) => void;
+  /** null = use the song background again. */
+  setPageBackground: (pageId: ID, background: Background | null, asset?: Asset) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -159,6 +191,42 @@ export const useSongStore = create<SongState>()(
           }),
         removePerson: (personId) => mutate((s) => removePerson(s, personId)),
         setPersonDefault: (personId, isDefault) => mutate((s) => setPersonDefault(s, personId, isDefault)),
+
+        addAnnotations: (annotations) => mutate((s) => addAnnotations(s, current(), annotations)),
+        replaceAnnotation: (annotation) => mutate((s) => replaceAnnotation(s, current(), annotation)),
+        styleAnnotations: (ids, patch) => mutate((s) => styleAnnotations(s, current(), ids, patch)),
+        reorderAnnotations: (ids, order) => mutate((s) => reorderAnnotations(s, current(), ids, order)),
+        moveSelection: (moves, annotationIds, dx, dy) =>
+          mutate((s) =>
+            translateAnnotations(moveMarkers(s, current(), moves), current(), annotationIds, dx, dy),
+          ),
+        nudgeSelection: (personIds, annotationIds, dx, dy) =>
+          mutate(
+            (s) =>
+              translateAnnotations(
+                nudgeMarkers(s, current(), personIds, dx, dy),
+                current(),
+                annotationIds,
+                dx,
+                dy,
+              ),
+            `nudge:${current()}`,
+          ),
+        removeSelection: (personIds, annotationIds) =>
+          mutate((s) => removeAnnotations(removeMarkers(s, current(), personIds), current(), annotationIds)),
+        pasteItems: (markers, annotations) =>
+          mutate((s) => addAnnotations(placeMarkers(s, current(), markers), current(), annotations)),
+
+        // Sliders and colour pickers send many changes: those to the same fields are one undo step.
+        updateSettings: (patch) =>
+          mutate((s) => updateSettings(s, patch), `settings:${Object.keys(patch).sort().join(',')}`),
+        setSongBackground: (background, asset) =>
+          mutate((s) => setSongBackground(s, background, asset), asset ? undefined : 'background:song'),
+        setPageBackground: (pageId, background, asset) =>
+          mutate(
+            (s) => setPageBackground(s, pageId, background, asset),
+            asset ? undefined : `background:${pageId}`,
+          ),
 
         undo: () => {
           resetCoalescing();

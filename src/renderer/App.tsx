@@ -1,15 +1,15 @@
 import { NewSongDialogHost } from './components/NewSongDialog';
+import { PageBackgroundDialogHost } from './components/PageBackgroundDialog';
 import { PersonDialogHost } from './components/PersonDialog';
 import { TopBar } from './components/TopBar';
 import { RequestDialog } from './components/ui/RequestDialog';
-import { t } from './i18n';
 import { useDocumentLifecycle } from './hooks/useDocumentLifecycle';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useFileStore } from './store/fileStore';
 import { useUiStore } from './store/uiStore';
 import { CastView } from './views/CastView';
 import { EditorView } from './views/EditorView';
-import { PlaceholderView } from './views/PlaceholderView';
+import { SettingsView } from './views/SettingsView';
 
 export function App() {
   const view = useUiStore((s) => s.view);
@@ -24,8 +24,9 @@ export function App() {
           <TopBar />
           {view === 'editor' && <EditorView />}
           {view === 'cast' && <CastView />}
-          {view === 'settings' && <PlaceholderView title={t.nav.settings} />}
+          {view === 'settings' && <SettingsView />}
           <PersonDialogHost />
+          <PageBackgroundDialogHost />
           <NewSongDialogHost />
         </>
       )}

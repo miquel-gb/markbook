@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import {
+  Circle,
+  Grid3x3,
   Layers,
   MousePointer2,
   MoveUpRight,
@@ -30,6 +32,8 @@ export function Toolbar() {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const ghostEnabled = useUiStore((s) => s.ghostEnabled);
   const toggleGhost = useUiStore((s) => s.toggleGhost);
+  const showGrid = useSongStore((s) => s.song.settings.showGrid);
+  const shapeKind = useUiStore((s) => s.shapeKind);
   const canUndo = useHistory((h) => h.pastStates.length > 0);
   const canRedo = useHistory((h) => h.futureStates.length > 0);
   const undo = useSongStore((s) => s.undo);
@@ -44,7 +48,7 @@ export function Toolbar() {
           active={tool === item.id}
           onClick={() => setTool(item.id)}
         >
-          {item.icon}
+          {item.id === 'rect' && shapeKind === 'ellipse' ? <Circle size={16} /> : item.icon}
         </IconButton>
       ))}
 
@@ -70,6 +74,18 @@ export function Toolbar() {
       >
         <Layers size={14} />
         {t.tools.ghost}
+      </button>
+      <button
+        type="button"
+        onClick={() => useSongStore.getState().updateSettings({ showGrid: !showGrid })}
+        aria-pressed={showGrid}
+        title={t.tools.gridHint}
+        className={`flex items-center gap-2 rounded-md border px-3 py-1.5 ${
+          showGrid ? 'border-accent/50 bg-accent-soft text-fg' : 'border-transparent text-muted hover:text-fg'
+        }`}
+      >
+        <Grid3x3 size={14} />
+        {t.tools.grid}
       </button>
 
       <div className="ml-auto flex items-center gap-3">

@@ -44,7 +44,11 @@ export function buildNewPage(
   genId: IdGenerator = newId,
 ): Page {
   if (mode === 'duplicatePositions' && source) {
-    return createPage({ markers: source.markers.map((m) => ({ ...m })) }, genId);
+    // The page's own background (if any) usually still applies to the next position.
+    const page = createPage({ markers: source.markers.map((m) => ({ ...m })) }, genId);
+    return source.backgroundOverride
+      ? { ...page, backgroundOverride: { ...source.backgroundOverride } }
+      : page;
   }
   if (mode === 'defaultCastRow') {
     return createPage({ markers: layoutRow(song.defaultPersonIds, song.settings.markerSize) }, genId);

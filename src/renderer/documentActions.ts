@@ -8,7 +8,7 @@ import { format, t } from './i18n';
 import { askChoice, showMessage } from './store/dialogStore';
 import { isDirty, useFileStore } from './store/fileStore';
 import { useSongStore } from './store/songStore';
-import { useUiStore } from './store/uiStore';
+import { EMPTY_CLIPBOARD, useUiStore } from './store/uiStore';
 
 const api = () => window.coreo;
 
@@ -30,7 +30,12 @@ export function loadDocument(song: Song, { path, clean }: LoadOptions): void {
     savedSong: clean ? song : null,
     lastSavedAt: clean && path ? Date.parse(song.updatedAt) || null : null,
   });
-  useUiStore.setState({ selectedPersonIds: [], selectedPageIds: [], clipboard: [] });
+  useUiStore.setState({
+    selectedPersonIds: [],
+    selectedAnnotationIds: [],
+    selectedPageIds: [],
+    clipboard: EMPTY_CLIPBOARD,
+  });
 }
 
 async function showFileError(kind: 'open' | 'save', path: string, error: FileError): Promise<void> {

@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import {
   addPage,
-  copySelectedMarkers,
+  clearSelection,
+  copySelection,
   deletePages,
   duplicatePages,
-  pasteMarkers,
-  removeSelectedMarkers,
-  selectAllMarkers,
+  pasteClipboard,
+  removeSelection,
+  selectAll,
 } from '../actions';
 import { openDocument, saveDocument } from '../documentActions';
 import { isAnyDialogOpen, useDialogStore } from '../store/dialogStore';
@@ -53,9 +54,12 @@ export function useShortcuts(): void {
       if (mod && !e.altKey) {
         if (key === 'Enter') return handled(() => addPage('duplicatePositions'));
         if (key === 'd') return handled(() => duplicatePages());
-        if (key === 'a') return handled(selectAllMarkers);
-        if (key === 'c') return handled(copySelectedMarkers);
-        if (key === 'v') return handled(pasteMarkers);
+        if (key === 'a') return handled(selectAll);
+        if (key === 'c') return handled(copySelection);
+        if (key === 'v') return handled(pasteClipboard);
+        if (key === "'") {
+          return handled(() => song.updateSettings({ showGrid: !song.song.settings.showGrid }));
+        }
         return;
       }
       if (e.altKey) return;
@@ -68,9 +72,10 @@ export function useShortcuts(): void {
         case 'Delete':
         case 'Backspace':
           if (ui.focusZone === 'pages') return handled(() => void deletePages());
-          return handled(removeSelectedMarkers);
+          return handled(removeSelection);
         case 'Escape':
-          return handled(() => ui.setSelectedPersons([]));
+          // First leave a drawing tool, then clear the selection.
+          return handled(() => (ui.tool !== 'select' ? ui.setTool('select') : clearSelection()));
         case 'ArrowLeft':
         case 'ArrowRight':
         case 'ArrowUp':
@@ -78,11 +83,12 @@ export function useShortcuts(): void {
           if (ui.focusZone === 'pages' && (key === 'ArrowUp' || key === 'ArrowDown')) {
             return handled(() => song.goToPageOffset(key === 'ArrowUp' ? -1 : 1));
           }
-          if (ui.selectedPersonIds.length === 0) return;
+          const { selectedPersonIds, selectedAnnotationIds } = ui;
+          if (selectedPersonIds.length === 0 && selectedAnnotationIds.length === 0) return;
           const step = e.shiftKey ? NUDGE_LARGE : NUDGE_SMALL;
           const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
           const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
-          return handled(() => song.nudgeMarkers(ui.selectedPersonIds, dx, dy));
+          return handled(() => song.nudgeSelection(selectedPersonIds, selectedAnnotationIds, dx, dy));
         }
         case 'o':
           return handled(ui.toggleGhost);

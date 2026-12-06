@@ -53,7 +53,10 @@ export const markerSchema = z.object({
   label: z.string().optional(),
 });
 
-const points = z.array(finite);
+/** Polyline points: pairs of coordinates, at least two points. */
+const points = z
+  .array(finite)
+  .refine((p) => p.length >= 4 && p.length % 2 === 0, 'expected at least two (x, y) points');
 
 export const annotationSchema = z.union([
   z.object({
@@ -93,6 +96,8 @@ export const annotationSchema = z.union([
     stroke: color,
     fill: color.optional(),
     rotation: finite,
+    strokeWidth: z.number().positive().optional(),
+    dashed: z.boolean().optional(),
   }),
 ]);
 

@@ -3,6 +3,7 @@
  * They read fresh state from the stores, so they can be called from anywhere.
  */
 import type { ID } from '@shared/model/types';
+import { cloneAnnotations } from '@shared/ops/annotations';
 import { findFreeSpot } from '@shared/ops/markers';
 import type { NewPageMode } from '@shared/ops/pages';
 import { countPagesWithPerson } from '@shared/ops/people';
@@ -57,32 +58,58 @@ export async function deletePages(pageIds: ID[] = selectedPagesInOrder()): Promi
   if (ok) song().deletePages(pageIds);
 }
 
-export function selectAllMarkers(): void {
+/** Selects everything on the current page (people and annotations). */
+export function selectAll(): void {
   const page = selectCurrentPage(song());
-  ui().setSelectedPersons(page?.markers.map((m) => m.personId) ?? []);
+  ui().setSelection(page?.markers.map((m) => m.personId) ?? [], page?.annotations.map((a) => a.id) ?? []);
 }
 
-export function removeSelectedMarkers(): void {
-  const ids = ui().selectedPersonIds;
-  if (ids.length === 0) return;
-  song().removeMarkers(ids);
-  ui().setSelectedPersons([]);
+export function clearSelection(): void {
+  ui().setSelection([], []);
 }
 
-export function copySelectedMarkers(): void {
-  const ids = new Set(ui().selectedPersonIds);
+/** Removes the selected people from the page and deletes the selected annotations. */
+export function removeSelection(): void {
+  const { selectedPersonIds, selectedAnnotationIds } = ui();
+  if (selectedPersonIds.length === 0 && selectedAnnotationIds.length === 0) return;
+  song().removeSelection(selectedPersonIds, selectedAnnotationIds);
+  clearSelection();
+}
+
+export function copySelection(): void {
+  const people = new Set(ui().selectedPersonIds);
+  const annotationIds = new Set(ui().selectedAnnotationIds);
   const page = selectCurrentPage(song());
-  const markers = page?.markers.filter((m) => ids.has(m.personId)) ?? [];
-  if (markers.length) ui().setClipboard(markers.map((m) => ({ ...m })));
+  if (!page) return;
+  const markers = page.markers.filter((m) => people.has(m.personId));
+  const annotations = page.annotations.filter((a) => annotationIds.has(a.id));
+  if (markers.length || annotations.length) {
+    ui().setClipboard({
+      markers: structuredClone(markers),
+      annotations: structuredClone(annotations),
+      sourcePageId: page.id,
+    });
+  }
 }
 
-/** Pastes copied markers at the same positions; people already on the page are moved there. */
-export function pasteMarkers(): void {
-  const clipboard = ui().clipboard;
-  if (clipboard.length === 0) return;
-  song().placeMarkers(clipboard);
+/** Offset of annotations pasted on the page they were copied from, so they don't hide the originals. */
+const PASTE_OFFSET = 24;
+
+/**
+ * Pastes copied items. People go to the same positions (anyone already on the page is moved
+ * there); annotations are added as new copies.
+ */
+export function pasteClipboard(): void {
+  const { markers, annotations, sourcePageId } = ui().clipboard;
+  if (markers.length === 0 && annotations.length === 0) return;
+  const offset = sourcePageId === song().currentPageId ? PASTE_OFFSET : 0;
+  const copies = cloneAnnotations(annotations, offset, offset);
+  song().pasteItems(markers, copies);
   const cast = new Set(song().song.people.map((p) => p.id));
-  ui().setSelectedPersons(clipboard.map((m) => m.personId).filter((id) => cast.has(id)));
+  ui().setSelection(
+    markers.map((m) => m.personId).filter((id) => cast.has(id)),
+    copies.map((a) => a.id),
+  );
 }
 
 export async function removePersonFromCast(personId: ID): Promise<void> {

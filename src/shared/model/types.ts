@@ -73,35 +73,57 @@ export interface Marker {
   label?: string;
 }
 
-export type Annotation =
-  | {
-      id: ID;
-      type: 'text';
-      x: number;
-      y: number;
-      text: string;
-      fontSize: number;
-      color: string;
-      rotation: number;
-    }
-  | {
-      id: ID;
-      type: 'arrow';
-      points: number[];
-      color: string;
-      strokeWidth: number;
-      dashed: boolean;
-      curved: boolean;
-    }
-  | { id: ID; type: 'line'; points: number[]; color: string; strokeWidth: number; dashed: boolean }
-  | {
-      id: ID;
-      type: 'rect' | 'ellipse';
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      stroke: string;
-      fill?: string;
-      rotation: number;
-    };
+export interface TextAnnotation {
+  id: ID;
+  type: 'text';
+  /** Top-left corner of the text box (rotation pivot). */
+  x: number;
+  y: number;
+  text: string;
+  fontSize: number;
+  color: string;
+  rotation: number;
+}
+
+export interface ArrowAnnotation {
+  id: ID;
+  type: 'arrow';
+  /** [x0, y0, x1, y1] when straight; [x0, y0, xm, ym, x1, y1] when curved (the curve passes through m). */
+  points: number[];
+  color: string;
+  strokeWidth: number;
+  dashed: boolean;
+  curved: boolean;
+}
+
+export interface LineAnnotation {
+  id: ID;
+  type: 'line';
+  /** [x0, y0, x1, y1]. */
+  points: number[];
+  color: string;
+  strokeWidth: number;
+  dashed: boolean;
+}
+
+export type ShapeKind = 'rect' | 'ellipse';
+
+export interface ShapeAnnotation {
+  id: ID;
+  type: ShapeKind;
+  /** Top-left corner of the bounding box (rotation pivot). */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  stroke: string;
+  fill?: string;
+  rotation: number;
+  /** Not in the original spec; absent = default width, solid. */
+  strokeWidth?: number;
+  dashed?: boolean;
+}
+
+export type AnnotationType = Annotation['type'];
+
+export type Annotation = TextAnnotation | ArrowAnnotation | LineAnnotation | ShapeAnnotation;
