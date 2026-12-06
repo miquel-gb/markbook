@@ -1,5 +1,5 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import { dragOnStage, launchApp, markerDrawnAt, tempUserData } from './helpers';
+import { dragOnStage, killApp, launchEditor, markerDrawnAt, tempUserData } from './helpers';
 
 // Page 1 of the demo song: 15 people in a centred row at y = 540, 112 units apart, from x = 176.
 const ROW_Y = 540;
@@ -9,11 +9,11 @@ let app: ElectronApplication;
 let page: Page;
 
 test.beforeEach(async () => {
-  ({ app, page } = await launchApp());
+  ({ app, page } = await launchEditor());
 });
 
 test.afterEach(async () => {
-  await app.close();
+  await killApp(app);
 });
 
 test('dragging a person moves it and undo puts it back', async () => {
@@ -86,13 +86,13 @@ test('the cast view lists everyone and warns about similar colours', async () =>
 
 test('the hidden sidebar is remembered after restarting', async () => {
   const userData = tempUserData();
-  await app.close();
-  ({ app, page } = await launchApp(userData));
+  await killApp(app);
+  ({ app, page } = await launchEditor({ userData }));
   await page.keyboard.press('Control+b');
   await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeHidden();
-  await app.close();
+  await killApp(app);
 
-  ({ app, page } = await launchApp(userData));
+  ({ app, page } = await launchEditor({ userData }));
   await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeHidden();
   await page.getByRole('button', { name: /Mostrar\/ocultar barra lateral/u }).click();
   await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeVisible();

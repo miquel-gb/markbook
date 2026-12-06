@@ -46,3 +46,20 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Ghost of the previous page** (spec phase 5) was implemented now because the toggle already existed and it is a few lines: dashed outlines in each person's colour.
 - **The people library panel** of the Cast view (mockup 04) and "save to library" in the person dialog are left for phase 5 together with the library itself.
 - **e2e retries**: Playwright retries a failed test once. Two isolated start-up failures were seen and could not be reproduced in 200+ runs; a retry marks them as flaky instead of failing the suite.
+
+## Phase 3
+
+- **Who owns the document**: the renderer keeps the song in memory; the main process only shows native dialogs, reads/writes files and validates them with Zod. The `.coreo` file is the song as pretty-printed JSON (2 spaces) with `schemaVersion` and `updatedAt` stamped at save time.
+- **Atomic writes**: files are written to a temp file next to the target and renamed, so a crash never leaves half a song on disk.
+- **Validation and repair**: a file must pass the Zod schema to open. Inconsistencies the schema cannot express (duplicate ids, markers of unknown people, missing assets, no pages) are repaired on open; the user is told and the song is marked unsaved. Errors show a friendly message with the technical details collapsed.
+- **Migrations**: `schemaVersion` is 1 and the migration table is empty; files from a newer version are refused with a message asking to update the app.
+- **Unsaved changes** = the current song object differs from the last saved/opened one (reference comparison, so undoing back to the saved state counts as clean). New songs and recovered work are unsaved; the demo song shown on first run is clean, so closing it never asks.
+- **Close flow**: the main window cancels `close` and asks the renderer, which shows Guardar / No guardar / Cancelar if needed and then confirms. If the renderer crashed, the window closes without asking (the recovery copy covers that).
+- **Autosave** never overwrites the user's file: every 30 s, if there are unsaved changes, a recovery copy is written to `<userData>/recovery/autosave.json` (the interval can be changed with `COREO_AUTOSAVE_MS`, used by tests). The copy is removed on save, on "No guardar" and when the song is back to its saved state.
+- **Start-up order**: offer the recovery copy (Recuperar / Descartar) → a `.coreo` passed on the command line (double click) → the most recent song that still exists → the demo song.
+- **Recent files**: up to 10, stored in `<userData>/recent.json` and shown in the song menu (missing files are shown disabled). Also added to the OS recent documents list.
+- **Single instance**: opening a `.coreo` while Coreo is running sends it to the existing window (which asks about unsaved changes first). `.coreo` files can also be dropped on the window.
+- **"Guardado hace…"** counts from the file's `updatedAt` when a song is opened, and from the save time after saving.
+- **New song dialog** (Ctrl+N): title, background (black or grid; uploading a plan comes with phase 4), first page (default cast in a row or empty) and the cast copied from the current song, with per-person "include" and "default" switches.
+- **i18n moved to `src/shared/i18n`** so the main process can use the same Spanish strings for native dialogs (file filters, titles).
+- **e2e**: native dialogs are stubbed in the main process; apps are killed (whole process tree) instead of closed, since a normal close may wait on the unsaved-changes prompt. localStorage is flushed first so UI preferences survive like on a normal quit.

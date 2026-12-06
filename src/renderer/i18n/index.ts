@@ -1,4 +1,4 @@
-import { es, type Messages } from './es';
+import { es, type Messages } from '@shared/i18n/es';
 
 /** Active UI strings. Only Spanish exists for now. */
 export const t: Messages = es;

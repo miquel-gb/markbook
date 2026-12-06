@@ -8,7 +8,9 @@ import {
   removeSelectedMarkers,
   selectAllMarkers,
 } from '../actions';
-import { isAnyDialogOpen } from '../store/dialogStore';
+import { openDocument, saveDocument } from '../documentActions';
+import { isAnyDialogOpen, useDialogStore } from '../store/dialogStore';
+import { useFileStore } from '../store/fileStore';
 import { useSongStore } from '../store/songStore';
 import { type Tool, useUiStore } from '../store/uiStore';
 
@@ -27,7 +29,7 @@ function isTextField(target: EventTarget | null): boolean {
 export function useShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (isAnyDialogOpen() || e.defaultPrevented) return;
+      if (isAnyDialogOpen() || e.defaultPrevented || !useFileStore.getState().ready) return;
       const song = useSongStore.getState();
       const ui = useUiStore.getState();
       const mod = e.ctrlKey || e.metaKey;
@@ -42,6 +44,9 @@ export function useShortcuts(): void {
         if (key === 'z') return handled(e.shiftKey ? song.redo : song.undo);
         if (key === 'y') return handled(song.redo);
         if (key === 'b') return handled(ui.toggleSidebar);
+        if (key === 's') return handled(() => void saveDocument(e.shiftKey));
+        if (key === 'o') return handled(() => void openDocument());
+        if (key === 'n') return handled(() => useDialogStore.getState().setNewSongDialog(true));
       }
       if (isTextField(e.target) || ui.view !== 'editor') return;
 

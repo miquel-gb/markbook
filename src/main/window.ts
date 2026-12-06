@@ -3,6 +3,9 @@ import { BrowserWindow, shell } from 'electron';
 
 const APP_BACKGROUND = '#0E0F12';
 
+/** Windows whose close the renderer has already approved (or that must close regardless). */
+const closeApproved = new WeakSet<BrowserWindow>();
+
 export function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1440,
@@ -32,6 +35,15 @@ export function createMainWindow(): BrowserWindow {
     if (url !== win.webContents.getURL()) event.preventDefault();
   });
 
+  // Closing asks the renderer first, which may prompt about unsaved changes and then calls
+  // `window:confirmClose`. If the renderer is gone, close without asking.
+  win.on('close', (event) => {
+    if (closeApproved.has(win) || win.webContents.isCrashed()) return;
+    event.preventDefault();
+    win.webContents.send('app:closeRequested');
+  });
+  win.webContents.on('render-process-gone', () => closeApproved.add(win));
+
   const devUrl = process.env['ELECTRON_RENDERER_URL'];
   if (devUrl) {
     void win.loadURL(devUrl);
@@ -39,4 +51,10 @@ export function createMainWindow(): BrowserWindow {
     void win.loadFile(join(__dirname, '../renderer/index.html'));
   }
   return win;
+}
+
+/** Closes the window for real after the renderer approved it. */
+export function confirmClose(win: BrowserWindow): void {
+  closeApproved.add(win);
+  win.close();
 }

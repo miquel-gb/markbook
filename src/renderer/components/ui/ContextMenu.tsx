@@ -6,9 +6,11 @@ export interface MenuItem {
   disabled?: boolean;
   danger?: boolean;
   shortcut?: string;
+  /** Tooltip (e.g. the full path of a recent file). */
+  hint?: string;
 }
 
-export type MenuEntry = MenuItem | 'separator';
+export type MenuEntry = MenuItem | 'separator' | { heading: string };
 
 export interface ContextMenuProps {
   x: number;
@@ -65,11 +67,19 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       {items.map((item, i) =>
         item === 'separator' ? (
           <div key={`sep${i}`} className="my-1 h-px bg-line" role="separator" />
+        ) : 'heading' in item ? (
+          <div
+            key={`h${i}`}
+            className="px-3 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-faint uppercase"
+          >
+            {item.heading}
+          </div>
         ) : (
           <button
-            key={item.label}
+            key={`${i}:${item.label}`}
             type="button"
             role="menuitem"
+            title={item.hint}
             disabled={item.disabled}
             onClick={() => {
               onClose();
@@ -79,7 +89,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
               item.danger ? 'text-red-400' : ''
             }`}
           >
-            <span>{item.label}</span>
+            <span className="max-w-80 truncate">{item.label}</span>
             {item.shortcut && <span className="text-[11px] text-faint">{item.shortcut}</span>}
           </button>
         ),

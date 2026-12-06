@@ -51,6 +51,7 @@ export async function deletePages(pageIds: ID[] = selectedPagesInOrder()): Promi
       : t.pages.confirmDelete.title,
     message: t.pages.confirmDelete.message,
     confirmLabel: t.pages.confirmDelete.confirm,
+    cancelLabel: t.common.cancel,
     danger: true,
   });
   if (ok) song().deletePages(pageIds);
@@ -93,6 +94,7 @@ export async function removePersonFromCast(personId: ID): Promise<void> {
     title: format(t.cast.confirmRemove.title, { name: person.name }),
     message: count > 0 ? format(t.cast.confirmRemove.message, { count }) : t.cast.confirmRemove.messageNone,
     confirmLabel: t.cast.confirmRemove.confirm,
+    cancelLabel: t.common.cancel,
     danger: true,
   });
   if (ok) {

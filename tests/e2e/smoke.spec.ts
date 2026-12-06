@@ -1,16 +1,16 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import type { CoreoApi } from '@shared/ipc';
-import { launchApp } from './helpers';
+import { killApp, launchEditor } from './helpers';
 
 let app: ElectronApplication;
 let window: Page;
 
 test.beforeAll(async () => {
-  ({ app, page: window } = await launchApp());
+  ({ app, page: window } = await launchEditor());
 });
 
 test.afterAll(async () => {
-  await app.close();
+  await killApp(app);
 });
 
 test('opens the editor with the four zones and a 16:9 stage', async () => {

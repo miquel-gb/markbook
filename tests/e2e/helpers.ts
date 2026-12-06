@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,20 +6,94 @@ import { _electron as electron, type ElectronApplication, type Page } from '@pla
 
 export const STAGE_WIDTH = 1920;
 
-export function tempUserData(): string {
-  return mkdtempSync(join(tmpdir(), 'coreo-e2e-'));
+export function tempDir(prefix = 'coreo-e2e-'): string {
+  return mkdtempSync(join(tmpdir(), prefix));
 }
 
-/** Launches the built app with an isolated user data folder. */
+export const tempUserData = (): string => tempDir();
+
+export interface LaunchOptions {
+  userData?: string;
+  /** Extra command-line arguments (e.g. a .coreo file to open). */
+  args?: string[];
+  env?: Record<string, string>;
+}
+
+/** Launches the built app with an isolated user data folder and waits for the editor. */
 export async function launchApp(
-  userData = tempUserData(),
-): Promise<{ app: ElectronApplication; page: Page }> {
-  const app = await electron.launch({ args: ['.'], env: { ...process.env, COREO_USER_DATA: userData } });
+  options: LaunchOptions = {},
+): Promise<{ app: ElectronApplication; page: Page; userData: string }> {
+  const userData = options.userData ?? tempUserData();
+  const app = await electron.launch({
+    args: ['.', ...(options.args ?? [])],
+    env: { ...process.env, COREO_USER_DATA: userData, ...options.env },
+  });
   const page = await app.firstWindow();
   await page.waitForLoadState('domcontentloaded');
-  await page.getByTestId('stage').locator('canvas').first().waitFor();
-  await waitForStableStage(page);
-  return { app, page };
+  return { app, page, userData };
+}
+
+/** Like launchApp, and also waits until the editor stage is visible and stable. */
+export async function launchEditor(options: LaunchOptions = {}) {
+  const launched = await launchApp(options);
+  await launched.page.getByTestId('stage').locator('canvas').first().waitFor();
+  await waitForStableStage(launched.page);
+  return launched;
+}
+
+/**
+ * Ends the app without the "unsaved changes" prompt (like a crash or a killed process).
+ * Use `requestClose` to test the normal close flow.
+ */
+const finishedApps = new WeakSet<ElectronApplication>();
+
+export async function killApp(app: ElectronApplication): Promise<void> {
+  if (finishedApps.has(app)) return;
+  finishedApps.add(app);
+  let proc: ReturnType<ElectronApplication['process']> | undefined;
+  try {
+    proc = app.process();
+  } catch {
+    return; // already closed
+  }
+  if (!proc || proc.exitCode !== null) return;
+  // Persist localStorage (UI preferences) as a normal quit would; a real crash may lose it.
+  await app.evaluate(({ session }) => session.defaultSession.flushStorageData()).catch(() => undefined);
+  const exited = new Promise((resolve) => proc.once('exit', resolve));
+  // Kill the whole tree: leftover renderer/GPU processes would keep the single-instance lock
+  // and make the next launch with the same user data quit at once.
+  if (process.platform === 'win32' && proc.pid !== undefined) {
+    try {
+      execFileSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+    } catch {
+      proc.kill();
+    }
+  } else {
+    proc.kill('SIGKILL');
+  }
+  await exited;
+}
+
+/** Asks the window to close, as the window's close button does. */
+export async function requestClose(app: ElectronApplication): Promise<void> {
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close());
+}
+
+/** Makes the next native save dialogs answer with `path` (no real dialog appears). */
+export async function stubSaveDialog(app: ElectronApplication, path: string | null): Promise<void> {
+  await app.evaluate(({ dialog }, filePath) => {
+    dialog.showSaveDialog = () =>
+      filePath === null
+        ? Promise.reject(new Error('Save dialog should not be shown'))
+        : Promise.resolve({ canceled: false, filePath });
+  }, path);
+}
+
+/** Makes the next native open dialogs answer with `path`. */
+export async function stubOpenDialog(app: ElectronApplication, path: string): Promise<void> {
+  await app.evaluate(({ dialog }, filePath) => {
+    dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [filePath] });
+  }, path);
 }
 
 /** Waits until the stage stops resizing (the window settles its size right after showing). */

@@ -1,7 +1,14 @@
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Play } from 'lucide-react';
-import { t } from '../i18n';
+import type { RecentFile } from '@shared/ipc';
+import { openDocument, saveDocument } from '../documentActions';
+import { format, t } from '../i18n';
+import { formatRelativeTime } from '../relativeTime';
+import { askText, useDialogStore } from '../store/dialogStore';
+import { useFileStore, useIsDirty } from '../store/fileStore';
 import { useSongStore } from '../store/songStore';
 import { type MainView, useUiStore } from '../store/uiStore';
+import { ContextMenu, type MenuEntry } from './ui/ContextMenu';
 
 const VIEWS: ReadonlyArray<{ id: MainView; label: string }> = [
   { id: 'editor', label: t.nav.editor },
@@ -21,14 +28,7 @@ export function TopBar() {
         <span className="text-[15px] font-semibold">{t.app.name}</span>
       </div>
 
-      <button
-        type="button"
-        className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-[13px] hover:bg-raised"
-        title={t.topBar.songMenu}
-      >
-        <span className="max-w-72 truncate">{title}</span>
-        <ChevronDown size={14} className="text-muted" />
-      </button>
+      <SongMenuButton title={title || t.topBar.untitledSong} />
 
       <nav className="flex items-center gap-1" aria-label={t.nav.views}>
         {VIEWS.map((v) => (
@@ -47,6 +47,7 @@ export function TopBar() {
       </nav>
 
       <div className="ml-auto flex items-center gap-3">
+        <SaveStatus />
         <button
           type="button"
           disabled
@@ -64,6 +65,102 @@ export function TopBar() {
         </button>
       </div>
     </header>
+  );
+}
+
+function SongMenuButton({ title }: { title: string }) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; recent: RecentFile[] } | null>(null);
+
+  const open = async (): Promise<void> => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const recent = await window.coreo.listRecent();
+    setMenu({ x: rect.left, y: rect.bottom + 4, recent });
+  };
+
+  const items = (recent: RecentFile[]): MenuEntry[] => {
+    const m = t.songMenu;
+    const currentPath = useFileStore.getState().filePath;
+    const others = recent.filter((r) => r.path !== currentPath);
+    return [
+      {
+        label: m.newSong,
+        shortcut: 'Ctrl+N',
+        onSelect: () => useDialogStore.getState().setNewSongDialog(true),
+      },
+      { label: m.open, shortcut: 'Ctrl+O', onSelect: () => void openDocument() },
+      { heading: m.recent },
+      ...(others.length
+        ? others.map((r) => ({
+            label: r.exists ? r.title || r.path : format(m.missing, { title: r.title }),
+            hint: r.path,
+            disabled: !r.exists,
+            onSelect: () => void openDocument(r.path),
+          }))
+        : [{ label: m.noRecent, disabled: true, onSelect: () => undefined }]),
+      'separator',
+      { label: m.save, shortcut: 'Ctrl+S', onSelect: () => void saveDocument() },
+      { label: m.saveAs, shortcut: 'Ctrl+Shift+S', onSelect: () => void saveDocument(true) },
+      'separator',
+      { label: m.rename, onSelect: () => void renameSong() },
+    ];
+  };
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => void open()}
+        aria-haspopup="menu"
+        aria-label={`${t.topBar.songMenu}: ${title}`}
+        className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-[13px] hover:bg-raised"
+      >
+        <span className="max-w-72 truncate">{title}</span>
+        <ChevronDown size={14} className="text-muted" />
+      </button>
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={items(menu.recent)} onClose={() => setMenu(null)} />}
+    </>
+  );
+}
+
+export async function renameSong(): Promise<void> {
+  const m = t.songMenu;
+  const title = await askText({
+    title: m.renameTitle,
+    label: m.renameLabel,
+    initialValue: useSongStore.getState().song.title,
+    confirmLabel: m.renameConfirm,
+  });
+  if (title) useSongStore.getState().renameSong(title);
+}
+
+/** "Cambios sin guardar" / "Guardado hace 3 min", refreshed every 30 s. */
+function SaveStatus() {
+  const dirty = useIsDirty();
+  const lastSavedAt = useFileStore((s) => s.lastSavedAt);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  if (dirty) {
+    return (
+      <span className="flex items-center gap-1.5 text-warn" data-testid="save-status">
+        <span className="h-2 w-2 rounded-full bg-warn" aria-hidden="true" />
+        {t.topBar.unsaved}
+      </span>
+    );
+  }
+  if (lastSavedAt === null) return null;
+  // A save that happened after the last tick counts as "just now".
+  const ago = formatRelativeTime(lastSavedAt, Math.max(now, lastSavedAt));
+  return (
+    <span className="text-muted" data-testid="save-status">
+      {ago === t.relativeTime.moment ? t.topBar.savedJustNow : format(t.topBar.savedAgo, { time: ago })}
+    </span>
   );
 }
 

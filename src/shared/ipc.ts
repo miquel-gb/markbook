@@ -1,23 +1,103 @@
 /**
  * Typed IPC contract between the renderer (via preload) and the main process.
- * Every channel lists its argument tuple and its resolved result.
+ * Every invoke channel lists its argument tuple and its resolved result;
+ * events (main → renderer) list their payload tuple.
  */
+import type { Song } from './model/types';
+import type { RepairCode, SongFileError } from './schema/songFile';
 
 export interface AppInfo {
   version: string;
   /** Node's process.platform: "win32", "darwin", "linux"… */
   platform: string;
+  /** Interval between recovery copies of unsaved changes, in ms. */
+  autosaveMs: number;
+}
+
+export type FileErrorCode = SongFileError['code'] | 'readFailed' | 'writeFailed' | 'notFound';
+
+export interface FileError {
+  code: FileErrorCode;
+  details?: string;
+}
+
+export type OpenSongResult =
+  | { status: 'ok'; path: string; song: Song; repairs: RepairCode[]; migratedFrom?: number }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; error: FileError };
+
+export interface SaveSongRequest {
+  song: Song;
+  /** null shows the "Save as" dialog. */
+  path: string | null;
+}
+
+export type SaveSongResult =
+  | { status: 'ok'; path: string; savedAt: string }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; error: FileError };
+
+export interface RecentFile {
+  path: string;
+  title: string;
+  openedAt: string;
+  exists: boolean;
+}
+
+/** Copy of unsaved work, written periodically so it can be recovered after a crash. */
+export interface RecoverySnapshot {
+  song: Song;
+  /** File the song belongs to, or null if it was never saved. */
+  path: string | null;
+  savedAt: string;
+}
+
+export interface DocumentState {
+  dirty: boolean;
+  path: string | null;
 }
 
 export interface IpcContract {
   'app:getInfo': { args: []; result: AppInfo };
+  'app:getStartupFile': { args: []; result: string | null };
+  'file:open': { args: [path?: string]; result: OpenSongResult };
+  'file:save': { args: [request: SaveSongRequest]; result: SaveSongResult };
+  'recent:list': { args: []; result: RecentFile[] };
+  'recent:remove': { args: [path: string]; result: void };
+  'recovery:write': { args: [snapshot: RecoverySnapshot]; result: void };
+  'recovery:read': { args: []; result: RecoverySnapshot | null };
+  'recovery:clear': { args: []; result: void };
+  'window:setDocumentState': { args: [state: DocumentState]; result: void };
+  'window:confirmClose': { args: []; result: void };
+}
+
+export interface IpcEvents {
+  /** The user tried to close the window; the renderer decides (unsaved changes) and confirms. */
+  'app:closeRequested': [];
+  /** A .coreo file was opened from the OS while the app is running (double click, second instance). */
+  'app:openFile': [path: string];
 }
 
 export type IpcChannel = keyof IpcContract;
 export type IpcArgs<C extends IpcChannel> = IpcContract[C]['args'];
 export type IpcResult<C extends IpcChannel> = IpcContract[C]['result'];
+export type IpcEvent = keyof IpcEvents;
 
 /** API exposed on `window.coreo` by the preload script. */
 export interface CoreoApi {
   getAppInfo(): Promise<AppInfo>;
+  getStartupFile(): Promise<string | null>;
+  openSong(path?: string): Promise<OpenSongResult>;
+  saveSong(request: SaveSongRequest): Promise<SaveSongResult>;
+  listRecent(): Promise<RecentFile[]>;
+  removeRecent(path: string): Promise<void>;
+  writeRecovery(snapshot: RecoverySnapshot): Promise<void>;
+  readRecovery(): Promise<RecoverySnapshot | null>;
+  clearRecovery(): Promise<void>;
+  setDocumentState(state: DocumentState): Promise<void>;
+  confirmClose(): Promise<void>;
+  /** Absolute path of a file dropped on the window (empty string if it has none). */
+  getPathForFile(file: File): string;
+  onCloseRequested(listener: () => void): () => void;
+  onOpenFile(listener: (path: string) => void): () => void;
 }

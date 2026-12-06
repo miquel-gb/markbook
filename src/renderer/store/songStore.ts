@@ -1,7 +1,7 @@
 import { create, useStore } from 'zustand';
 import { temporal, type TemporalState } from 'zundo';
 import type { ID, Marker, Page, Person, Song } from '@shared/model/types';
-import { createDemoSong } from '@shared/fixtures/demoSong';
+import { createSong } from '@shared/ops/song';
 import {
   addPageAfter,
   deletePages,
@@ -34,6 +34,9 @@ interface DocState {
 }
 
 export interface SongActions {
+  /** Replaces the whole document (open, new, recover) and clears the undo history. */
+  loadSong: (song: Song) => void;
+  renameSong: (title: string) => void;
   setCurrentPage: (pageId: ID) => void;
   goToPageOffset: (offset: number) => void;
   updatePageNotes: (pageId: ID, notes: string) => void;
@@ -84,10 +87,21 @@ export const useSongStore = create<SongState>()(
       };
       const current = (): ID => get().currentPageId;
 
-      const initial = createDemoSong();
+      // Placeholder until the start-up document is chosen (see bootstrap.ts).
+      const initial = createSong({ title: '' });
       return {
         song: initial,
         currentPageId: initial.pages[0]?.id ?? '',
+
+        loadSong: (song) => {
+          resetCoalescing();
+          set({ song, currentPageId: song.pages[0]?.id ?? '' });
+          useSongStore.temporal.getState().clear();
+        },
+        renameSong: (title) => {
+          const trimmed = title.trim();
+          if (trimmed) mutate((s) => (s.title === trimmed ? s : { ...s, title: trimmed }));
+        },
 
         setCurrentPage: (pageId) => {
           if (get().song.pages.some((p) => p.id === pageId)) set({ currentPageId: pageId });
