@@ -113,6 +113,20 @@ describe('travel paths', () => {
     ]);
   });
 
+  it('ends travel paths at the edge of the markers', () => {
+    const from = { x: 0, y: 0 };
+    const to = { x: 200, y: 0 };
+    expect(travelPathPoints({ personId: 'a', from, to }, 34)).toEqual([34, 0, 166, 0]);
+    // Curved: each end is pulled back towards the middle point, which stays where it is.
+    const curved = travelPathPoints({ personId: 'a', from, to, bend: { along: 0, across: 0.5 } }, 34);
+    expect(curved.slice(2, 4)).toEqual([100, -100]);
+    expect(Math.hypot(curved[0] ?? 0, curved[1] ?? 0)).toBeCloseTo(34, 5);
+    expect(Math.hypot((curved[4] ?? 0) - 200, curved[5] ?? 0)).toBeCloseTo(34, 5);
+    // A short move is trimmed less, so the arrow keeps its direction.
+    const [x0 = 0, , x1 = 0] = travelPathPoints({ personId: 'a', from, to: { x: 40, y: 0 } }, 34);
+    expect(x1).toBeGreaterThan(x0);
+  });
+
   it('stores the curve on the marker, exports it in arrows and leaves it out of new pages', () => {
     const song = makeSong();
     const bent = setTravelBend(song, 'pg2', 'a', { along: 0, across: 0.25 });

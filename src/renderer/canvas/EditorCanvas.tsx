@@ -40,6 +40,8 @@ const MIN_BAND = 6;
 const MIN_LINE_LENGTH = 10;
 /** Radius of the endpoint handles of arrows and lines, in screen pixels. */
 const HANDLE_RADIUS_PX = 7;
+/** Gap between a travel path's ends and the edge of the markers (logical units). */
+const TRAVEL_GAP = 4;
 const ROTATION_SNAPS = [0, 45, 90, 135, 180, 225, 270, 315];
 const NO_ANNOTATIONS: Annotation[] = [];
 /** Distance (screen pixels) at which a dragged person snaps into line with another one. */
@@ -588,6 +590,7 @@ export function EditorCanvas({ width }: { width: number }) {
               selectedId={selectedTravelId}
               registerNode={registerTravelNode}
               setCursor={setCursor}
+              trim={radius + TRAVEL_GAP}
             />
           )}
           {page.annotations.map((a) => (
@@ -679,6 +682,7 @@ export function EditorCanvas({ width }: { width: number }) {
               scale={scale}
               getNode={getTravelNode}
               setCursor={setCursor}
+              trim={radius + TRAVEL_GAP}
             />
           )}
           {singleLine && !dragging && (
@@ -916,11 +920,14 @@ function TravelPaths({
   selectedId,
   registerNode,
   setCursor,
+  trim,
 }: {
   paths: readonly TravelPath[];
   selectedId: ID | null;
   registerNode: (personId: ID, node: Konva.Line | null) => void;
   setCursor: (cursor: string) => void;
+  /** Distance kept between the path ends and the marker centres. */
+  trim: number;
 }) {
   return (
     <>
@@ -932,7 +939,7 @@ function TravelPaths({
             key={path.personId}
             ref={(node) => registerNode(path.personId, node)}
             name="travel-path"
-            points={travelPathPoints(path)}
+            points={travelPathPoints(path, trim)}
             tension={path.bend ? 0.5 : 0}
             stroke={color}
             fill={color}
@@ -966,17 +973,20 @@ function TravelHandle({
   scale,
   getNode,
   setCursor,
+  trim,
 }: {
   path: TravelPath;
   scale: number;
   getNode: (personId: ID) => Konva.Line | undefined;
   setCursor: (cursor: string) => void;
+  /** Distance kept between the path ends and the marker centres. */
+  trim: number;
 }) {
   const m = travelControlPoint(path.from, path.to, path.bend);
   const pointsThrough = (p: Point): { points: number[]; curved: boolean } => {
     const bend = travelBendThrough(path.from, path.to, p, 8);
     return {
-      points: travelPathPoints({ ...path, ...(bend ? { bend } : { bend: undefined }) }),
+      points: travelPathPoints({ ...path, ...(bend ? { bend } : { bend: undefined }) }, trim),
       curved: !!bend,
     };
   };

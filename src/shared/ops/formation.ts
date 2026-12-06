@@ -123,12 +123,24 @@ export function travelBendThrough(
   return { along: r((ox * dx + oy * dy) / len2), across: r((ox * dy - oy * dx) / len2) };
 }
 
-/** Konva points of a travel path: two points when straight, three (through the middle) when curved. */
-export function travelPathPoints(path: TravelPath): number[] {
+/**
+ * Konva points of a travel path: two points when straight, three (through the middle) when
+ * curved. Each end is pulled back by `trim` towards the middle so the arrow starts and ends
+ * at the edge of the markers instead of their centre; short moves are trimmed less so the
+ * arrow never vanishes or flips.
+ */
+export function travelPathPoints(path: TravelPath, trim = 0): number[] {
   const { from, to } = path;
-  if (!path.bend) return [from.x, from.y, to.x, to.y];
   const m = travelControlPoint(from, to, path.bend);
-  return [from.x, from.y, m.x, m.y, to.x, to.y];
+  const len = Math.hypot(to.x - from.x, to.y - from.y);
+  const gap = len > trim * 2 + 20 ? trim : len / 4;
+  const towards = (p: Point, q: Point): Point => {
+    const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    return { x: p.x + ((q.x - p.x) / d) * gap, y: p.y + ((q.y - p.y) / d) * gap };
+  };
+  const start = gap > 0 ? towards(from, path.bend ? m : to) : from;
+  const end = gap > 0 ? towards(to, path.bend ? m : from) : to;
+  return path.bend ? [start.x, start.y, m.x, m.y, end.x, end.y] : [start.x, start.y, end.x, end.y];
 }
 
 /**
@@ -163,21 +175,9 @@ export function travelArrow(
   markerSize: number,
   genId: () => ID = newId,
 ): ArrowAnnotation {
-  const { personId, from, to } = path;
+  const { personId } = path;
   const color = people.find((p) => p.id === personId)?.color ?? '#FFFFFF';
-  const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-  // Short moves keep a visible arrow between the two markers.
-  const base = markerSize / 2 + 6;
-  const gap = len > base * 2 + 20 ? base : len / 4;
-  const m = travelControlPoint(from, to, path.bend);
-  // Each end is trimmed towards the middle point, so curved arrows leave the markers cleanly.
-  const towards = (p: Point, q: Point): Point => {
-    const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-    return { x: p.x + ((q.x - p.x) / d) * gap, y: p.y + ((q.y - p.y) / d) * gap };
-  };
-  const start = towards(from, path.bend ? m : to);
-  const end = towards(to, path.bend ? m : from);
-  const points = path.bend ? [start.x, start.y, m.x, m.y, end.x, end.y] : [start.x, start.y, end.x, end.y];
+  const points = travelPathPoints(path, markerSize / 2 + 6);
   return {
     id: genId(),
     type: 'arrow',
