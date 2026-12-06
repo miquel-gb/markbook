@@ -458,14 +458,15 @@ function drawLayout(
     const color = legendColor(item.color, inkSaving);
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(item.x + 3, item.y - size * 0.35, 3, 0, Math.PI * 2);
+    const dot = layout.legendDot;
+    ctx.arc(item.x + dot, item.y - size * 0.35, dot, 0, Math.PI * 2);
     ctx.fill();
-    const x = item.x + 10;
+    const x = item.x + dot * 2 + size * 0.55;
     ctx.font = `bold ${size}px ${PREVIEW_FONT}`;
     ctx.fillText(item.initials, x, item.y);
     const w = ctx.measureText(item.initials).width;
     ctx.font = `${size}px ${PREVIEW_FONT}`;
     ctx.fillStyle = '#374151';
-    ctx.fillText(item.name, x + w + 3, item.y);
+    ctx.fillText(item.name, x + w + size * 0.4, item.y);
   }
 }

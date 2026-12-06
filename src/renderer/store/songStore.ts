@@ -17,7 +17,13 @@ import {
   setSongBackground,
   updateSettings,
 } from '@shared/ops/settings';
-import { applyFormation, type FormationTool, travelArrows } from '@shared/ops/formation';
+import {
+  applyFormation,
+  type FormationTool,
+  travelArrow,
+  travelArrows,
+  travelPaths,
+} from '@shared/ops/formation';
 import { type ImportResult, importPeople } from '@shared/ops/library';
 import { createSong } from '@shared/ops/song';
 import {
@@ -89,6 +95,8 @@ export interface SongActions {
   applyFormation: (personIds: readonly ID[], tool: FormationTool) => void;
   /** Adds dashed arrows from each person's position on the previous page; returns their ids. */
   addTravelArrows: () => ID[];
+  /** Turns the live travel path of a person into a curved arrow; returns its id. */
+  convertTravelPath: (personId: ID) => ID | null;
   updateSettings: (patch: SettingsPatch) => void;
   setSongBackground: (background: Background, asset?: Asset) => void;
   /** null = use the song background again. */
@@ -238,6 +246,16 @@ export const useSongStore = create<SongState>()(
           const arrows = travelArrows(previous, page, state.song.people, state.song.settings.markerSize);
           mutate((s) => addAnnotations(s, current(), arrows));
           return arrows.map((a) => a.id);
+        },
+        convertTravelPath: (personId) => {
+          const state = get();
+          const page = selectCurrentPage(state);
+          const previous = selectPreviousPage(state);
+          const path = page && previous && travelPaths(previous, page).find((p) => p.personId === personId);
+          if (!path) return null;
+          const arrow = travelArrow(path, state.song.people, state.song.settings.markerSize, undefined, true);
+          mutate((s) => addAnnotations(s, current(), [arrow]));
+          return arrow.id;
         },
         // Sliders and colour pickers send many changes: those to the same fields are one undo step.
         updateSettings: (patch) =>

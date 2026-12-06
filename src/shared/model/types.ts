@@ -94,6 +94,8 @@ export interface ArrowAnnotation {
   strokeWidth: number;
   dashed: boolean;
   curved: boolean;
+  /** Person whose travel from the previous page this arrow shows (replaces their live path). */
+  travelOf?: ID;
 }
 
 export interface LineAnnotation {

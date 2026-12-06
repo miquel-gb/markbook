@@ -70,6 +70,7 @@ Al seleccionar una anotación aparece una barra para cambiar color, grosor, disc
 - **Animar** (activado por defecto): al cambiar de página, cada persona se desplaza desde donde estaba hasta su nueva posición; quien entra aparece poco a poco y quien sale se desvanece. También funciona en el modo presentación. Si el sistema tiene activado «reducir movimiento», no se anima.
 - **Ver página anterior** (O): muestra en discontinuo dónde estaba cada persona en la página anterior.
 - **Recorridos**: dibuja una línea discontinua desde la posición anterior de cada persona hasta la actual.
+  Haz clic en uno de esos recorridos para convertirlo en una flecha del color de la persona, ya curvada y seleccionada: arrastra el punto central para ajustar la curva, o pulsa **Curva** para dejarla recta. Deshacer (Ctrl+Z) la quita.
 - **Crear flechas de recorrido** (clic derecho en una página): convierte esos recorridos en flechas de colores que se pueden editar y que salen en el PDF.
 
 ## Reparto y biblioteca
@@ -102,6 +103,8 @@ El botón **Exportar PDF** abre las opciones, con vista previa:
 - **Calidad**: normal o alta (más nítida al ampliar).
 - **Modo ahorro de tinta**: fondo blanco y personas con borde, para imprimir.
 - **Cabecera** con el título de la canción y el número de página.
+
+El escenario ocupa todo el espacio posible: las notas usan solo el ancho que sobra, y si son largas, o si el reparto tiene más de 25 personas, la letra se hace más pequeña en lugar de reducir la imagen.
 
 ### Imágenes PNG
 

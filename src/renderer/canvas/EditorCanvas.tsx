@@ -2,14 +2,14 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type Konva from 'konva';
 import { Arrow, Circle, Group, Label, Layer, Line, Rect, Stage, Tag, Text, Transformer } from 'react-konva';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
-import type { Annotation, ID, MarkerStyle, Person, TextAnnotation } from '@shared/model/types';
+import type { Annotation, ID, MarkerStyle, Page, Person, TextAnnotation } from '@shared/model/types';
 import {
   createArrowAnnotation,
   createLineAnnotation,
   createShapeAnnotation,
   createTextAnnotation,
 } from '@shared/ops/annotations';
-import { alignmentGuides, travelPaths } from '@shared/ops/formation';
+import { alignmentGuides, linkedTravelers, travelPaths } from '@shared/ops/formation';
 import type { Point } from '@shared/ops/markers';
 import {
   selectCurrentPage,
@@ -215,6 +215,18 @@ export function EditorCanvas({ width }: { width: number }) {
       } else if (!isSelected) {
         ui.setSelection(kind === 'p' ? [id] : [], kind === 'a' ? [id] : []);
       }
+    },
+    [finishTransition],
+  );
+
+  /** A click on a live travel path turns it into a curved arrow, selected for editing. */
+  const onPickTravelPath = useCallback(
+    (personId: string) => {
+      finishTransition();
+      const ui = useUiStore.getState();
+      ui.setFocusZone('stage');
+      const id = useSongStore.getState().convertTravelPath(personId);
+      if (id) ui.setSelection([], [id]);
     },
     [finishTransition],
   );
@@ -558,23 +570,17 @@ export function EditorCanvas({ width }: { width: number }) {
                 />
               ) : null;
             })}
-          {pathsEnabled &&
-            previousPage &&
-            travelPaths(previousPage, page).map((path) => (
-              <Arrow
-                key={path.personId}
-                points={[path.from.x, path.from.y, path.to.x, path.to.y]}
-                stroke={PATH_COLOR}
-                fill={PATH_COLOR}
-                strokeWidth={2}
-                dash={[8, 8]}
-                pointerLength={10}
-                pointerWidth={10}
-                opacity={0.8}
-              />
-            ))}
         </Layer>
         <Layer ref={annotationLayerRef} listening={selecting}>
+          {pathsEnabled && previousPage && (
+            <TravelPaths
+              previousPage={previousPage}
+              page={page}
+              onPick={onPickTravelPath}
+              setCursor={setCursor}
+              cursor={selecting ? 'default' : 'crosshair'}
+            />
+          )}
           {page.annotations.map((a) => (
             <InteractiveAnnotation
               key={a.id}
@@ -882,3 +888,52 @@ const InteractiveMarker = memo(function InteractiveMarker(props: InteractiveMark
     </Group>
   );
 });
+
+/**
+ * Live travel paths from the previous page (grey, dashed). People whose travel already has an
+ * arrow on this page are left out. A click on a path turns it into that arrow.
+ */
+function TravelPaths({
+  previousPage,
+  page,
+  onPick,
+  setCursor,
+  cursor,
+}: {
+  previousPage: Page;
+  page: Page;
+  onPick: (personId: string) => void;
+  setCursor: (cursor: string) => void;
+  /** Cursor to restore when the pointer leaves a path. */
+  cursor: string;
+}) {
+  const linked = linkedTravelers(page);
+  return (
+    <>
+      {travelPaths(previousPage, page)
+        .filter((path) => !linked.has(path.personId))
+        .map((path) => (
+          <Arrow
+            key={path.personId}
+            name="travel-path"
+            points={[path.from.x, path.from.y, path.to.x, path.to.y]}
+            stroke={PATH_COLOR}
+            fill={PATH_COLOR}
+            strokeWidth={2}
+            hitStrokeWidth={24}
+            dash={[8, 8]}
+            pointerLength={10}
+            pointerWidth={10}
+            opacity={0.8}
+            onMouseDown={(e) => {
+              if (e.evt.button !== 0) return;
+              e.cancelBubble = true;
+              onPick(path.personId);
+            }}
+            onMouseEnter={() => setCursor('pointer')}
+            onMouseLeave={() => setCursor(cursor)}
+          />
+        ))}
+    </>
+  );
+}

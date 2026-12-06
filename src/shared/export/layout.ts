@@ -92,26 +92,41 @@ export interface PdfPageLayout {
   /** Horizontal rules (header and legend separators). */
   rules: { x1: number; x2: number; y: number }[];
   legend: LegendItem[];
-  /** Font size of legend items. */
+  /** Font size of legend items (smaller with many people). */
   legendSize: number;
+  /** Radius of the legend colour dots. */
+  legendDot: number;
 }
 
+/**
+ * Sizes in points. The stage image has priority: margins, header and legend are compact,
+ * notes take only the width the stage leaves, and texts shrink before the image does.
+ */
 export const LAYOUT = {
-  margin: 28,
-  gap: 14,
-  titleSize: 14,
-  subtitleSize: 9,
-  notesHeadingSize: 6.5,
-  notesSize: 9,
-  notesLineHeight: 1.35,
-  legendSize: 7.5,
-  legendRowHeight: 12,
-  legendItemGap: 12,
-  legendDot: 3,
-  /** Share of the content width used by notes on the side. */
-  sideNotesShare: 0.27,
+  margin: 20,
+  gap: 10,
+  titleSize: 12,
+  subtitleSize: 8,
+  notesHeadingSize: 6,
+  notesSize: 8,
+  /** Long notes shrink down to this size before being cut. */
+  notesMinSize: 6,
+  notesLineHeight: 1.3,
+  legendSize: 7,
+  /** Long casts shrink the legend down to this size. */
+  legendMinSize: 4.5,
+  /** Row height as a multiple of the legend font size. */
+  legendRowFactor: 1.45,
+  /** Gap between items as a multiple of the legend font size. */
+  legendGapFactor: 1.4,
+  /** Dot radius as a multiple of the legend font size. */
+  legendDotFactor: 0.4,
+  /** Space reserved for the legend: enough for this many people at the base size. */
+  legendReservedPeople: 25,
+  /** Notes on the side are never narrower than this. */
+  sideNotesMinWidth: 110,
   /** Minimum height kept for notes below the stage. */
-  belowNotesMin: 70,
+  belowNotesMin: 50,
   colors: { text: '#111317', muted: '#6B7280', rule: '#E3E5E8' },
 };
 
@@ -174,6 +189,58 @@ export interface LayoutInput {
   labels: { page: string; notesHeading: string; app: string };
 }
 
+interface LegendRowItem {
+  initials: string;
+  name: string;
+  color: string;
+  w: number;
+}
+
+/** Packs legend items into rows no wider than `width`. */
+function legendRows(song: Song, size: number, width: number, measure: MeasureText): LegendRowItem[][] {
+  const L = LAYOUT;
+  const dot = size * L.legendDotFactor;
+  const gap = size * L.legendGapFactor;
+  const rows: LegendRowItem[][] = [[]];
+  let rowW = 0;
+  for (const p of song.people) {
+    const w =
+      dot * 2 + size * 0.55 + measure(p.initials, size, true) + size * 0.4 + measure(p.name, size, false);
+    const item = { initials: p.initials, name: p.name, color: p.color, w };
+    const row = rows[rows.length - 1] ?? [];
+    if (row.length && rowW + gap + w > width) {
+      rows.push([item]);
+      rowW = w;
+    } else {
+      row.push(item);
+      rowW += (row.length > 1 ? gap : 0) + w;
+    }
+  }
+  return rows;
+}
+
+/**
+ * Rows the legend may take at the base size: those that up to `legendReservedPeople` people
+ * with names of average length would need. Longer casts shrink the font to fit there.
+ */
+function reservedLegendRows(song: Song, width: number, measure: MeasureText): number {
+  const L = LAYOUT;
+  const people = song.people;
+  if (people.length === 0) return 0;
+  const sample = people.slice(0, L.legendReservedPeople);
+  const needed = legendRows({ ...song, people: sample }, L.legendSize, width, measure).length;
+  if (people.length <= L.legendReservedPeople) return needed;
+  // Average item width of the whole cast, applied to the reserved number of people.
+  const all = legendRows(song, L.legendSize, Number.POSITIVE_INFINITY, measure)[0] ?? [];
+  const avg = all.reduce((sum, item) => sum + item.w, 0) / all.length;
+  const perRow = Math.max(
+    1,
+    Math.floor((width + L.legendSize * L.legendGapFactor) / (avg + L.legendSize * L.legendGapFactor)),
+  );
+  return Math.max(needed, Math.ceil(L.legendReservedPeople / perRow));
+}
+
+/** Geometry and texts of one PDF page. */
 /** Geometry and texts of one PDF page. */
 export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
   const { song, pageIndex, options, measure, labels } = input;
@@ -195,7 +262,7 @@ export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
     const rightW = measure(rightText, L.subtitleSize, false);
     const title = ellipsize(song.title, contentW * 0.5, L.titleSize, true, measure);
     const titleW = measure(title, L.titleSize, true);
-    const subtitleX = left + titleW + 10;
+    const subtitleX = left + titleW + 8;
     const subtitle = ellipsize(labels.page, right - rightW - 16 - subtitleX, L.subtitleSize, false, measure);
     texts.push(
       { text: title, x: left, y: baseline, size: L.titleSize, bold: true, color: L.colors.text },
@@ -209,46 +276,35 @@ export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
         color: L.colors.muted,
       },
     );
-    rules.push({ x1: left, x2: right, y: baseline + 9 });
-    top = baseline + 9 + L.gap;
+    rules.push({ x1: left, x2: right, y: baseline + 6 });
+    top = baseline + 6 + L.gap;
   }
 
   // Legend at the bottom: rows of "● AB Name" items.
   const legend: LegendItem[] = [];
+  let legendSize = L.legendSize;
   let bottom = height - L.margin;
   const showLegend = options.legend === 'every' || (options.legend === 'first' && input.exportIndex === 0);
   if (showLegend && song.people.length > 0) {
-    const items = song.people.map((p) => {
-      const w =
-        L.legendDot * 2 +
-        4 +
-        measure(p.initials, L.legendSize, true) +
-        3 +
-        measure(p.name, L.legendSize, false);
-      return { person: p, w };
-    });
-    const rows: (typeof items)[] = [[]];
-    let rowW = 0;
-    for (const item of items) {
-      const row = rows[rows.length - 1] ?? [];
-      if (row.length && rowW + L.legendItemGap + item.w > contentW) {
-        rows.push([item]);
-        rowW = item.w;
-      } else {
-        row.push(item);
-        rowW += (row.length > 1 ? L.legendItemGap : 0) + item.w;
-      }
+    const maxRows = reservedLegendRows(song, contentW, measure);
+    const maxH = maxRows * L.legendSize * L.legendRowFactor;
+    let rows = legendRows(song, legendSize, contentW, measure);
+    while (rows.length * legendSize * L.legendRowFactor > maxH + 0.01 && legendSize > L.legendMinSize) {
+      legendSize = Math.max(L.legendMinSize, legendSize - 0.25);
+      rows = legendRows(song, legendSize, contentW, measure);
     }
-    const legendH = rows.length * L.legendRowHeight;
+    const rowH = legendSize * L.legendRowFactor;
+    const gap = legendSize * L.legendGapFactor;
+    const legendH = rows.length * rowH;
     rows.forEach((row, r) => {
       let x = left;
-      const y = bottom - legendH + (r + 1) * L.legendRowHeight - 3;
-      for (const { person, w } of row) {
-        legend.push({ initials: person.initials, name: person.name, color: person.color, x, y });
-        x += w + L.legendItemGap;
+      const y = bottom - legendH + (r + 1) * rowH - legendSize * 0.4;
+      for (const item of row) {
+        legend.push({ initials: item.initials, name: item.name, color: item.color, x, y });
+        x += item.w + gap;
       }
     });
-    bottom -= legendH + 8;
+    bottom -= legendH + 5;
     rules.push({ x1: left, x2: right, y: bottom });
     bottom -= L.gap;
   }
@@ -260,11 +316,13 @@ export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
   let notesBox: { x: number; y: number; w: number; h: number } | null = null;
 
   if (notes === 'side') {
-    const notesW = contentW * L.sideNotesShare;
-    const maxW = contentW - notesW - L.gap * 1.5;
+    // The stage grows as far as the height allows; notes take what is left (with a minimum).
+    const sideGap = L.gap * 1.4;
+    const maxW = contentW - L.sideNotesMinWidth - sideGap;
     const w = Math.min(maxW, (availH * 16) / 9);
     stage = { x: left, y: top, w, h: (w * 9) / 16 };
-    notesBox = { x: left + w + L.gap * 1.5, y: top, w: right - (left + w + L.gap * 1.5), h: availH };
+    const x = left + w + sideGap;
+    notesBox = { x, y: top, w: right - x, h: availH };
   } else if (notes === 'below') {
     const w = Math.min(contentW, ((availH - L.belowNotesMin - L.gap) * 16) / 9);
     stage = { x: left + (contentW - w) / 2, y: top, w, h: (w * 9) / 16 };
@@ -276,35 +334,37 @@ export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
   }
 
   if (notesBox) {
+    const box = notesBox;
     texts.push({
       text: labels.notesHeading.toLocaleUpperCase('es'),
-      x: notesBox.x,
-      y: notesBox.y + L.notesHeadingSize + 1,
+      x: box.x,
+      y: box.y + L.notesHeadingSize + 1,
       size: L.notesHeadingSize,
       bold: true,
       color: L.colors.muted,
     });
-    const lineH = L.notesSize * L.notesLineHeight;
-    const firstY = notesBox.y + L.notesHeadingSize + 8 + L.notesSize;
-    const maxLines = Math.max(0, Math.floor((notesBox.y + notesBox.h - firstY) / lineH) + 1);
-    const lines = wrapText(notesText, notesBox.w, L.notesSize, measure);
-    const shown = lines.slice(0, maxLines);
-    if (lines.length > maxLines && shown.length) {
-      shown[shown.length - 1] = ellipsize(
-        `${shown[shown.length - 1] ?? ''}…`,
-        notesBox.w,
-        L.notesSize,
-        false,
-        measure,
-      );
+    // Long notes use a smaller font before anything is cut.
+    const fit = (size: number) => {
+      const lineH = size * L.notesLineHeight;
+      const firstY = box.y + L.notesHeadingSize + 6 + size;
+      const maxLines = Math.max(0, Math.floor((box.y + box.h - firstY) / lineH) + 1);
+      return { size, lineH, firstY, maxLines, lines: wrapText(notesText, box.w, size, measure) };
+    };
+    let f = fit(L.notesSize);
+    while (f.lines.length > f.maxLines && f.size > L.notesMinSize) {
+      f = fit(Math.max(L.notesMinSize, f.size - 0.5));
+    }
+    const shown = f.lines.slice(0, f.maxLines);
+    if (f.lines.length > f.maxLines && shown.length) {
+      shown[shown.length - 1] = ellipsize(`${shown[shown.length - 1] ?? ''}…`, box.w, f.size, false, measure);
     }
     shown.forEach((line, i) => {
       if (line) {
         texts.push({
           text: line,
-          x: notesBox.x,
-          y: firstY + i * lineH,
-          size: L.notesSize,
+          x: box.x,
+          y: f.firstY + i * f.lineH,
+          size: f.size,
           bold: false,
           color: L.colors.text,
         });
@@ -312,5 +372,14 @@ export function layoutPdfPage(input: LayoutInput): PdfPageLayout {
     });
   }
 
-  return { width, height, stage, texts, rules, legend, legendSize: L.legendSize };
+  return {
+    width,
+    height,
+    stage,
+    texts,
+    rules,
+    legend,
+    legendSize,
+    legendDot: legendSize * L.legendDotFactor,
+  };
 }

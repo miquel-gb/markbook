@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_EXPORT_OPTIONS,
   ellipsize,
+  LAYOUT,
   layoutPdfPage,
   type MeasureText,
   pagesToExport,
@@ -12,6 +13,8 @@ import {
   alignmentGuides,
   applyFormation,
   formationMoves,
+  linkedTravelers,
+  travelArrow,
   travelArrows,
   travelPaths,
 } from '@shared/ops/formation';
@@ -84,6 +87,26 @@ describe('travel paths', () => {
     expect(arrow).toMatchObject({ id: 'ar1', type: 'arrow', color: '#F44336', dashed: true });
     const [x1 = 0, y1 = 0] = arrow?.points ?? [];
     expect(Math.hypot(x1 - 100, y1 - 100)).toBeCloseTo(36, 1);
+  });
+
+  it('links arrows to the person and skips people who already have one', () => {
+    if (!pg1 || !pg2) throw new Error('fixture');
+    const [path] = travelPaths(pg1, pg2);
+    if (!path) throw new Error('fixture');
+    const curved = travelArrow(path, people, 60, counterIds('cv'), true);
+    expect(curved).toMatchObject({ id: 'cv1', curved: true, travelOf: 'a', color: '#F44336' });
+    expect(curved.points).toHaveLength(6);
+    const withArrow = { ...pg2, annotations: [...pg2.annotations, curved] };
+    expect([...linkedTravelers(withArrow)]).toEqual(['a']);
+    expect(travelArrows(pg1, withArrow, people, 60)).toEqual([]);
+  });
+
+  it('keeps a short move visible between the markers', () => {
+    const arrow = travelArrow({ personId: 'a', from: { x: 0, y: 0 }, to: { x: 40, y: 0 } }, people, 60);
+    const [x0 = 0, , x1 = 0] = arrow.points;
+    expect(x0).toBeGreaterThan(0);
+    expect(x1).toBeGreaterThan(x0);
+    expect(x1).toBeLessThan(40);
   });
 });
 
@@ -197,7 +220,7 @@ describe('PDF layout', () => {
     expect(layout.legend.map((l) => l.initials)).toEqual(['A', 'B', 'C']);
     const notes = layout.texts.find((t) => t.text === 'n1');
     expect(notes?.x).toBeGreaterThan(layout.stage.x + layout.stage.w);
-    const bottom = layout.height - 28;
+    const bottom = layout.height - LAYOUT.margin;
     for (const item of layout.legend) expect(item.y).toBeLessThanOrEqual(bottom);
     expect(layout.stage.y + layout.stage.h).toBeLessThan(layout.legend[0]?.y ?? 0);
   });
@@ -213,7 +236,7 @@ describe('PDF layout', () => {
     } as const;
     const first = layoutPdfPage({ ...base, song, pageIndex: 0, exportIndex: 0, options });
     const second = layoutPdfPage({ ...base, song, pageIndex: 0, exportIndex: 1, options });
-    expect(first.stage.y).toBe(28);
+    expect(first.stage.y).toBe(LAYOUT.margin);
     expect(first.texts.some((t) => t.text === 'Test')).toBe(false);
     expect(first.texts.find((t) => t.text === 'n1')?.y).toBeGreaterThan(first.stage.y + first.stage.h);
     expect(first.legend).toHaveLength(3);
@@ -226,7 +249,83 @@ describe('PDF layout', () => {
       options: { ...options, notes: 'none' },
     });
     expect(none.texts.some((t) => t.text === 'n1')).toBe(false);
-    expect(none.stage.w).toBeGreaterThan(first.stage.w);
+    expect(none.stage.w).toBeGreaterThanOrEqual(first.stage.w);
+  });
+  const cast = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `p${i}`,
+      name: `Persona ${i + 1}`,
+      initials: `P${i + 1}`,
+      color: '#2962FF',
+    }));
+
+  it('gives the stage most of a 16:9 page and keeps side notes narrow', () => {
+    const layout = layoutPdfPage({
+      ...base,
+      song: makeSong(),
+      pageIndex: 0,
+      exportIndex: 0,
+      options: DEFAULT_EXPORT_OPTIONS,
+    });
+    expect(layout.stage.w / layout.width).toBeGreaterThan(0.75);
+    const notes = layout.texts.find((t) => t.text === 'n1');
+    expect(layout.width - LAYOUT.margin - (notes?.x ?? 0)).toBeGreaterThanOrEqual(
+      LAYOUT.sideNotesMinWidth - 0.01,
+    );
+    expect(layout.width - LAYOUT.margin - (notes?.x ?? 0)).toBeLessThan(layout.width * 0.2);
+  });
+
+  it('reserves legend room for 25 people and shrinks the font for more', () => {
+    const at = (count: number) =>
+      layoutPdfPage({
+        ...base,
+        song: { ...makeSong(), people: cast(count) },
+        pageIndex: 0,
+        exportIndex: 0,
+        options: DEFAULT_EXPORT_OPTIONS,
+      });
+    const few = at(3);
+    const full = at(25);
+    const many = at(40);
+    expect(full.legendSize).toBe(LAYOUT.legendSize);
+    expect(full.legend).toHaveLength(25);
+    expect(many.legend).toHaveLength(40);
+    expect(many.legendSize).toBeLessThan(LAYOUT.legendSize);
+    expect(many.legendDot).toBeCloseTo(many.legendSize * LAYOUT.legendDotFactor, 5);
+    // 40 people take no more room than 25: the stage stays the same size.
+    expect(many.stage.w).toBeGreaterThanOrEqual(full.stage.w - 0.001);
+    // Small casts use only the rows they need.
+    expect(few.stage.w).toBeGreaterThanOrEqual(full.stage.w);
+    for (const item of many.legend) expect(item.y).toBeLessThanOrEqual(many.height - LAYOUT.margin);
+  });
+
+  it('shrinks long notes before cutting them', () => {
+    const song = makeSong();
+    const long = Array.from({ length: 40 }, (_, i) => `Linea ${i + 1}`).join(String.fromCharCode(10));
+    const withNotes = { ...song, pages: song.pages.map((p, i) => (i === 0 ? { ...p, notes: long } : p)) };
+    const layout = layoutPdfPage({
+      ...base,
+      song: withNotes,
+      pageIndex: 0,
+      exportIndex: 0,
+      options: DEFAULT_EXPORT_OPTIONS,
+    });
+    const lines = layout.texts.filter((t) => t.text.startsWith('Linea'));
+    expect(lines[0]?.size).toBeLessThan(LAYOUT.notesSize);
+    expect(lines[0]?.size).toBeGreaterThanOrEqual(LAYOUT.notesMinSize);
+    expect(lines).toHaveLength(40);
+    const huge = Array.from({ length: 200 }, (_, i) => `Linea ${i + 1}`).join(String.fromCharCode(10));
+    const cut = layoutPdfPage({
+      ...base,
+      song: { ...song, pages: song.pages.map((p, i) => (i === 0 ? { ...p, notes: huge } : p)) },
+      pageIndex: 0,
+      exportIndex: 0,
+      options: DEFAULT_EXPORT_OPTIONS,
+    });
+    const cutLines = cut.texts.filter((t) => t.text.startsWith('Linea'));
+    expect(cutLines[0]?.size).toBe(LAYOUT.notesMinSize);
+    expect(cutLines.at(-1)?.text.endsWith('…')).toBe(true);
+    expect(cut.stage.w).toBeCloseTo(layout.stage.w, 5);
   });
 });
 

@@ -4,6 +4,7 @@
  */
 import type { ArrowAnnotation, ID, Marker, Page, Person, Song } from '../model/types';
 import { newId } from '../utils/id';
+import { setArrowCurved } from './annotations';
 import { type MarkerMove, moveMarkers } from './markers';
 
 export type FormationTool = 'alignRow' | 'alignColumn' | 'distribute' | 'mirror';
@@ -98,22 +99,48 @@ export function travelArrows(
   markerSize: number,
   genId: () => ID = newId,
 ): ArrowAnnotation[] {
-  const colours = new Map(people.map((p) => [p.id, p.color]));
-  const gap = markerSize / 2 + 6;
-  return travelPaths(previous, current, markerSize).map(({ personId, from, to }) => {
-    const len = Math.hypot(to.x - from.x, to.y - from.y);
-    const ux = (to.x - from.x) / len;
-    const uy = (to.y - from.y) / len;
-    return {
-      id: genId(),
-      type: 'arrow',
-      points: [from.x + ux * gap, from.y + uy * gap, to.x - ux * gap, to.y - uy * gap].map(round),
-      color: colours.get(personId) ?? '#FFFFFF',
-      strokeWidth: 3,
-      dashed: true,
-      curved: false,
-    };
-  });
+  const linked = linkedTravelers(current);
+  return travelPaths(previous, current, markerSize)
+    .filter((path) => !linked.has(path.personId))
+    .map((path) => travelArrow(path, people, markerSize, genId));
+}
+
+/** People whose travel already has an arrow on the page (their live path is not drawn). */
+export function linkedTravelers(page: Page): Set<ID> {
+  const result = new Set<ID>();
+  for (const a of page.annotations) if (a.type === 'arrow' && a.travelOf) result.add(a.travelOf);
+  return result;
+}
+
+/**
+ * Arrow in the person's colour along one travel path, trimmed so it does not cover the
+ * markers. `curved` bends it so its middle handle can be dragged straight away.
+ */
+export function travelArrow(
+  { personId, from, to }: TravelPath,
+  people: readonly Person[],
+  markerSize: number,
+  genId: () => ID = newId,
+  curved = false,
+): ArrowAnnotation {
+  const color = people.find((p) => p.id === personId)?.color ?? '#FFFFFF';
+  const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  // Short moves keep a visible arrow between the two markers.
+  const base = markerSize / 2 + 6;
+  const gap = len > base * 2 + 20 ? base : len / 4;
+  const ux = (to.x - from.x) / len;
+  const uy = (to.y - from.y) / len;
+  const arrow: ArrowAnnotation = {
+    id: genId(),
+    type: 'arrow',
+    points: [from.x + ux * gap, from.y + uy * gap, to.x - ux * gap, to.y - uy * gap].map(round),
+    color,
+    strokeWidth: 3,
+    dashed: true,
+    curved: false,
+    travelOf: personId,
+  };
+  return curved ? setArrowCurved(arrow, true) : arrow;
 }
 
 export interface GuideSnap {

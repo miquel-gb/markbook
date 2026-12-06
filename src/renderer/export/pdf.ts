@@ -142,14 +142,14 @@ export async function buildPdf(
     }
     const size = layout.legendSize;
     for (const item of layout.legend) {
-      const dot = 3;
+      const dot = layout.legendDot;
       const color = pdfColor(legendColor(item.color, options.inkSaving));
       pdfPage.drawCircle({ x: item.x + dot, y: y(item.y) + size * 0.35, size: dot, color });
-      const initialsX = item.x + dot * 2 + 4;
+      const initialsX = item.x + dot * 2 + size * 0.55;
       const initials = fonts.sanitize(item.initials);
       pdfPage.drawText(initials, { x: initialsX, y: y(item.y), size, font: fonts.bold, color });
       pdfPage.drawText(fonts.sanitize(item.name), {
-        x: initialsX + fonts.bold.widthOfTextAtSize(initials, size) + 3,
+        x: initialsX + fonts.bold.widthOfTextAtSize(initials, size) + size * 0.4,
         y: y(item.y),
         size,
         font: fonts.regular,

@@ -77,6 +77,7 @@ export const annotationSchema = z.union([
     strokeWidth: z.number().positive(),
     dashed: z.boolean(),
     curved: z.boolean(),
+    travelOf: z.string().min(1).optional(),
   }),
   z.object({
     id,

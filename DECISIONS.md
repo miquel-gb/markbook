@@ -134,3 +134,10 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Animated page changes** ("Animar" toggle in the toolbar, on by default, remembered): when the page shown changes (any way: keys, thumbnails, undo), people glide from where they stood on the page shown before to their new place (cubic ease-in-out, 0.4 s in the editor, 0.7 s in presentation mode); people who join fade in and people who leave fade out where they were. Annotations and the backdrop switch at once.
 - Only Konva nodes are tweened; the document is never touched, so saving, undo and export are unaffected. Clicking or dragging on the stage jumps a running animation to its end first, so a drag always starts from the real position.
 - The operating system's "reduce motion" setting turns the animation off.
+
+## Editable travel paths and a larger PDF stage
+
+- **Clicking a live travel path** (with "Recorridos" on, select tool) turns it into a real arrow annotation in the person's colour, already curved (default bow) and selected, so the middle handle can be dragged at once; "Curva" straightens it again. The arrow stores `travelOf` (the person) so that person's grey live path is no longer drawn on that page, and "Crear flechas de recorrido" skips people who already have one. Undo removes the arrow and brings the live path back. The arrow does not follow later moves of the person: it is an ordinary annotation.
+- Short moves (less than about two marker sizes) are trimmed less, so their arrow never flips or disappears.
+- **PDF layout gives priority to the stage image**: margins 28 → 20 pt, a more compact header, and side notes only take the width the stage leaves (at least 110 pt, about 13% of a 16:9 page instead of 25%). On a 16:9 page the stage is now about 80% of the page width (was about 66%).
+- **Texts shrink instead of the image**: notes start at 8 pt and shrink down to 6 pt before the last line is cut with "…"; the legend reserves the rows that 25 people need at 7 pt (fewer rows for smaller casts), and longer casts shrink the legend font (down to 4.5 pt) to stay in that space. Dot size and spacing scale with the font.
