@@ -22,6 +22,7 @@ import { AnnotationNode } from './AnnotationNode';
 import { CANVAS_FONT } from './fonts';
 import { MarkerNode } from './MarkerNode';
 import { StageBackdrop, usePeopleById } from './PageScene';
+import { EDITOR_TRANSITION_S, LeavingMarkers, usePageTransition } from './usePageTransition';
 import { TextEditor } from './TextEditor';
 
 const ACCENT = '#8AB4FF';
@@ -135,6 +136,7 @@ export function EditorCanvas({ width }: { width: number }) {
   const selectedAnnotationIds = useUiStore((s) => s.selectedAnnotationIds);
   const tool = useUiStore((s) => s.tool);
   const peopleById = usePeopleById(people);
+  const animatePages = useUiStore((s) => s.animatePages);
 
   const stageRef = useRef<Konva.Stage>(null);
   const annotationLayerRef = useRef<Konva.Layer>(null);
@@ -144,6 +146,13 @@ export function EditorCanvas({ width }: { width: number }) {
   /** Geometry node of each annotation (positioned group, Arrow or Line). */
   const innerNodes = useRef(new Map<ID, Konva.Node>());
   const drag = useRef<DragState | null>(null);
+  const getMarkerNode = useCallback((personId: ID) => nodes.current.get(personKey(personId)), []);
+  const pageTransition = usePageTransition(page, {
+    enabled: animatePages,
+    duration: EDITOR_TRANSITION_S,
+    getNode: getMarkerNode,
+  });
+  const finishTransition = pageTransition.finish;
   const guideXRef = useRef<Konva.Line>(null);
   const guideYRef = useRef<Konva.Line>(null);
   const scaleRef = useRef(scale);
@@ -191,20 +200,24 @@ export function EditorCanvas({ width }: { width: number }) {
 
   const getInnerNode = useCallback((id: ID) => innerNodes.current.get(id), []);
 
-  const onItemMouseDown = useCallback((key: ItemKey, evt: MouseEvent) => {
-    const ui = useUiStore.getState();
-    ui.setFocusZone('stage');
-    const { kind, id } = parseKey(key);
-    const list = kind === 'p' ? ui.selectedPersonIds : ui.selectedAnnotationIds;
-    const isSelected = list.includes(id);
-    if (isAdditive(evt)) {
-      const next = isSelected ? list.filter((x) => x !== id) : [...list, id];
-      if (kind === 'p') ui.setSelectedPersons(next);
-      else ui.setSelectedAnnotations(next);
-    } else if (!isSelected) {
-      ui.setSelection(kind === 'p' ? [id] : [], kind === 'a' ? [id] : []);
-    }
-  }, []);
+  const onItemMouseDown = useCallback(
+    (key: ItemKey, evt: MouseEvent) => {
+      finishTransition();
+      const ui = useUiStore.getState();
+      ui.setFocusZone('stage');
+      const { kind, id } = parseKey(key);
+      const list = kind === 'p' ? ui.selectedPersonIds : ui.selectedAnnotationIds;
+      const isSelected = list.includes(id);
+      if (isAdditive(evt)) {
+        const next = isSelected ? list.filter((x) => x !== id) : [...list, id];
+        if (kind === 'p') ui.setSelectedPersons(next);
+        else ui.setSelectedAnnotations(next);
+      } else if (!isSelected) {
+        ui.setSelection(kind === 'p' ? [id] : [], kind === 'a' ? [id] : []);
+      }
+    },
+    [finishTransition],
+  );
 
   const onItemClick = useCallback((key: ItemKey, evt: MouseEvent) => {
     // A plain click on one item of a multi-selection keeps only that item.
@@ -213,35 +226,39 @@ export function EditorCanvas({ width }: { width: number }) {
     useUiStore.getState().setSelection(kind === 'p' ? [id] : [], kind === 'a' ? [id] : []);
   }, []);
 
-  const onDragStart = useCallback((key: ItemKey) => {
-    const ui = useUiStore.getState();
-    const { kind, id } = parseKey(key);
-    if (kind === 'p' && !ui.selectedPersonIds.includes(id))
-      ui.setSelectedPersons([...ui.selectedPersonIds, id]);
-    if (kind === 'a' && !ui.selectedAnnotationIds.includes(id)) {
-      ui.setSelectedAnnotations([...ui.selectedAnnotationIds, id]);
-    }
-    const fresh = useUiStore.getState();
-    const keys = [
-      ...fresh.selectedPersonIds.map(personKey),
-      ...fresh.selectedAnnotationIds.map(annotationKey),
-    ];
-    const start = new Map<ItemKey, Point>();
-    for (const k of keys) {
-      const node = nodes.current.get(k);
-      if (node) start.set(k, node.position());
-    }
-    const current = selectCurrentPage(useSongStore.getState());
-    let snapRef = start.get(key) ?? { x: 0, y: 0 };
-    if (kind === 'a') {
-      const a = current?.annotations.find((x) => x.id === id);
-      if (a) snapRef = annotationSnapRef(a);
-    }
-    const others = (current?.markers ?? []).filter((m) => !start.has(personKey(m.personId)));
-    drag.current = { anchor: key, start, snapRef, others, lastDelta: { x: 0, y: 0 } };
-    setDragging(true);
-    setHoveredId(null);
-  }, []);
+  const onDragStart = useCallback(
+    (key: ItemKey) => {
+      finishTransition();
+      const ui = useUiStore.getState();
+      const { kind, id } = parseKey(key);
+      if (kind === 'p' && !ui.selectedPersonIds.includes(id))
+        ui.setSelectedPersons([...ui.selectedPersonIds, id]);
+      if (kind === 'a' && !ui.selectedAnnotationIds.includes(id)) {
+        ui.setSelectedAnnotations([...ui.selectedAnnotationIds, id]);
+      }
+      const fresh = useUiStore.getState();
+      const keys = [
+        ...fresh.selectedPersonIds.map(personKey),
+        ...fresh.selectedAnnotationIds.map(annotationKey),
+      ];
+      const start = new Map<ItemKey, Point>();
+      for (const k of keys) {
+        const node = nodes.current.get(k);
+        if (node) start.set(k, node.position());
+      }
+      const current = selectCurrentPage(useSongStore.getState());
+      let snapRef = start.get(key) ?? { x: 0, y: 0 };
+      if (kind === 'a') {
+        const a = current?.annotations.find((x) => x.id === id);
+        if (a) snapRef = annotationSnapRef(a);
+      }
+      const others = (current?.markers ?? []).filter((m) => !start.has(personKey(m.personId)));
+      drag.current = { anchor: key, start, snapRef, others, lastDelta: { x: 0, y: 0 } };
+      setDragging(true);
+      setHoveredId(null);
+    },
+    [finishTransition],
+  );
 
   /** Current delta of a drag, snapped to the grid through the anchor's reference point. */
   const showGuides = useCallback((x: number | null, y: number | null): void => {
@@ -387,6 +404,7 @@ export function EditorCanvas({ width }: { width: number }) {
   const pointer = (): Point | null => stageRef.current?.getRelativePointerPosition() ?? null;
 
   const onStageMouseDown = (e: Konva.KonvaEventObject<MouseEvent>): void => {
+    finishTransition();
     useUiStore.getState().setFocusZone('stage');
     if (e.evt.button !== 0) return;
     const p = pointer();
@@ -576,6 +594,20 @@ export function EditorCanvas({ width }: { width: number }) {
           ))}
         </Layer>
         <Layer listening={selecting}>
+          <LeavingMarkers
+            leaving={pageTransition.leaving}
+            peopleById={peopleById}
+            register={pageTransition.registerLeaving}
+            render={(person) => (
+              <MarkerNode
+                person={person}
+                x={0}
+                y={0}
+                size={settings.markerSize}
+                markerStyle={settings.markerStyle}
+              />
+            )}
+          />
           {page.markers.map((m) => {
             const person = peopleById.get(m.personId);
             if (!person) return null;

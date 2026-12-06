@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   Circle,
+  Clapperboard,
   Grid3x3,
   Layers,
   Route,
@@ -38,6 +39,8 @@ export function Toolbar() {
   const toggleGhost = useUiStore((s) => s.toggleGhost);
   const pathsEnabled = useUiStore((s) => s.pathsEnabled);
   const togglePaths = useUiStore((s) => s.togglePaths);
+  const animatePages = useUiStore((s) => s.animatePages);
+  const toggleAnimatePages = useUiStore((s) => s.toggleAnimatePages);
   const showGrid = useSongStore((s) => s.song.settings.showGrid);
   const shapeKind = useUiStore((s) => s.shapeKind);
   const canUndo = useHistory((h) => h.pastStates.length > 0);
@@ -94,6 +97,20 @@ export function Toolbar() {
       >
         <Route size={14} />
         {t.tools.paths}
+      </button>
+      <button
+        type="button"
+        onClick={toggleAnimatePages}
+        aria-pressed={animatePages}
+        title={t.tools.animateHint}
+        className={`flex items-center gap-2 rounded-md border px-3 py-1.5 ${
+          animatePages
+            ? 'border-accent/50 bg-accent-soft text-fg'
+            : 'border-transparent text-muted hover:text-fg'
+        }`}
+      >
+        <Clapperboard size={14} />
+        {t.tools.animate}
       </button>
       <button
         type="button"

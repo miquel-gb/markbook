@@ -6,6 +6,8 @@ import { useElementSize } from '../hooks/useElementSize';
 import { format, t } from '../i18n';
 import { useDialogStore } from '../store/dialogStore';
 import { useSongStore } from '../store/songStore';
+import { useUiStore } from '../store/uiStore';
+import { PRESENTATION_TRANSITION_S } from '../canvas/usePageTransition';
 
 export function PresentationHost() {
   const presenting = useDialogStore((s) => s.presenting);
@@ -25,6 +27,7 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace']);
  */
 function Presentation() {
   const song = useSongStore((s) => s.song);
+  const animatePages = useUiStore((s) => s.animatePages);
   const [index, setIndex] = useState(() =>
     Math.max(
       0,
@@ -93,6 +96,7 @@ function Presentation() {
               settings={song.settings}
               assets={song.assets}
               detail="full"
+              {...(animatePages ? { transitionDuration: PRESENTATION_TRANSITION_S } : {})}
             />
           </Stage>
         )}

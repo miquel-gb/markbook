@@ -128,3 +128,9 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 | One PDF page per position, sharp, with notes              | `acceptance.spec` (page count, 2880 px images, notes text), `export.spec`     |
 | A corrupt file shows an error and the app keeps working   | `files.spec`                                                                  |
 | Undo reverts moves, annotations and page changes          | `editing.spec`, `annotations.spec`, `export.spec` (formation tools)           |
+
+## Page transitions
+
+- **Animated page changes** ("Animar" toggle in the toolbar, on by default, remembered): when the page shown changes (any way: keys, thumbnails, undo), people glide from where they stood on the page shown before to their new place (cubic ease-in-out, 0.4 s in the editor, 0.7 s in presentation mode); people who join fade in and people who leave fade out where they were. Annotations and the backdrop switch at once.
+- Only Konva nodes are tweened; the document is never touched, so saving, undo and export are unaffected. Clicking or dragging on the stage jumps a running animation to its end first, so a drag always starts from the real position.
+- The operating system's "reduce motion" setting turns the animation off.

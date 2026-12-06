@@ -65,8 +65,9 @@ Herramientas de la barra superior del escenario:
 
 Al seleccionar una anotación aparece una barra para cambiar color, grosor, discontinua, curva, relleno, tamaño de letra y orden. Ctrl+C y Ctrl+V copian personas y anotaciones a otra página.
 
-## Página anterior y recorridos
+## Página anterior, recorridos y animación
 
+- **Animar** (activado por defecto): al cambiar de página, cada persona se desplaza desde donde estaba hasta su nueva posición; quien entra aparece poco a poco y quien sale se desvanece. También funciona en el modo presentación. Si el sistema tiene activado «reducir movimiento», no se anima.
 - **Ver página anterior** (O): muestra en discontinuo dónde estaba cada persona en la página anterior.
 - **Recorridos**: dibuja una línea discontinua desde la posición anterior de cada persona hasta la actual.
 - **Crear flechas de recorrido** (clic derecho en una página): convierte esos recorridos en flechas de colores que se pueden editar y que salen en el PDF.
@@ -114,6 +115,7 @@ El botón **Presentar** muestra las páginas a pantalla completa, para ensayar c
 - Anterior: ← , Re Pág o clic derecho.
 - Primera / última: Inicio / Fin.
 - Salir: Esc. El editor queda en la última página mostrada.
+- Con **Animar** activado, las personas se desplazan a su nueva posición al cambiar de página.
 
 ## Guardar y abrir
 

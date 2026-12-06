@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import Konva from 'konva';
-import { Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
+import { Group, Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
 import { fitImageRect } from '@shared/backgrounds';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { Asset, Background, Page, Person, SongSettings } from '@shared/model/types';
@@ -10,6 +10,7 @@ import { AnnotationNode } from './AnnotationNode';
 import { CANVAS_FONT } from './fonts';
 import { MarkerNode } from './MarkerNode';
 import { imageSize, useAssetImage } from './useAssetImage';
+import { LeavingMarkers, usePageTransition } from './usePageTransition';
 
 export type SceneDetail = 'full' | 'thumbnail';
 /** "print" = ink-saving export: white stage, outlined people, darker light colours. */
@@ -45,6 +46,8 @@ export interface PageSceneProps {
   assets: readonly Asset[];
   detail: SceneDetail;
   theme?: SceneTheme;
+  /** Animate page changes, in seconds (presentation mode). */
+  transitionDuration?: number;
 }
 
 const NUMBER_FONT_SIZE = 96;
@@ -59,9 +62,35 @@ export function PageScene({
   assets,
   detail,
   theme = 'screen',
+  transitionDuration,
 }: PageSceneProps) {
   const peopleById = usePeopleById(people);
   const print = theme === 'print';
+  if (transitionDuration) {
+    return (
+      <>
+        <Layer listening={false}>
+          <StageBackdrop
+            page={page}
+            pageNumber={pageNumber}
+            settings={settings}
+            assets={assets}
+            detail={detail}
+            theme={theme}
+          />
+          {page.annotations.map((a) => (
+            <AnnotationNode key={a.id} annotation={a} />
+          ))}
+        </Layer>
+        <AnimatedMarkerLayer
+          page={page}
+          peopleById={peopleById}
+          settings={settings}
+          duration={transitionDuration}
+        />
+      </>
+    );
+  }
   return (
     <>
       <Layer listening={false}>
@@ -96,6 +125,48 @@ export function PageScene({
         })}
       </Layer>
     </>
+  );
+}
+
+/** Markers in positioned groups, gliding to their new places when the page changes. */
+function AnimatedMarkerLayer({
+  page,
+  peopleById,
+  settings,
+  duration,
+}: {
+  page: Page;
+  peopleById: ReadonlyMap<string, Person>;
+  settings: SongSettings;
+  duration: number;
+}) {
+  const nodes = useRef(new Map<string, Konva.Node>());
+  const getNode = useCallback((personId: string) => nodes.current.get(personId), []);
+  const { leaving, registerLeaving } = usePageTransition(page, { enabled: true, duration, getNode });
+  const marker = (person: Person) => (
+    <MarkerNode person={person} x={0} y={0} size={settings.markerSize} markerStyle={settings.markerStyle} />
+  );
+  return (
+    <Layer listening={false}>
+      <LeavingMarkers leaving={leaving} peopleById={peopleById} register={registerLeaving} render={marker} />
+      {page.markers.map((m) => {
+        const person = peopleById.get(m.personId);
+        if (!person) return null;
+        return (
+          <Group
+            key={m.personId}
+            x={m.x}
+            y={m.y}
+            ref={(node) => {
+              if (node) nodes.current.set(m.personId, node);
+              else nodes.current.delete(m.personId);
+            }}
+          >
+            {marker(person)}
+          </Group>
+        );
+      })}
+    </Layer>
   );
 }
 

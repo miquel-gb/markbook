@@ -144,6 +144,8 @@ export const es = {
     ghostHint: 'Muestra en discontinuo las posiciones de la página anterior (O)',
     paths: 'Recorridos',
     pathsHint: 'Muestra en discontinuo el recorrido de cada persona desde la página anterior',
+    animate: 'Animar',
+    animateHint: 'Al cambiar de página, las personas se desplazan a su nueva posición',
     zoom: 'Zoom {percent}%',
     zoomGroup: 'Zoom del escenario',
     zoomIn: 'Acercar (Ctrl++)',
