@@ -33,10 +33,24 @@ export async function launchApp(
   return { app, page, userData };
 }
 
-/** Like launchApp, and also waits until the editor stage is visible and stable. */
+/**
+ * Like launchApp, and also waits until the editor stage is visible and stable. From the welcome
+ * screen it opens the most recent song, or the example song when there is none.
+ */
 export async function launchEditor(options: LaunchOptions = {}) {
   const launched = await launchApp(options);
-  await launched.page.getByTestId('stage').locator('canvas').first().waitFor();
+  const { page } = launched;
+  const stage = page.getByTestId('stage').locator('canvas').first();
+  const welcome = page.getByRole('main', { name: 'Inicio' });
+  await stage.or(welcome).first().waitFor();
+  if (await welcome.isVisible()) {
+    // Recent songs load asynchronously.
+    await page.locator('main[data-recent-loaded="true"]').waitFor();
+    const continueButton = page.getByTestId('welcome-continue');
+    if (await continueButton.isVisible()) await continueButton.click();
+    else await page.getByRole('button', { name: /^Canción de ejemplo/u }).click();
+  }
+  await stage.waitFor();
   await waitForStableStage(launched.page);
   return launched;
 }

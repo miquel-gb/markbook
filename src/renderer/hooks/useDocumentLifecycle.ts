@@ -17,13 +17,14 @@ export function useDocumentLifecycle(): void {
   const title = useSongStore((s) => s.song.title);
   const filePath = useFileStore((s) => s.filePath);
   const ready = useFileStore((s) => s.ready);
+  const home = useFileStore((s) => s.home);
 
   // Window title ("● Title — Coreo") and the native "edited" state on macOS.
   useEffect(() => {
     const name = title || t.topBar.untitledSong;
-    document.title = `${dirty ? '● ' : ''}${name} — ${t.app.name}`;
-    void window.coreo.setDocumentState({ dirty, path: filePath });
-  }, [dirty, title, filePath]);
+    document.title = home ? t.app.name : `${dirty ? '● ' : ''}${name} — ${t.app.name}`;
+    void window.coreo.setDocumentState({ dirty: dirty && !home, path: home ? null : filePath });
+  }, [dirty, title, filePath, home]);
 
   // Crash recovery: periodically copy unsaved work to the user data folder.
   const lastWritten = useRef<Song | null>(null);

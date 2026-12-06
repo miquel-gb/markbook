@@ -15,6 +15,8 @@ interface FileState {
   lastSavedAt: number | null;
   /** False until the start-up document has been chosen. */
   ready: boolean;
+  /** The welcome screen is shown instead of a song (no song open). */
+  home: boolean;
 }
 
 export const useFileStore = create<FileState>()(() => ({
@@ -22,6 +24,7 @@ export const useFileStore = create<FileState>()(() => ({
   savedSong: null,
   lastSavedAt: null,
   ready: false,
+  home: false,
 }));
 
 export function isDirty(): boolean {

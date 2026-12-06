@@ -42,6 +42,14 @@ export function useShortcuts(): void {
         fn();
       };
 
+      // Welcome screen: only new, open and the manual.
+      if (useFileStore.getState().home) {
+        if (mod && !e.altKey && key === 'n') handled(() => useDialogStore.getState().setNewSongDialog(true));
+        else if (mod && !e.altKey && key === 'o') handled(() => void openDocument());
+        else if (key === 'F1') handled(openManual);
+        return;
+      }
+
       // Shortcuts that also work while typing in a text field.
       if (mod && !e.altKey) {
         if (key === 'z') return handled(e.shiftKey ? song.redo : song.undo);

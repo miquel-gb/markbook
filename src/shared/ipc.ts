@@ -71,6 +71,9 @@ export interface RecentFile {
   path: string;
   title: string;
   openedAt: string;
+  /** Counts shown on the welcome screen (missing in entries from older versions). */
+  pageCount?: number;
+  peopleCount?: number;
   exists: boolean;
 }
 

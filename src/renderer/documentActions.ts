@@ -2,7 +2,9 @@
  * Document lifecycle: open, save, new, close, recovery. Talks to the main process through
  * `window.coreo` and keeps songStore (content) and fileStore (where it lives) in sync.
  */
+import { createDemoSong } from '@shared/fixtures/demoSong';
 import type { Song } from '@shared/model/types';
+import { createSong } from '@shared/ops/song';
 import type { FileError, OpenSongResult } from '@shared/ipc';
 import { format, t } from './i18n';
 import { askChoice, showMessage } from './store/dialogStore';
@@ -30,6 +32,7 @@ export function loadDocument(song: Song, { path, clean }: LoadOptions): void {
     filePath: path,
     savedSong: clean ? song : null,
     lastSavedAt: clean && path ? Date.parse(song.updatedAt) || null : null,
+    home: false,
   });
   useUiStore.setState({
     selectedPersonIds: [],
@@ -128,6 +131,30 @@ export async function startNewDocument(song: Song): Promise<boolean> {
   loadDocument(song, { path: null, clean: false });
   useUiStore.getState().setView('editor');
   return true;
+}
+
+/**
+ * Shows the welcome screen. The editor keeps an empty placeholder song, so nothing of the
+ * closed song (e.g. its cast in "Nueva canción") leaks into the next one.
+ */
+export function showWelcome(): void {
+  loadDocument(createSong({ title: '' }), { path: null, clean: true });
+  useFileStore.setState({ home: true });
+  useUiStore.getState().setView('editor');
+}
+
+/** Closes the open song (asking about unsaved changes) and goes back to the welcome screen. */
+export async function closeDocument(): Promise<boolean> {
+  if (!(await confirmDiscardChanges())) return false;
+  await api().clearRecovery();
+  showWelcome();
+  return true;
+}
+
+/** Opens the built-in example song (not saved anywhere until the user saves it). */
+export function openExampleSong(): void {
+  loadDocument(createDemoSong(), { path: null, clean: true });
+  useUiStore.getState().setView('editor');
 }
 
 /** Called when the user closes the window. */

@@ -1,7 +1,6 @@
-import { createDemoSong } from '@shared/fixtures/demoSong';
 import { format, t } from './i18n';
 import { formatRelativeTime } from './relativeTime';
-import { loadDocument, openPathAtStartup } from './documentActions';
+import { loadDocument, openPathAtStartup, showWelcome } from './documentActions';
 import { askChoice } from './store/dialogStore';
 import { useFileStore } from './store/fileStore';
 import { useLibraryStore } from './store/libraryStore';
@@ -10,8 +9,7 @@ import { useLibraryStore } from './store/libraryStore';
  * Chooses the start-up document:
  * 1. unsaved work left by a crash (if the user wants it back),
  * 2. a .coreo file the app was launched with (double click),
- * 3. the most recent song that still exists,
- * 4. otherwise the demo song (first run).
+ * 3. otherwise the welcome screen (recent songs, new, open, example).
  */
 export async function bootstrap(): Promise<void> {
   const api = window.coreo;
@@ -41,10 +39,7 @@ export async function bootstrap(): Promise<void> {
     const startupFile = await api.getStartupFile();
     if (startupFile && (await openPathAtStartup(startupFile, { quiet: false }))) return;
 
-    const recent = (await api.listRecent()).find((r) => r.exists);
-    if (recent && (await openPathAtStartup(recent.path, { quiet: true }))) return;
-
-    loadDocument(createDemoSong(), { path: null, clean: true });
+    showWelcome();
   } finally {
     useFileStore.setState({ ready: true });
   }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Play } from 'lucide-react';
 import type { RecentFile } from '@shared/ipc';
-import { openDocument, saveDocument } from '../documentActions';
+import { closeDocument, openDocument, saveDocument } from '../documentActions';
 import { format, t } from '../i18n';
 import { formatRelativeTime } from '../relativeTime';
 import { askText, useDialogStore } from '../store/dialogStore';
@@ -118,6 +118,8 @@ function SongMenuButton({ title }: { title: string }) {
       { label: m.present, shortcut: 'F5', onSelect: startPresentation },
       'separator',
       { label: m.manual, shortcut: 'F1', onSelect: openManual },
+      'separator',
+      { label: m.close, onSelect: () => void closeDocument() },
     ];
   };
 
@@ -178,7 +180,7 @@ function SaveStatus() {
   );
 }
 
-function Logo() {
+export function Logo() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="4" cy="5" r="3" fill="#E040FB" />

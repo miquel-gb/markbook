@@ -2,9 +2,19 @@
 
 Coreo sirve para planificar dónde está cada persona en cada momento de una coreografía. Una **canción** es una secuencia de **páginas**; cada página es una posición en el escenario, con su letra o sus notas.
 
+## Pantalla de inicio
+
+Al abrir Coreo aparece la pantalla de inicio:
+
+- **Continuar donde lo dejaste**: abre la última canción con la que trabajaste.
+- **Nueva canción** (Ctrl+N), **Abrir canción** (Ctrl+O) o **Canción de ejemplo**, para ver cómo funciona.
+- **Recientes** (a la derecha): las últimas canciones abiertas o guardadas, con su número de páginas y personas. La × las quita de la lista sin borrar el archivo. Con muchas canciones aparece un cuadro para filtrar.
+
+Para volver aquí, usa **Cerrar canción** en el menú de la canción (si hay cambios sin guardar, Coreo pregunta antes). Si abres Coreo con doble clic en un archivo `.coreo`, va directamente a esa canción.
+
 ## Primeros pasos
 
-1. Abre el menú de la canción (el botón con el título, arriba a la izquierda) y elige **Nueva canción…** (Ctrl+N).
+1. En la pantalla de inicio pulsa **Nueva canción** (o, con una canción abierta, menú de la canción → **Nueva canción…**, Ctrl+N).
 2. Escribe el título, elige el fondo del escenario y marca qué personas quieres traer de la canción actual o de la biblioteca.
 3. Pulsa **Crear canción**. Se abre el editor con la primera página.
 4. Coloca a las personas, escribe las notas y crea más páginas con **Nueva página** (Ctrl+Enter).
@@ -104,7 +114,7 @@ El botón **Presentar** muestra las páginas a pantalla completa, para ensayar c
 ## Guardar y abrir
 
 - **Guardar** (Ctrl+S) y **Guardar como…** (Ctrl+Shift+S).
-- **Abrir…** (Ctrl+O), la lista de **recientes** del menú de la canción, o arrastra un archivo `.coreo` a la ventana.
+- **Abrir…** (Ctrl+O), la lista de **recientes** de la pantalla de inicio o del menú de la canción, o arrastra un archivo `.coreo` a la ventana.
 - Coreo guarda una copia de seguridad mientras trabajas. Si la aplicación se cierra sin guardar, al volver a abrirla te ofrece recuperar los cambios.
 - Todo se puede deshacer con Ctrl+Z y rehacer con Ctrl+Shift+Z.
 

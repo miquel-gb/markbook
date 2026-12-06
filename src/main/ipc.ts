@@ -25,6 +25,7 @@ import type {
   SaveSongResult,
 } from '@shared/ipc';
 import { IMAGE_MIME_TYPES } from '@shared/backgrounds';
+import type { Song } from '@shared/model/types';
 import { SONG_FILE_EXTENSION } from '@shared/schema/songFile';
 import type { RecentFiles } from './files/recent';
 import type { RecoveryStore } from './files/recovery';
@@ -64,8 +65,9 @@ export function sendEvent<E extends IpcEvent>(win: BrowserWindow, event: E, ...a
   if (!win.isDestroyed()) win.webContents.send(event, ...args);
 }
 
-async function rememberFile(ctx: MainContext, path: string, title: string): Promise<void> {
-  await ctx.recent.add(path, title).catch(() => undefined);
+async function rememberFile(ctx: MainContext, path: string, song: Song): Promise<void> {
+  const summary = { title: song.title, pageCount: song.pages.length, peopleCount: song.people.length };
+  await ctx.recent.add(path, summary).catch(() => undefined);
   app.addRecentDocument(path);
 }
 
@@ -87,7 +89,7 @@ async function openSong(ctx: MainContext, requestedPath?: string): Promise<OpenS
     if (result.error.code === 'notFound') await ctx.recent.remove(path).catch(() => undefined);
     return { status: 'error', path, error: result.error };
   }
-  await rememberFile(ctx, path, result.song.title);
+  await rememberFile(ctx, path, result.song);
   return {
     status: 'ok',
     path,
@@ -112,7 +114,7 @@ async function saveSong(ctx: MainContext, request: IpcArgs<'file:save'>[0]): Pro
   }
   const result = await writeSongFile(path, request.song);
   if (!result.ok) return { status: 'error', path, error: result.error };
-  await rememberFile(ctx, path, request.song.title);
+  await rememberFile(ctx, path, request.song);
   await ctx.recovery.clear().catch(() => undefined);
   return { status: 'ok', path, savedAt: result.savedAt };
 }

@@ -69,12 +69,12 @@ describe('recent files', () => {
     const existing = join(dir, 'x.coreo');
     await writeSongFile(existing, makeSong());
     const recent = new RecentFiles(dir);
-    await recent.add(join(dir, 'gone.coreo'), 'Gone');
-    await recent.add(existing, 'X');
+    await recent.add(join(dir, 'gone.coreo'), { title: 'Gone', pageCount: 1, peopleCount: 0 });
+    await recent.add(existing, { title: 'X', pageCount: 3, peopleCount: 2 });
     const list = await new RecentFiles(dir).list();
-    expect(list.map((e) => [e.title, e.exists])).toEqual([
-      ['X', true],
-      ['Gone', false],
+    expect(list.map((e) => [e.title, e.exists, e.pageCount])).toEqual([
+      ['X', true, 3],
+      ['Gone', false, 1],
     ]);
   });
 

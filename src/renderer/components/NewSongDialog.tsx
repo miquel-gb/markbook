@@ -211,7 +211,9 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
                 />
               </label>
               <p className="mb-1 text-[11px] text-faint">
-                {format(n.castSource, { title: source.title || t.topBar.untitledSong })}
+                {source.people.length > 0
+                  ? format(n.castSource, { title: source.title || t.topBar.untitledSong })
+                  : n.castFromLibrary}
               </p>
               <div className="flex justify-between px-2 pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase">
                 <span>{n.personColumn}</span>

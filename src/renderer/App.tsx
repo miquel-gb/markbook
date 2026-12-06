@@ -13,21 +13,28 @@ import { useUiStore } from './store/uiStore';
 import { CastView } from './views/CastView';
 import { EditorView } from './views/EditorView';
 import { SettingsView } from './views/SettingsView';
+import { WelcomeView } from './views/WelcomeView';
 
 export function App() {
   const view = useUiStore((s) => s.view);
   const ready = useFileStore((s) => s.ready);
+  const home = useFileStore((s) => s.home);
   useShortcuts();
   useDocumentLifecycle();
 
   return (
     <div className="flex h-full flex-col">
-      {ready && (
+      {ready && home && <WelcomeView />}
+      {ready && !home && (
         <>
           <TopBar />
           {view === 'editor' && <EditorView />}
           {view === 'cast' && <CastView />}
           {view === 'settings' && <SettingsView />}
+        </>
+      )}
+      {ready && (
+        <>
           <PersonDialogHost />
           <PageBackgroundDialogHost />
           <NewSongDialogHost />

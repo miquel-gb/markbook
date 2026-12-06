@@ -25,10 +25,18 @@ export function removeRecentEntry(list: readonly RecentEntry[], path: string): R
   return list.filter((e) => !samePath(e.path, path));
 }
 
+const isCount = (v: unknown): boolean => v === undefined || (typeof v === 'number' && v >= 0);
+
 function isEntry(value: unknown): value is RecentEntry {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
-  return typeof v['path'] === 'string' && typeof v['title'] === 'string' && typeof v['openedAt'] === 'string';
+  return (
+    typeof v['path'] === 'string' &&
+    typeof v['title'] === 'string' &&
+    typeof v['openedAt'] === 'string' &&
+    isCount(v['pageCount']) &&
+    isCount(v['peopleCount'])
+  );
 }
 
 /** Recent files list stored as JSON in the user data folder. */
@@ -61,8 +69,16 @@ export class RecentFiles {
     );
   }
 
-  async add(path: string, title: string): Promise<void> {
-    await this.store(addRecentEntry(await this.load(), { path, title, openedAt: new Date().toISOString() }));
+  async add(path: string, song: { title: string; pageCount: number; peopleCount: number }): Promise<void> {
+    await this.store(
+      addRecentEntry(await this.load(), {
+        path,
+        title: song.title,
+        openedAt: new Date().toISOString(),
+        pageCount: song.pageCount,
+        peopleCount: song.peopleCount,
+      }),
+    );
   }
 
   async remove(path: string): Promise<void> {
