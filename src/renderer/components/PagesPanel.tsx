@@ -111,6 +111,16 @@ export function PagesPanel() {
       },
       { label: t.pages.menu.rename, disabled: many, onSelect: () => setRenamingId(pageId) },
       {
+        label: t.pages.menu.travelArrows,
+        disabled: many || pages[0]?.id === pageId,
+        onSelect: () => {
+          const song = useSongStore.getState();
+          song.setCurrentPage(pageId);
+          const ids = song.addTravelArrows();
+          useUiStore.getState().setSelection([], ids);
+        },
+      },
+      {
         label: t.pages.menu.background,
         disabled: many,
         onSelect: () => useDialogStore.getState().setPageBackgroundDialog(pageId),

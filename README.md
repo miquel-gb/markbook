@@ -18,6 +18,11 @@ Desktop app (Electron + TypeScript + React + Konva) to plan dancer positions for
 | `npm test`          | Unit tests (Vitest)                                               |
 | `npm run test:e2e`  | Build, then run Playwright end-to-end tests against Electron      |
 | `npm run format`    | Prettier                                                          |
+| `npm run dist`      | Build the installer for the current platform into `release/`      |
+| `npm run dist:dir`  | Build an unpacked app into `release/` (quick packaging check)     |
+| `npm run icon`      | Regenerate `build/icon.png`                                       |
+
+The user manual (Spanish) is [docs/MANUAL.md](docs/MANUAL.md); the app shows it with F1.
 
 ## Layout
 

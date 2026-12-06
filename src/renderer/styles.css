@@ -51,3 +51,77 @@ input {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* User manual (rendered Markdown). */
+.manual {
+  line-height: 1.6;
+  color: var(--color-fg);
+}
+.manual h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.manual h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 28px 0 8px;
+  padding-top: 4px;
+  scroll-margin-top: 8px;
+}
+.manual h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.manual p,
+.manual ul,
+.manual ol,
+.manual table,
+.manual blockquote {
+  margin: 8px 0;
+}
+.manual ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.manual ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+.manual li {
+  margin: 3px 0;
+}
+.manual strong {
+  font-weight: 600;
+}
+.manual code,
+.manual kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  background: var(--color-raised);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.manual table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.manual th,
+.manual td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 5px 8px;
+  text-align: left;
+}
+.manual th {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.manual blockquote {
+  border-left: 3px solid var(--color-line);
+  padding-left: 12px;
+  color: var(--color-muted);
+}
+.manual a {
+  color: var(--color-accent);
+}

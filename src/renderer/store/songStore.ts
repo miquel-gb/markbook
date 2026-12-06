@@ -17,6 +17,8 @@ import {
   setSongBackground,
   updateSettings,
 } from '@shared/ops/settings';
+import { applyFormation, type FormationTool, travelArrows } from '@shared/ops/formation';
+import { type ImportResult, importPeople } from '@shared/ops/library';
 import { createSong } from '@shared/ops/song';
 import {
   addPageAfter,
@@ -70,6 +72,8 @@ export interface SongActions {
   updatePerson: (personId: ID, patch: PersonPatch, isDefault?: boolean) => void;
   removePerson: (personId: ID) => void;
   setPersonDefault: (personId: ID, isDefault: boolean) => void;
+  /** Adds people to the cast (library, CSV, another song); same names are skipped. */
+  importPeople: (people: Parameters<typeof importPeople>[1]) => ImportResult;
   addAnnotations: (annotations: readonly Annotation[]) => void;
   /** Replaces an annotation of the current page (geometry or text edits). */
   replaceAnnotation: (annotation: Annotation) => void;
@@ -82,6 +86,9 @@ export interface SongActions {
   removeSelection: (personIds: readonly ID[], annotationIds: readonly ID[]) => void;
   /** Pastes markers and annotations on the current page as one undo step. */
   pasteItems: (markers: readonly Marker[], annotations: readonly Annotation[]) => void;
+  applyFormation: (personIds: readonly ID[], tool: FormationTool) => void;
+  /** Adds dashed arrows from each person's position on the previous page; returns their ids. */
+  addTravelArrows: () => ID[];
   updateSettings: (patch: SettingsPatch) => void;
   setSongBackground: (background: Background, asset?: Asset) => void;
   /** null = use the song background again. */
@@ -192,6 +199,11 @@ export const useSongStore = create<SongState>()(
         removePerson: (personId) => mutate((s) => removePerson(s, personId)),
         setPersonDefault: (personId, isDefault) => mutate((s) => setPersonDefault(s, personId, isDefault)),
 
+        importPeople: (people) => {
+          const result = importPeople(get().song, people);
+          mutate(() => result.song);
+          return result;
+        },
         addAnnotations: (annotations) => mutate((s) => addAnnotations(s, current(), annotations)),
         replaceAnnotation: (annotation) => mutate((s) => replaceAnnotation(s, current(), annotation)),
         styleAnnotations: (ids, patch) => mutate((s) => styleAnnotations(s, current(), ids, patch)),
@@ -217,6 +229,16 @@ export const useSongStore = create<SongState>()(
         pasteItems: (markers, annotations) =>
           mutate((s) => addAnnotations(placeMarkers(s, current(), markers), current(), annotations)),
 
+        applyFormation: (personIds, tool) => mutate((s) => applyFormation(s, current(), personIds, tool)),
+        addTravelArrows: () => {
+          const state = get();
+          const page = selectCurrentPage(state);
+          const previous = selectPreviousPage(state);
+          if (!page || !previous) return [];
+          const arrows = travelArrows(previous, page, state.song.people, state.song.settings.markerSize);
+          mutate((s) => addAnnotations(s, current(), arrows));
+          return arrows.map((a) => a.id);
+        },
         // Sliders and colour pickers send many changes: those to the same fields are one undo step.
         updateSettings: (patch) =>
           mutate((s) => updateSettings(s, patch), `settings:${Object.keys(patch).sort().join(',')}`),

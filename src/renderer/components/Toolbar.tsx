@@ -3,6 +3,7 @@ import {
   Circle,
   Grid3x3,
   Layers,
+  Route,
   MousePointer2,
   MoveUpRight,
   PanelRight,
@@ -32,6 +33,8 @@ export function Toolbar() {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const ghostEnabled = useUiStore((s) => s.ghostEnabled);
   const toggleGhost = useUiStore((s) => s.toggleGhost);
+  const pathsEnabled = useUiStore((s) => s.pathsEnabled);
+  const togglePaths = useUiStore((s) => s.togglePaths);
   const showGrid = useSongStore((s) => s.song.settings.showGrid);
   const shapeKind = useUiStore((s) => s.shapeKind);
   const canUndo = useHistory((h) => h.pastStates.length > 0);
@@ -74,6 +77,20 @@ export function Toolbar() {
       >
         <Layers size={14} />
         {t.tools.ghost}
+      </button>
+      <button
+        type="button"
+        onClick={togglePaths}
+        aria-pressed={pathsEnabled}
+        title={t.tools.pathsHint}
+        className={`flex items-center gap-2 rounded-md border px-3 py-1.5 ${
+          pathsEnabled
+            ? 'border-accent/50 bg-accent-soft text-fg'
+            : 'border-transparent text-muted hover:text-fg'
+        }`}
+      >
+        <Route size={14} />
+        {t.tools.paths}
       </button>
       <button
         type="button"

@@ -123,6 +123,12 @@ export const songSchema = z.object({
   pages: z.array(pageSchema),
 });
 
+/** The global people library file (`library.json` in the user data folder). */
+export const libraryFileSchema = z.object({
+  version: z.literal(1),
+  people: z.array(personSchema.extend({ songs: z.array(z.string()).default([]) })),
+});
+
 // Compile-time check that the schema and the hand-written model types agree (both directions).
 type Parsed = z.infer<typeof songSchema>;
 const _schemaMatchesModel: (s: Parsed) => Song = (s) => s;

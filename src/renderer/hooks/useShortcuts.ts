@@ -9,6 +9,8 @@ import {
   removeSelection,
   selectAll,
 } from '../actions';
+import { openManual } from '../components/ManualDialog';
+import { startPresentation } from '../components/Presentation';
 import { openDocument, saveDocument } from '../documentActions';
 import { isAnyDialogOpen, useDialogStore } from '../store/dialogStore';
 import { useFileStore } from '../store/fileStore';
@@ -48,7 +50,10 @@ export function useShortcuts(): void {
         if (key === 's') return handled(() => void saveDocument(e.shiftKey));
         if (key === 'o') return handled(() => void openDocument());
         if (key === 'n') return handled(() => useDialogStore.getState().setNewSongDialog(true));
+        if (key === 'p') return handled(() => useDialogStore.getState().setExportDialog('pdf'));
       }
+      if (key === 'F5' && !mod) return handled(startPresentation);
+      if (key === 'F1' && !mod) return handled(openManual);
       if (isTextField(e.target) || ui.view !== 'editor') return;
 
       if (mod && !e.altKey) {

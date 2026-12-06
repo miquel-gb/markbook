@@ -4,6 +4,7 @@
  * events (main → renderer) list their payload tuple.
  */
 import type { Asset, Song } from './model/types';
+import type { LibraryPerson } from './ops/library';
 import type { RepairCode, SongFileError } from './schema/songFile';
 
 export interface AppInfo {
@@ -45,6 +46,27 @@ export type PickImageResult =
   | { status: 'cancelled' }
   | { status: 'error'; path: string; error: { code: ImageErrorCode; details?: string } };
 
+export type PickTextResult =
+  | { status: 'ok'; path: string; text: string }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; details?: string };
+
+/** Another song read only to copy its cast (not opened, not added to recents). */
+export type PickSongResult =
+  | { status: 'ok'; path: string; song: Song }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; error: FileError };
+
+export interface ExportFile {
+  name: string;
+  data: Uint8Array;
+}
+
+export type ExportResult =
+  | { status: 'ok'; path: string }
+  | { status: 'cancelled' }
+  | { status: 'error'; path: string; details?: string };
+
 export interface RecentFile {
   path: string;
   title: string;
@@ -79,6 +101,16 @@ export interface IpcContract {
   'window:confirmClose': { args: []; result: void };
   /** Shows the open dialog for an image (or reads `path`, e.g. a dropped file). */
   'image:pick': { args: [path?: string]; result: PickImageResult };
+  'library:read': { args: []; result: LibraryPerson[] };
+  'library:write': { args: [people: LibraryPerson[]]; result: void };
+  'csv:pick': { args: []; result: PickTextResult };
+  'song:pickForCast': { args: []; result: PickSongResult };
+  /** Shows the save dialog (suggesting `fileName` in Documents) and writes the PDF. */
+  'export:savePdf': { args: [data: Uint8Array, fileName: string]; result: ExportResult };
+  /** Asks for a folder and writes the files in a new sub-folder named `folderName`. */
+  'export:saveImages': { args: [files: ExportFile[], folderName: string]; result: ExportResult };
+  'shell:openPath': { args: [path: string]; result: void };
+  'window:setFullScreen': { args: [fullScreen: boolean]; result: void };
 }
 
 export interface IpcEvents {
@@ -107,6 +139,14 @@ export interface CoreoApi {
   setDocumentState(state: DocumentState): Promise<void>;
   confirmClose(): Promise<void>;
   pickImage(path?: string): Promise<PickImageResult>;
+  readLibrary(): Promise<LibraryPerson[]>;
+  writeLibrary(people: LibraryPerson[]): Promise<void>;
+  pickCsv(): Promise<PickTextResult>;
+  pickSongForCast(): Promise<PickSongResult>;
+  savePdf(data: Uint8Array, fileName: string): Promise<ExportResult>;
+  saveImages(files: ExportFile[], folderName: string): Promise<ExportResult>;
+  openPath(path: string): Promise<void>;
+  setFullScreen(fullScreen: boolean): Promise<void>;
   /** Absolute path of a file dropped on the window (empty string if it has none). */
   getPathForFile(file: File): string;
   onCloseRequested(listener: () => void): () => void;

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type Konva from 'konva';
-import { Circle, Group, Label, Layer, Rect, Stage, Tag, Text, Transformer } from 'react-konva';
+import { Arrow, Circle, Group, Label, Layer, Line, Rect, Stage, Tag, Text, Transformer } from 'react-konva';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { Annotation, ID, MarkerStyle, Person, TextAnnotation } from '@shared/model/types';
 import {
@@ -9,6 +9,7 @@ import {
   createShapeAnnotation,
   createTextAnnotation,
 } from '@shared/ops/annotations';
+import { alignmentGuides, travelPaths } from '@shared/ops/formation';
 import type { Point } from '@shared/ops/markers';
 import {
   selectCurrentPage,
@@ -32,6 +33,9 @@ const MIN_LINE_LENGTH = 10;
 const HANDLE_RADIUS_PX = 7;
 const ROTATION_SNAPS = [0, 45, 90, 135, 180, 225, 270, 315];
 const NO_ANNOTATIONS: Annotation[] = [];
+/** Distance (screen pixels) at which a dragged person snaps into line with another one. */
+const GUIDE_TOLERANCE_PX = 6;
+const PATH_COLOR = '#7A808C';
 
 /** Items on the stage: people (`p:`) and annotations (`a:`). */
 type ItemKey = string;
@@ -56,6 +60,10 @@ interface DragState {
   start: Map<ItemKey, Point>;
   /** Point of the anchor item that snaps to the grid. */
   snapRef: Point;
+  /** People not being dragged, for the smart guides. */
+  others: Point[];
+  /** Delta applied by the last drag move (including snapping). */
+  lastDelta: Point;
 }
 
 type DrawTool = Exclude<Tool, 'select' | 'text'>;
@@ -122,6 +130,7 @@ export function EditorCanvas({ width }: { width: number }) {
   const settings = useSongStore((s) => s.song.settings);
   const assets = useSongStore((s) => s.song.assets);
   const ghostEnabled = useUiStore((s) => s.ghostEnabled);
+  const pathsEnabled = useUiStore((s) => s.pathsEnabled);
   const selectedIds = useUiStore((s) => s.selectedPersonIds);
   const selectedAnnotationIds = useUiStore((s) => s.selectedAnnotationIds);
   const tool = useUiStore((s) => s.tool);
@@ -135,6 +144,12 @@ export function EditorCanvas({ width }: { width: number }) {
   /** Geometry node of each annotation (positioned group, Arrow or Line). */
   const innerNodes = useRef(new Map<ID, Konva.Node>());
   const drag = useRef<DragState | null>(null);
+  const guideXRef = useRef<Konva.Line>(null);
+  const guideYRef = useRef<Konva.Line>(null);
+  const scaleRef = useRef(scale);
+  useEffect(() => {
+    scaleRef.current = scale;
+  }, [scale]);
   const [band, setBand] = useState<Band | null>(null);
   const bandRef = useRef<Band | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -222,36 +237,66 @@ export function EditorCanvas({ width }: { width: number }) {
       const a = current?.annotations.find((x) => x.id === id);
       if (a) snapRef = annotationSnapRef(a);
     }
-    drag.current = { anchor: key, start, snapRef };
+    const others = (current?.markers ?? []).filter((m) => !start.has(personKey(m.personId)));
+    drag.current = { anchor: key, start, snapRef, others, lastDelta: { x: 0, y: 0 } };
     setDragging(true);
     setHoveredId(null);
   }, []);
 
   /** Current delta of a drag, snapped to the grid through the anchor's reference point. */
-  const dragDelta = (state: DragState): Point | null => {
-    const anchor = nodes.current.get(state.anchor);
-    const origin = state.start.get(state.anchor);
-    if (!anchor || !origin) return null;
-    const raw = { x: anchor.x() - origin.x, y: anchor.y() - origin.y };
-    const snapped = snapPoint({ x: state.snapRef.x + raw.x, y: state.snapRef.y + raw.y });
-    return { x: snapped.x - state.snapRef.x, y: snapped.y - state.snapRef.y };
-  };
+  const showGuides = useCallback((x: number | null, y: number | null): void => {
+    const v = guideXRef.current;
+    const h = guideYRef.current;
+    v?.visible(x !== null);
+    h?.visible(y !== null);
+    if (x !== null) v?.points([x, 0, x, STAGE_HEIGHT]);
+    if (y !== null) h?.points([0, y, STAGE_WIDTH, y]);
+    v?.getLayer()?.batchDraw();
+  }, []);
+
+  /**
+   * Current delta of a drag: snapped to the grid through the anchor's reference point, or,
+   * without grid snapping, into line with other people (smart guides) when a person is dragged.
+   */
+  const dragDelta = useCallback(
+    (state: DragState): Point | null => {
+      const anchor = nodes.current.get(state.anchor);
+      const origin = state.start.get(state.anchor);
+      if (!anchor || !origin) return null;
+      const raw = { x: anchor.x() - origin.x, y: anchor.y() - origin.y };
+      if (useSongStore.getState().song.settings.snapToGrid) {
+        const snapped = snapPoint({ x: state.snapRef.x + raw.x, y: state.snapRef.y + raw.y });
+        return { x: snapped.x - state.snapRef.x, y: snapped.y - state.snapRef.y };
+      }
+      if (parseKey(state.anchor).kind !== 'p') return raw;
+      const at = { x: origin.x + raw.x, y: origin.y + raw.y };
+      const guide = alignmentGuides(at, state.others, GUIDE_TOLERANCE_PX / scaleRef.current);
+      showGuides(guide.x, guide.y);
+      return {
+        x: guide.x !== null ? guide.x - origin.x : raw.x,
+        y: guide.y !== null ? guide.y - origin.y : raw.y,
+      };
+    },
+    [showGuides],
+  );
 
   const onDragMove = useCallback(() => {
     const state = drag.current;
     if (!state) return;
     const delta = dragDelta(state);
     if (!delta) return;
+    state.lastDelta = delta;
     for (const [k, p] of state.start) nodes.current.get(k)?.position({ x: p.x + delta.x, y: p.y + delta.y });
     transformerRef.current?.forceUpdate();
-  }, []);
+  }, [dragDelta]);
 
   const onDragEnd = useCallback(() => {
     const state = drag.current;
     drag.current = null;
     setDragging(false);
     if (!state) return;
-    const delta = dragDelta(state) ?? { x: 0, y: 0 };
+    showGuides(null, null);
+    const delta = state.lastDelta;
     const moves = [];
     const annotationIds: ID[] = [];
     for (const [k, p] of state.start) {
@@ -267,7 +312,7 @@ export function EditorCanvas({ width }: { width: number }) {
     for (const m of markers) {
       if (state.start.has(personKey(m.personId))) nodes.current.get(personKey(m.personId))?.position(m);
     }
-  }, []);
+  }, [showGuides]);
 
   const onHover = useCallback((personId: ID | null) => {
     if (drag.current) return;
@@ -496,6 +541,23 @@ export function EditorCanvas({ width }: { width: number }) {
               ) : null;
             })}
         </Layer>
+        {pathsEnabled && previousPage && (
+          <Layer listening={false}>
+            {travelPaths(previousPage, page).map((path) => (
+              <Arrow
+                key={path.personId}
+                points={[path.from.x, path.from.y, path.to.x, path.to.y]}
+                stroke={PATH_COLOR}
+                fill={PATH_COLOR}
+                strokeWidth={2}
+                dash={[8, 8]}
+                pointerLength={10}
+                pointerWidth={10}
+                opacity={0.8}
+              />
+            ))}
+          </Layer>
+        )}
         <Layer ref={annotationLayerRef} listening={selecting}>
           {page.annotations.map((a) => (
             <InteractiveAnnotation
@@ -575,6 +637,20 @@ export function EditorCanvas({ width }: { width: number }) {
           )}
         </Layer>
         <Layer listening={false}>
+          <Line
+            ref={guideXRef}
+            visible={false}
+            stroke={ACCENT}
+            strokeWidth={1.5 / scale}
+            dash={[6 / scale, 4 / scale]}
+          />
+          <Line
+            ref={guideYRef}
+            visible={false}
+            stroke={ACCENT}
+            strokeWidth={1.5 / scale}
+            dash={[6 / scale, 4 / scale]}
+          />
           {draftAnnotation && <AnnotationNode annotation={draftAnnotation} />}
           {band && (
             <Rect

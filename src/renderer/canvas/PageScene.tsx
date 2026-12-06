@@ -4,12 +4,37 @@ import { Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
 import { fitImageRect } from '@shared/backgrounds';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { Asset, Background, Page, Person, SongSettings } from '@shared/model/types';
+import { mapAnnotationColors } from '@shared/ops/annotations';
+import { printColor } from '@shared/utils/color';
 import { AnnotationNode } from './AnnotationNode';
 import { CANVAS_FONT } from './fonts';
 import { MarkerNode } from './MarkerNode';
 import { imageSize, useAssetImage } from './useAssetImage';
 
 export type SceneDetail = 'full' | 'thumbnail';
+/** "print" = ink-saving export: white stage, outlined people, darker light colours. */
+export type SceneTheme = 'screen' | 'print';
+
+const THEMES = {
+  screen: {
+    base: '#000000',
+    grid: '#17191E',
+    centre: '#2A2D35',
+    frontLabel: '#5C616B',
+    number: '#FFFFFF',
+    title: '#A4A9B3',
+  },
+  print: {
+    base: '#FFFFFF',
+    grid: '#E6E8EB',
+    centre: '#C9CDD3',
+    frontLabel: '#8A8F98',
+    number: '#111317',
+    title: '#555B66',
+  },
+} as const;
+
+type ThemeColors = (typeof THEMES)[SceneTheme];
 
 export interface PageSceneProps {
   page: Page;
@@ -19,19 +44,24 @@ export interface PageSceneProps {
   /** Embedded images (backgrounds). */
   assets: readonly Asset[];
   detail: SceneDetail;
+  theme?: SceneTheme;
 }
-
-const GRID_COLOR = '#17191E';
-const CENTER_LINE_COLOR = '#2A2D35';
-const FRONT_LABEL_COLOR = '#5C616B';
-const PAGE_TITLE_COLOR = '#A4A9B3';
 
 const NUMBER_FONT_SIZE = 96;
 const NUMBER_POS = { x: 44, y: 36 };
 
 /** Content of one page, drawn in logical 1920×1080 units. The parent Stage applies the scale. */
-export function PageScene({ page, pageNumber, people, settings, assets, detail }: PageSceneProps) {
+export function PageScene({
+  page,
+  pageNumber,
+  people,
+  settings,
+  assets,
+  detail,
+  theme = 'screen',
+}: PageSceneProps) {
   const peopleById = usePeopleById(people);
+  const print = theme === 'print';
   return (
     <>
       <Layer listening={false}>
@@ -41,9 +71,10 @@ export function PageScene({ page, pageNumber, people, settings, assets, detail }
           settings={settings}
           assets={assets}
           detail={detail}
+          theme={theme}
         />
         {page.annotations.map((a) => (
-          <AnnotationNode key={a.id} annotation={a} />
+          <AnnotationNode key={a.id} annotation={print ? mapAnnotationColors(a, printColor) : a} />
         ))}
       </Layer>
       <Layer listening={false}>
@@ -59,6 +90,7 @@ export function PageScene({ page, pageNumber, people, settings, assets, detail }
               size={settings.markerSize}
               markerStyle={settings.markerStyle}
               simplified={detail !== 'full'}
+              print={print}
             />
           );
         })}
@@ -77,20 +109,29 @@ export interface StageBackdropProps {
   settings: SongSettings;
   assets: readonly Asset[];
   detail: SceneDetail;
+  theme?: SceneTheme;
 }
 
 /** Everything under the markers: background, grid, centre line, front label and page heading. */
-export function StageBackdrop({ page, pageNumber, settings, assets, detail }: StageBackdropProps) {
+export function StageBackdrop({
+  page,
+  pageNumber,
+  settings,
+  assets,
+  detail,
+  theme = 'screen',
+}: StageBackdropProps) {
   const full = detail === 'full';
+  const colors: ThemeColors = THEMES[theme];
   const background = page.backgroundOverride ?? settings.background;
   return (
     <>
-      <BackgroundRect background={background} assets={assets} />
-      {full && settings.showGrid && <Grid size={settings.gridSize} />}
+      <BackgroundRect background={background} assets={assets} base={theme === 'print' ? colors.base : null} />
+      {full && settings.showGrid && <Grid size={settings.gridSize} color={colors.grid} />}
       {full && (
         <Line
           points={[STAGE_WIDTH / 2, 0, STAGE_WIDTH / 2, STAGE_HEIGHT]}
-          stroke={CENTER_LINE_COLOR}
+          stroke={colors.centre}
           strokeWidth={2}
           dash={[10, 10]}
         />
@@ -105,18 +146,34 @@ export function StageBackdrop({ page, pageNumber, settings, assets, detail }: St
           fontFamily={CANVAS_FONT}
           fontSize={20}
           letterSpacing={6}
-          fill={FRONT_LABEL_COLOR}
+          fill={colors.frontLabel}
         />
       )}
-      {full && <PageHeading number={pageNumber} title={page.title} />}
+      {full && (
+        <PageHeading
+          number={pageNumber}
+          title={page.title}
+          numberColor={colors.number}
+          titleColor={colors.title}
+        />
+      )}
     </>
   );
 }
 
-function BackgroundRect({ background, assets }: { background: Background; assets: readonly Asset[] }) {
+function BackgroundRect({
+  background,
+  assets,
+  base,
+}: {
+  background: Background;
+  assets: readonly Asset[];
+  /** Forces the background colour (print theme); null keeps the song's colour. */
+  base: string | null;
+}) {
   const asset = background.kind === 'image' ? assets.find((a) => a.id === background.assetId) : undefined;
   const image = useAssetImage(asset);
-  const color = background.kind === 'color' ? background.color : '#000000';
+  const color = base ?? (background.kind === 'color' ? background.color : '#000000');
   let picture = null;
   if (background.kind === 'image' && image) {
     const size = imageSize(image);
@@ -131,7 +188,7 @@ function BackgroundRect({ background, assets }: { background: Background; assets
   );
 }
 
-function Grid({ size }: { size: number }) {
+function Grid({ size, color }: { size: number; color: string }) {
   const lines = useMemo(() => {
     const result: number[][] = [];
     if (size <= 0) return result;
@@ -142,13 +199,23 @@ function Grid({ size }: { size: number }) {
   return (
     <>
       {lines.map((points) => (
-        <Line key={points.join(',')} points={points} stroke={GRID_COLOR} strokeWidth={1} />
+        <Line key={points.join(',')} points={points} stroke={color} strokeWidth={1} />
       ))}
     </>
   );
 }
 
-function PageHeading({ number, title }: { number: number; title: string | undefined }) {
+function PageHeading({
+  number,
+  title,
+  numberColor,
+  titleColor,
+}: {
+  number: number;
+  title: string | undefined;
+  numberColor: string;
+  titleColor: string;
+}) {
   const label = String(number);
   const numberWidth = useMemo(
     () =>
@@ -169,7 +236,7 @@ function PageHeading({ number, title }: { number: number; title: string | undefi
         fontFamily={CANVAS_FONT}
         fontStyle="bold"
         fontSize={NUMBER_FONT_SIZE}
-        fill="#FFFFFF"
+        fill={numberColor}
       />
       {title && (
         <Text
@@ -178,7 +245,7 @@ function PageHeading({ number, title }: { number: number; title: string | undefi
           text={title}
           fontFamily={CANVAS_FONT}
           fontSize={30}
-          fill={PAGE_TITLE_COLOR}
+          fill={titleColor}
         />
       )}
     </>

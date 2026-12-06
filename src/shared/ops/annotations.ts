@@ -277,3 +277,9 @@ export function reorderAnnotations(song: Song, pageId: ID, ids: readonly ID[], o
 export function cloneAnnotations(annotations: readonly Annotation[], dx = 0, dy = 0): Annotation[] {
   return annotations.map((a) => ({ ...translateAnnotation(a, dx, dy), id: newId() }));
 }
+
+/** The same annotation with every colour passed through `fn` (e.g. for printing on white). */
+export function mapAnnotationColors(a: Annotation, fn: (color: string) => string): Annotation {
+  if ('stroke' in a) return { ...a, stroke: fn(a.stroke), ...(a.fill ? { fill: fn(a.fill) } : {}) };
+  return { ...a, color: fn(a.color) };
+}

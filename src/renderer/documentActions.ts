@@ -7,6 +7,7 @@ import type { FileError, OpenSongResult } from '@shared/ipc';
 import { format, t } from './i18n';
 import { askChoice, showMessage } from './store/dialogStore';
 import { isDirty, useFileStore } from './store/fileStore';
+import { useLibraryStore } from './store/libraryStore';
 import { useSongStore } from './store/songStore';
 import { EMPTY_CLIPBOARD, useUiStore } from './store/uiStore';
 
@@ -59,6 +60,7 @@ export async function saveDocument(saveAs = false): Promise<boolean> {
     return false;
   }
   useFileStore.setState({ filePath: result.path, savedSong: song, lastSavedAt: Date.parse(result.savedAt) });
+  void useLibraryStore.getState().recordSong(song);
   return true;
 }
 

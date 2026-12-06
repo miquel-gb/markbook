@@ -8,6 +8,8 @@ import { askText, useDialogStore } from '../store/dialogStore';
 import { useFileStore, useIsDirty } from '../store/fileStore';
 import { useSongStore } from '../store/songStore';
 import { type MainView, useUiStore } from '../store/uiStore';
+import { openManual } from './ManualDialog';
+import { startPresentation } from './Presentation';
 import { ContextMenu, type MenuEntry } from './ui/ContextMenu';
 
 const VIEWS: ReadonlyArray<{ id: MainView; label: string }> = [
@@ -50,16 +52,18 @@ export function TopBar() {
         <SaveStatus />
         <button
           type="button"
-          disabled
-          className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 disabled:opacity-60"
+          onClick={startPresentation}
+          title="F5"
+          className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 hover:bg-raised"
         >
           <Play size={12} fill="currentColor" />
           {t.topBar.present}
         </button>
         <button
           type="button"
-          disabled
-          className="rounded-md bg-fg px-3.5 py-1.5 font-semibold text-app disabled:opacity-60"
+          onClick={() => useDialogStore.getState().setExportDialog('pdf')}
+          title="Ctrl+P"
+          className="rounded-md bg-fg px-3.5 py-1.5 font-semibold text-app hover:bg-white"
         >
           {t.topBar.exportPdf}
         </button>
@@ -104,6 +108,16 @@ function SongMenuButton({ title }: { title: string }) {
       { label: m.saveAs, shortcut: 'Ctrl+Shift+S', onSelect: () => void saveDocument(true) },
       'separator',
       { label: m.rename, onSelect: () => void renameSong() },
+      'separator',
+      {
+        label: m.exportPdf,
+        shortcut: 'Ctrl+P',
+        onSelect: () => useDialogStore.getState().setExportDialog('pdf'),
+      },
+      { label: m.exportImages, onSelect: () => useDialogStore.getState().setExportDialog('png') },
+      { label: m.present, shortcut: 'F5', onSelect: startPresentation },
+      'separator',
+      { label: m.manual, shortcut: 'F1', onSelect: openManual },
     ];
   };
 

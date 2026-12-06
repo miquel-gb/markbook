@@ -38,13 +38,18 @@ export async function writeSongFile(
 }
 
 /** Makes a safe default file name from a song title ("Acto 1 · Baile" → "Acto 1 · Baile.coreo"). */
-export function fileNameForTitle(title: string): string {
-  const clean = title
+/** A name that is valid on every OS (no reserved characters, no trailing dots or spaces). */
+export function safeFileName(name: string, fallback = 'Coreo'): string {
+  const clean = name
     // eslint-disable-next-line no-control-regex -- control characters are invalid in file names
     .replace(/[<>:"/\\|?*\u0000-\u001F]/gu, '')
     .trim()
     .replace(/[. ]+$/u, '');
-  return `${clean || 'Coreo'}.coreo`;
+  return clean || fallback;
+}
+
+export function fileNameForTitle(title: string): string {
+  return `${safeFileName(title)}.coreo`;
 }
 
 export function hasSongExtension(path: string): boolean {

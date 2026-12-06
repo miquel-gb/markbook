@@ -4,6 +4,7 @@ import { formatRelativeTime } from './relativeTime';
 import { loadDocument, openPathAtStartup } from './documentActions';
 import { askChoice } from './store/dialogStore';
 import { useFileStore } from './store/fileStore';
+import { useLibraryStore } from './store/libraryStore';
 
 /**
  * Chooses the start-up document:
@@ -14,6 +15,7 @@ import { useFileStore } from './store/fileStore';
  */
 export async function bootstrap(): Promise<void> {
   const api = window.coreo;
+  void useLibraryStore.getState().load();
   try {
     const recovery = await api.readRecovery();
     if (recovery) {

@@ -69,3 +69,21 @@ export function colorDistance(c1: string, c2: string): number {
   const lb = rgbToLab(b);
   return Math.hypot(la.l - lb.l, la.a - lb.a, la.b - lb.b);
 }
+
+function toHex({ r, g, b }: Rgb): string {
+  return `#${[r, g, b]
+    .map((c) => Math.round(c).toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()}`;
+}
+
+/**
+ * Colour to use on white paper (ink-saving export): light colours such as white or yellow
+ * are darkened so they stay visible; others are kept.
+ */
+export function printColor(color: string): string {
+  const rgb = parseHex(color.slice(0, 7));
+  if (!rgb || relativeLuminance(rgb) <= 0.5) return color;
+  const factor = relativeLuminance(rgb) > 0.9 ? 0.15 : 0.62;
+  return toHex({ r: rgb.r * factor, g: rgb.g * factor, b: rgb.b * factor }) + color.slice(7);
+}

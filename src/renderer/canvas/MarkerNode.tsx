@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Circle, Group, Text } from 'react-konva';
 import type { MarkerStyle, Person } from '@shared/model/types';
-import { contrastTextColor } from '@shared/utils/color';
+import { contrastTextColor, printColor } from '@shared/utils/color';
 import { CANVAS_FONT } from './fonts';
 
 export interface MarkerNodeProps {
@@ -12,7 +12,11 @@ export interface MarkerNodeProps {
   markerStyle: MarkerStyle;
   /** Thumbnails draw plain dots: initials would be unreadable at that scale. */
   simplified?: boolean;
+  /** Printing on white: dark outline, light colours darkened. */
+  print?: boolean;
 }
+
+const PRINT_OUTLINE = '#1F2329';
 
 /** A person placed on the stage: coloured circle with centred initials (or coloured initials only). */
 export const MarkerNode = memo(function MarkerNode({
@@ -22,6 +26,7 @@ export const MarkerNode = memo(function MarkerNode({
   size,
   markerStyle,
   simplified = false,
+  print = false,
 }: MarkerNodeProps) {
   const radius = size / 2;
 
@@ -45,7 +50,7 @@ export const MarkerNode = memo(function MarkerNode({
         fontFamily={CANVAS_FONT}
         fontStyle="bold"
         fontSize={size * 0.5}
-        fill={person.color}
+        fill={print ? printColor(person.color) : person.color}
         listening={false}
       />
     );
@@ -54,7 +59,12 @@ export const MarkerNode = memo(function MarkerNode({
   const fontSize = label.length >= 3 ? size * 0.3 : size * 0.36;
   return (
     <Group x={x} y={y} listening={false}>
-      <Circle radius={radius} fill={person.color} perfectDrawEnabled={false} />
+      <Circle
+        radius={radius}
+        fill={person.color}
+        perfectDrawEnabled={false}
+        {...(print ? { stroke: PRINT_OUTLINE, strokeWidth: Math.max(2, size * 0.04) } : {})}
+      />
       <Text
         x={-radius}
         y={-radius}

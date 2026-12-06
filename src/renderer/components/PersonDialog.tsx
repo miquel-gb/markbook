@@ -6,6 +6,7 @@ import { colorDistance } from '@shared/utils/color';
 import { initialsFromName, MAX_INITIALS, normalizeInitials } from '@shared/utils/initials';
 import { format, t } from '../i18n';
 import { type PersonDialogState, useDialogStore } from '../store/dialogStore';
+import { useLibraryStore } from '../store/libraryStore';
 import { useSongStore } from '../store/songStore';
 import { useUiStore } from '../store/uiStore';
 import { PersonAvatar } from './PersonAvatar';
@@ -33,6 +34,8 @@ function PersonDialog({ state, onClose }: { state: PersonDialogState; onClose: (
   const [color, setColor] = useState(editing?.color ?? nextUnusedColor(people));
   const [isDefault, setIsDefault] = useState(editing ? defaultIds.includes(editing.id) : true);
   const [addToPage, setAddToPage] = useState(true);
+  const inLibrary = useLibraryStore((s) => (editing ? s.people.some((p) => p.id === editing.id) : false));
+  const [toLibrary, setToLibrary] = useState(inLibrary);
   const [showErrors, setShowErrors] = useState(false);
   const ids = { name: useId(), initials: useId(), color: useId() };
 
@@ -49,15 +52,19 @@ function PersonDialog({ state, onClose }: { state: PersonDialogState; onClose: (
       return;
     }
     const store = useSongStore.getState();
+    let saved: Person;
     if (editing) {
       store.updatePerson(editing.id, { name, initials, color }, isDefault);
+      saved = { ...editing, name: name.trim(), initials, color };
     } else {
-      const person = store.addPerson(
+      saved = store.addPerson(
         { name, initials, color },
         { isDefault, ...(addToPage ? { addToPageId: store.currentPageId } : {}) },
       );
-      if (addToPage) useUiStore.getState().setSelectedPersons([person.id]);
+      if (addToPage) useUiStore.getState().setSelectedPersons([saved.id]);
     }
+    // Library people are kept up to date when edited; others only if asked to.
+    if (toLibrary || inLibrary) void useLibraryStore.getState().save([saved], store.song.title);
     onClose();
   };
 
@@ -173,6 +180,9 @@ function PersonDialog({ state, onClose }: { state: PersonDialogState; onClose: (
             <Checkbox checked={isDefault} onChange={setIsDefault} label={t.personDialog.isDefault} />
             {!editing && (
               <Checkbox checked={addToPage} onChange={setAddToPage} label={t.personDialog.addToPage} />
+            )}
+            {!inLibrary && (
+              <Checkbox checked={toLibrary} onChange={setToLibrary} label={t.personDialog.saveToLibrary} />
             )}
           </div>
           {/* Lets Enter submit from any field. */}

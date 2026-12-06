@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { app, BrowserWindow } from 'electron';
 import { RecentFiles } from './files/recent';
+import { LibraryStore } from './files/library';
 import { RecoveryStore } from './files/recovery';
 import { hasSongExtension } from './files/songFiles';
 import { registerIpcHandlers, sendEvent } from './ipc';
@@ -64,6 +65,7 @@ if (!app.requestSingleInstanceLock()) {
       getWindow: () => mainWindow,
       recent: new RecentFiles(userData),
       recovery: new RecoveryStore(userData),
+      library: new LibraryStore(userData),
       takeStartupFile: () => {
         const file = pendingFile;
         pendingFile = null;

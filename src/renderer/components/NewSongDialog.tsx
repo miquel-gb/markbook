@@ -2,11 +2,14 @@ import { type ReactNode, useId, useMemo, useState } from 'react';
 import { Search, Upload } from 'lucide-react';
 import { assetDataUrl } from '@shared/backgrounds';
 import { setSongBackground } from '@shared/ops/settings';
+import type { Person } from '@shared/model/types';
+import { libraryPeopleNotInSong } from '@shared/ops/library';
 import { createSong, type FirstPageMode } from '@shared/ops/song';
 import { type PickedBackground, pickBackgroundImage } from '../backgroundActions';
 import { startNewDocument } from '../documentActions';
 import { format, t } from '../i18n';
 import { useDialogStore } from '../store/dialogStore';
+import { useLibraryStore } from '../store/libraryStore';
 import { useSongStore } from '../store/songStore';
 import { PersonAvatar } from './PersonAvatar';
 import { Button, Modal } from './ui/Modal';
@@ -33,6 +36,13 @@ export function NewSongDialogHost() {
  */
 function NewSongDialog({ onClose }: { onClose: () => void }) {
   const source = useSongStore((s) => s.song);
+  const library = useLibraryStore((s) => s.people);
+  // The open song's cast first, then library people who are not in it (unticked).
+  const [candidates] = useState<Person[]>(() => [
+    ...source.people,
+    ...libraryPeopleNotInSong(library, source).map(({ songs: _songs, ...person }) => person),
+  ]);
+  const fromLibrary = new Set(candidates.slice(source.people.length).map((p) => p.id));
   const [title, setTitle] = useState('');
   const [background, setBackground] = useState<BackgroundChoice>('black');
   const [image, setImage] = useState<PickedBackground | null>(null);
@@ -46,8 +56,8 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
 
   const visible = useMemo(() => {
     const q = normalize(query.trim());
-    return q ? source.people.filter((p) => normalize(p.name).includes(q)) : source.people;
-  }, [query, source.people]);
+    return q ? candidates.filter((p) => normalize(p.name).includes(q)) : candidates;
+  }, [query, candidates]);
 
   const toggle = (set: Set<string>, id: string, on: boolean): Set<string> => {
     const next = new Set(set);
@@ -69,7 +79,7 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
       setShowErrors(true);
       return;
     }
-    const people = source.people.filter((p) => selected.has(p.id)).map((p) => ({ ...p }));
+    const people = candidates.filter((p) => selected.has(p.id)).map((p) => ({ ...p }));
     const song = createSong({
       title: title.trim(),
       people,
@@ -184,9 +194,9 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
 
         <div className="flex min-h-0 flex-col">
           <p className="mb-1.5 text-[12px] text-muted">
-            {format(n.cast, { selected: selected.size, total: source.people.length })}
+            {format(n.cast, { selected: selected.size, total: candidates.length })}
           </p>
-          {source.people.length === 0 ? (
+          {candidates.length === 0 ? (
             <p className="rounded-lg border border-dashed border-line p-4 text-muted">{n.castEmpty}</p>
           ) : (
             <>
@@ -219,6 +229,9 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
                     />
                     <PersonAvatar initials={p.initials} color={p.color} textColor={p.textColor} />
                     <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                    {fromLibrary.has(p.id) && (
+                      <span className="text-[11px] text-faint">{t.library.fromLibrary}</span>
+                    )}
                     <Switch
                       checked={defaults.has(p.id) && selected.has(p.id)}
                       onChange={(v) => {

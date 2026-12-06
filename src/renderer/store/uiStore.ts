@@ -17,6 +17,8 @@ export interface UiState {
   sidebarOpen: boolean;
   sidebarTab: SidebarTab;
   ghostEnabled: boolean;
+  /** Dashed lines from each person's position on the previous page. */
+  pathsEnabled: boolean;
   /** Stage zoom relative to "fit to window" (1 = fit). Zoom controls arrive later. */
   zoom: number;
   focusZone: FocusZone;
@@ -37,6 +39,7 @@ export interface UiState {
   toggleSidebar: () => void;
   setSidebarTab: (tab: SidebarTab) => void;
   toggleGhost: () => void;
+  togglePaths: () => void;
   setFocusZone: (zone: FocusZone) => void;
   setSelectedPersons: (ids: ID[]) => void;
   setSelectedPages: (ids: ID[]) => void;
@@ -65,6 +68,7 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: true,
       sidebarTab: 'notes',
       ghostEnabled: false,
+      pathsEnabled: false,
       zoom: 1,
       focusZone: 'stage',
       selectedPersonIds: [],
@@ -78,6 +82,7 @@ export const useUiStore = create<UiState>()(
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setSidebarTab: (sidebarTab) => set({ sidebarTab }),
       toggleGhost: () => set((s) => ({ ghostEnabled: !s.ghostEnabled })),
+      togglePaths: () => set((s) => ({ pathsEnabled: !s.pathsEnabled })),
       setFocusZone: (focusZone) => set({ focusZone }),
       setSelectedPersons: (selectedPersonIds) => set({ selectedPersonIds }),
       setSelectedPages: (selectedPageIds) => set({ selectedPageIds }),
@@ -97,6 +102,7 @@ export const useUiStore = create<UiState>()(
         sidebarOpen: s.sidebarOpen,
         sidebarTab: s.sidebarTab,
         ghostEnabled: s.ghostEnabled,
+        pathsEnabled: s.pathsEnabled,
         annotationStyle: s.annotationStyle,
         shapeKind: s.shapeKind,
       }),

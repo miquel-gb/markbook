@@ -29,6 +29,8 @@ type DialogRequest =
   | { kind: 'choice'; options: ChoiceOptions<string>; resolve: (id: string | null) => void }
   | { kind: 'text'; options: TextPromptOptions; resolve: (value: string | null) => void };
 
+export type ExportFormat = 'pdf' | 'png';
+
 export type PersonDialogState = { mode: 'create' } | { mode: 'edit'; personId: ID };
 
 interface DialogState {
@@ -37,6 +39,13 @@ interface DialogState {
   newSongDialog: boolean;
   /** Page whose own background is being edited. */
   pageBackgroundDialog: ID | null;
+  exportDialog: ExportFormat | null;
+  setExportDialog: (format: ExportFormat | null) => void;
+  /** Full-screen presentation mode (F5). */
+  presenting: boolean;
+  setPresenting: (presenting: boolean) => void;
+  manualOpen: boolean;
+  setManualOpen: (open: boolean) => void;
   setPageBackgroundDialog: (pageId: ID | null) => void;
   openPersonDialog: (state: PersonDialogState) => void;
   closePersonDialog: () => void;
@@ -50,6 +59,12 @@ export const useDialogStore = create<DialogState>()((set, get) => ({
   personDialog: null,
   newSongDialog: false,
   pageBackgroundDialog: null,
+  exportDialog: null,
+  setExportDialog: (exportDialog) => set({ exportDialog }),
+  presenting: false,
+  setPresenting: (presenting) => set({ presenting }),
+  manualOpen: false,
+  setManualOpen: (manualOpen) => set({ manualOpen }),
   setPageBackgroundDialog: (pageBackgroundDialog) => set({ pageBackgroundDialog }),
   openPersonDialog: (personDialog) => set({ personDialog }),
   closePersonDialog: () => set({ personDialog: null }),
@@ -122,5 +137,13 @@ export function askText(options: TextPromptOptions): Promise<string | null> {
 /** True while any modal dialog is open (keyboard shortcuts are then disabled). */
 export function isAnyDialogOpen(): boolean {
   const s = useDialogStore.getState();
-  return s.request !== null || s.personDialog !== null || s.newSongDialog || s.pageBackgroundDialog !== null;
+  return (
+    s.request !== null ||
+    s.personDialog !== null ||
+    s.newSongDialog ||
+    s.pageBackgroundDialog !== null ||
+    s.exportDialog !== null ||
+    s.presenting ||
+    s.manualOpen
+  );
 }

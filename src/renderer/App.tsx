@@ -1,6 +1,9 @@
+import { ExportDialogHost } from './components/ExportDialog';
+import { ManualDialogHost } from './components/ManualDialog';
 import { NewSongDialogHost } from './components/NewSongDialog';
 import { PageBackgroundDialogHost } from './components/PageBackgroundDialog';
 import { PersonDialogHost } from './components/PersonDialog';
+import { PresentationHost } from './components/Presentation';
 import { TopBar } from './components/TopBar';
 import { RequestDialog } from './components/ui/RequestDialog';
 import { useDocumentLifecycle } from './hooks/useDocumentLifecycle';
@@ -28,6 +31,9 @@ export function App() {
           <PersonDialogHost />
           <PageBackgroundDialogHost />
           <NewSongDialogHost />
+          <ExportDialogHost />
+          <PresentationHost />
+          <ManualDialogHost />
         </>
       )}
       {/* Outside the `ready` gate: start-up may ask about recovering unsaved work. */}

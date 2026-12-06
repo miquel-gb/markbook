@@ -1,5 +1,7 @@
-import type { DragEvent } from 'react';
+import type { DragEvent, ReactNode } from 'react';
+import { AlignHorizontalSpaceAround, Ellipsis, EllipsisVertical, FlipHorizontal2 } from 'lucide-react';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
+import type { FormationTool } from '@shared/ops/formation';
 import { EditorCanvas } from '../canvas/EditorCanvas';
 import { AnnotationBar } from './AnnotationBar';
 import { PERSON_DRAG_MIME } from '../canvas/dnd';
@@ -71,17 +73,42 @@ export function StageArea() {
   );
 }
 
-/** Floating bar shown when people are selected on the stage. */
+const FORMATION_TOOLS: ReadonlyArray<{ id: FormationTool; label: string; icon: ReactNode }> = [
+  { id: 'alignRow', label: t.selection.alignRow, icon: <Ellipsis size={16} /> },
+  { id: 'alignColumn', label: t.selection.alignColumn, icon: <EllipsisVertical size={16} /> },
+  { id: 'distribute', label: t.selection.distribute, icon: <AlignHorizontalSpaceAround size={16} /> },
+  { id: 'mirror', label: t.selection.mirror, icon: <FlipHorizontal2 size={16} /> },
+];
+
+/** Floating bar shown when people are selected on the stage (mockup 03). */
 function SelectionBar() {
   const selected = useUiStore((s) => s.selectedPersonIds);
   const removeMarkers = useSongStore((s) => s.removeMarkers);
+  const applyFormation = useSongStore((s) => s.applyFormation);
   if (selected.length === 0) return null;
   return (
-    <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-line bg-panel/95 px-3 py-1.5 shadow-lg">
-      <span className="text-muted">
+    <div
+      role="toolbar"
+      aria-label={t.selection.bar}
+      className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-line bg-panel/95 px-3 py-1 shadow-lg"
+    >
+      <span className="mr-2 text-muted">
         {selected.length === 1 ? t.selection.countOne : format(t.selection.count, { count: selected.length })}
       </span>
-      <span className="h-4 w-px bg-line" aria-hidden="true" />
+      {FORMATION_TOOLS.map((tool) => (
+        <button
+          key={tool.id}
+          type="button"
+          title={tool.label}
+          aria-label={tool.label}
+          disabled={selected.length < 2 && tool.id !== 'mirror'}
+          onClick={() => applyFormation(selected, tool.id)}
+          className="flex h-7 w-7 items-center justify-center rounded text-muted hover:bg-raised hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+        >
+          {tool.icon}
+        </button>
+      ))}
+      <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
       <button
         type="button"
         className="rounded px-1.5 py-0.5 hover:bg-raised"
