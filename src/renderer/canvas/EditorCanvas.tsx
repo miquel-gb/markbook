@@ -540,10 +540,9 @@ export function EditorCanvas({ width }: { width: number }) {
                 />
               ) : null;
             })}
-        </Layer>
-        {pathsEnabled && previousPage && (
-          <Layer listening={false}>
-            {travelPaths(previousPage, page).map((path) => (
+          {pathsEnabled &&
+            previousPage &&
+            travelPaths(previousPage, page).map((path) => (
               <Arrow
                 key={path.personId}
                 points={[path.from.x, path.from.y, path.to.x, path.to.y]}
@@ -556,8 +555,7 @@ export function EditorCanvas({ width }: { width: number }) {
                 opacity={0.8}
               />
             ))}
-          </Layer>
-        )}
+        </Layer>
         <Layer ref={annotationLayerRef} listening={selecting}>
           {page.annotations.map((a) => (
             <InteractiveAnnotation
@@ -635,55 +633,56 @@ export function EditorCanvas({ width }: { width: number }) {
               setCursor={setCursor}
             />
           )}
-        </Layer>
-        <Layer listening={false}>
-          <Line
-            ref={guideXRef}
-            visible={false}
-            stroke={ACCENT}
-            strokeWidth={1.5 / scale}
-            dash={[6 / scale, 4 / scale]}
-          />
-          <Line
-            ref={guideYRef}
-            visible={false}
-            stroke={ACCENT}
-            strokeWidth={1.5 / scale}
-            dash={[6 / scale, 4 / scale]}
-          />
-          {draftAnnotation && <AnnotationNode annotation={draftAnnotation} />}
-          {band && (
-            <Rect
-              x={Math.min(band.x0, band.x1)}
-              y={Math.min(band.y0, band.y1)}
-              width={Math.abs(band.x1 - band.x0)}
-              height={Math.abs(band.y1 - band.y0)}
+          {/* Overlay: guides, the annotation being drawn, the selection band and the tooltip. */}
+          <Group listening={false}>
+            <Line
+              ref={guideXRef}
+              visible={false}
               stroke={ACCENT}
-              strokeWidth={2}
-              dash={[8, 6]}
-              fill="rgba(138,180,255,0.08)"
+              strokeWidth={1.5 / scale}
+              dash={[6 / scale, 4 / scale]}
             />
-          )}
-          {hovered && hoveredPerson && (
-            <Label x={hovered.x} y={hovered.y - radius - 14}>
-              <Tag
-                fill="#1A1C22"
-                stroke="#2E323B"
-                strokeWidth={1.5}
-                cornerRadius={8}
-                pointerDirection="down"
-                pointerWidth={16}
-                pointerHeight={9}
+            <Line
+              ref={guideYRef}
+              visible={false}
+              stroke={ACCENT}
+              strokeWidth={1.5 / scale}
+              dash={[6 / scale, 4 / scale]}
+            />
+            {draftAnnotation && <AnnotationNode annotation={draftAnnotation} />}
+            {band && (
+              <Rect
+                x={Math.min(band.x0, band.x1)}
+                y={Math.min(band.y0, band.y1)}
+                width={Math.abs(band.x1 - band.x0)}
+                height={Math.abs(band.y1 - band.y0)}
+                stroke={ACCENT}
+                strokeWidth={2}
+                dash={[8, 6]}
+                fill="rgba(138,180,255,0.08)"
               />
-              <Text
-                text={hoveredPerson.name}
-                fontFamily={CANVAS_FONT}
-                fontSize={24}
-                padding={12}
-                fill="#E6E8EC"
-              />
-            </Label>
-          )}
+            )}
+            {hovered && hoveredPerson && (
+              <Label x={hovered.x} y={hovered.y - radius - 14}>
+                <Tag
+                  fill="#1A1C22"
+                  stroke="#2E323B"
+                  strokeWidth={1.5}
+                  cornerRadius={8}
+                  pointerDirection="down"
+                  pointerWidth={16}
+                  pointerHeight={9}
+                />
+                <Text
+                  text={hoveredPerson.name}
+                  fontFamily={CANVAS_FONT}
+                  fontSize={24}
+                  padding={12}
+                  fill="#E6E8EC"
+                />
+              </Label>
+            )}
+          </Group>
         </Layer>
       </Stage>
       {textEdit && (

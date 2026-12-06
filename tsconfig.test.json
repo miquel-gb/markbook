@@ -5,5 +5,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["tests/**/*", "src/shared/**/*", "src/main/files/**/*"]
+  "include": ["tests/**/*", "src/shared/**/*", "src/main/files/**/*", "src/main/menuItems.ts"]
 }

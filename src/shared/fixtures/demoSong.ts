@@ -4,8 +4,8 @@ import { initialsFromName } from '../utils/initials';
 import { layoutRow } from '../ops/song';
 
 /**
- * Deterministic demo song (based on the mockups) used during development until
- * file opening exists (phase 3). Content is Spanish because it is user data, not UI text.
+ * Deterministic example song (based on the mockups), opened from the welcome screen and used
+ * by tests. Content is Spanish because it is user data, not UI text.
  */
 
 const PEOPLE_SPEC: ReadonlyArray<readonly [name: string, color: string, initials?: string]> = [

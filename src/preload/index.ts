@@ -36,6 +36,7 @@ const api: CoreoApi = {
   getPathForFile: (file) => webUtils.getPathForFile(file),
   onCloseRequested: (listener) => subscribe('app:closeRequested', listener),
   onOpenFile: (listener) => subscribe('app:openFile', listener),
+  onMenuCommand: (listener) => subscribe('app:menuCommand', listener),
 };
 
 contextBridge.exposeInMainWorld('coreo', api);

@@ -1,3 +1,4 @@
+import { runMenuCommand } from '../menuCommands';
 import { useEffect, useRef } from 'react';
 import type { Song } from '@shared/model/types';
 import { hasSongFileName } from '../fileNames';
@@ -58,9 +59,11 @@ export function useDocumentLifecycle(): void {
   useEffect(() => {
     const offClose = window.coreo.onCloseRequested(() => void handleCloseRequested());
     const offOpen = window.coreo.onOpenFile((path) => void openDocument(path));
+    const offMenu = window.coreo.onMenuCommand(runMenuCommand);
     return () => {
       offClose();
       offOpen();
+      offMenu();
     };
   }, []);
 

@@ -1,4 +1,12 @@
-import type { DragEvent, ReactNode } from 'react';
+import {
+  type DragEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { AlignHorizontalSpaceAround, Ellipsis, EllipsisVertical, FlipHorizontal2 } from 'lucide-react';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { FormationTool } from '@shared/ops/formation';
@@ -8,7 +16,7 @@ import { PERSON_DRAG_MIME } from '../canvas/dnd';
 import { useElementSize } from '../hooks/useElementSize';
 import { format, t } from '../i18n';
 import { selectCurrentPage, useSongStore } from '../store/songStore';
-import { useUiStore } from '../store/uiStore';
+import { clampZoom, useUiStore } from '../store/uiStore';
 
 const PADDING = 24;
 /** Strip under the stage for the annotation properties bar (always reserved, so the stage never jumps). */
@@ -21,12 +29,113 @@ export function fitStageWidth(boxWidth: number, boxHeight: number): number {
   return Math.floor(Math.min(w, (h * STAGE_WIDTH) / STAGE_HEIGHT));
 }
 
-/** Centre zone: the current page, scaled to fit the available space. */
+/** Ctrl+wheel zoom speed (per wheel delta unit). */
+const WHEEL_ZOOM_SPEED = 0.0015;
+
+/** Point of the stage that must stay under the same screen position after a zoom. */
+interface ZoomAnchor {
+  clientX: number;
+  clientY: number;
+  /** Position inside the stage as a fraction of its size. */
+  fx: number;
+  fy: number;
+}
+
+/**
+ * Centre zone: the current page, scaled to fit the available space and then zoomed.
+ * When zoomed in, the stage scrolls (scroll bars, wheel, middle-button drag).
+ */
 export function StageArea() {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const hasPage = useSongStore((s) => selectCurrentPage(s) !== undefined);
-  const width = fitStageWidth(size.width, size.height - BAR_STRIP);
+  const zoom = useUiStore((s) => s.zoom);
+  const fitWidth = fitStageWidth(size.width, size.height - BAR_STRIP);
+  const width = Math.round(fitWidth * zoom);
   const scale = width / STAGE_WIDTH;
+  const zoomed = zoom > 1;
+  const showStage = hasPage && fitWidth > 0;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stageBoxRef = useRef<HTMLDivElement>(null);
+  const anchor = useRef<ZoomAnchor | null>(null);
+  const previousWidth = useRef(width);
+
+  const anchorAt = useCallback((clientX: number, clientY: number): ZoomAnchor | null => {
+    const rect = stageBoxRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return null;
+    return {
+      clientX,
+      clientY,
+      fx: (clientX - rect.left) / rect.width,
+      fy: (clientY - rect.top) / rect.height,
+    };
+  }, []);
+
+  // Zooming from the toolbar or the keyboard keeps the centre of the view in place. The store
+  // notifies synchronously, before React re-renders, so the DOM still has the old size here.
+  useEffect(
+    () =>
+      useUiStore.subscribe((state, prev) => {
+        if (state.zoom === prev.zoom || anchor.current) return;
+        const view = scrollRef.current?.getBoundingClientRect();
+        if (view) anchor.current = anchorAt(view.left + view.width / 2, view.top + view.height / 2);
+      }),
+    [anchorAt],
+  );
+
+  // After the stage is resized, scroll so the anchor point is where it was.
+  useLayoutEffect(() => {
+    const before = previousWidth.current;
+    previousWidth.current = width;
+    const a = anchor.current;
+    anchor.current = null;
+    const scroller = scrollRef.current;
+    const box = stageBoxRef.current;
+    if (!a || before === width || !scroller || !box) return;
+    const rect = box.getBoundingClientRect();
+    scroller.scrollLeft += rect.left + a.fx * rect.width - a.clientX;
+    scroller.scrollTop += rect.top + a.fy * rect.height - a.clientY;
+  }, [width]);
+
+  // Ctrl+wheel (or a trackpad pinch) zooms around the pointer. Needs a non-passive listener.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const onWheel = (e: WheelEvent): void => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const ui = useUiStore.getState();
+      const next = clampZoom(ui.zoom * Math.exp(-e.deltaY * WHEEL_ZOOM_SPEED));
+      if (next === ui.zoom) return;
+      anchor.current = anchorAt(e.clientX, e.clientY);
+      ui.setZoom(next);
+    };
+    scroller.addEventListener('wheel', onWheel, { passive: false });
+    return () => scroller.removeEventListener('wheel', onWheel);
+    // The scroller only exists once there is a page and the area has been measured.
+  }, [anchorAt, showStage]);
+
+  // Middle-button drag pans the view.
+  const onMouseDownCapture = (e: ReactMouseEvent<HTMLDivElement>): void => {
+    const scroller = scrollRef.current;
+    if (e.button !== 1 || !scroller) return;
+    e.preventDefault();
+    let last = { x: e.clientX, y: e.clientY };
+    const previousCursor = scroller.style.cursor;
+    scroller.style.cursor = 'grabbing';
+    const onMove = (ev: MouseEvent): void => {
+      scroller.scrollLeft -= ev.clientX - last.x;
+      scroller.scrollTop -= ev.clientY - last.y;
+      last = { x: ev.clientX, y: ev.clientY };
+    };
+    const onUp = (): void => {
+      scroller.style.cursor = previousCursor;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
 
   const onDragOver = (e: DragEvent<HTMLDivElement>): void => {
     if (e.dataTransfer.types.includes(PERSON_DRAG_MIME)) {
@@ -48,26 +157,42 @@ export function StageArea() {
     ui.setFocusZone('stage');
   };
 
+  const barStrip = (
+    <div className="flex shrink-0 items-end justify-center" style={{ height: BAR_STRIP }}>
+      <AnnotationBar />
+    </div>
+  );
+
   return (
-    <main
-      ref={ref}
-      className="relative flex min-w-0 flex-1 items-center justify-center overflow-hidden bg-app"
-    >
-      {hasPage && width > 0 && (
-        <div className="flex flex-col items-center">
+    <main ref={ref} className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-app">
+      {showStage && (
+        <>
           <div
-            className="relative overflow-hidden rounded-lg border border-line"
-            data-testid="stage"
-            onDragOver={onDragOver}
-            onDrop={onDrop}
+            ref={scrollRef}
+            className="min-h-0 flex-1 overflow-auto [scrollbar-color:#2c2f37_transparent]"
+            data-testid="stage-scroll"
+            onMouseDownCapture={onMouseDownCapture}
           >
-            <EditorCanvas width={width} />
-            <SelectionBar />
+            <div
+              className="flex min-h-full w-max min-w-full flex-col items-center justify-center"
+              style={{ padding: zoomed ? PADDING : 0 }}
+            >
+              <div
+                ref={stageBoxRef}
+                className="relative shrink-0 overflow-hidden rounded-lg border border-line"
+                data-testid="stage"
+                onDragOver={onDragOver}
+                onDrop={onDrop}
+              >
+                <EditorCanvas width={width} />
+                {!zoomed && <SelectionBar />}
+              </div>
+              {!zoomed && barStrip}
+            </div>
           </div>
-          <div className="flex items-end justify-center" style={{ height: BAR_STRIP }}>
-            <AnnotationBar />
-          </div>
-        </div>
+          {zoomed && barStrip}
+          {zoomed && <SelectionBar />}
+        </>
       )}
     </main>
   );

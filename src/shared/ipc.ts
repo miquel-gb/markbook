@@ -121,7 +121,23 @@ export interface IpcEvents {
   'app:closeRequested': [];
   /** A .coreo file was opened from the OS while the app is running (double click, second instance). */
   'app:openFile': [path: string];
+  /** A command chosen in the native application menu (macOS). */
+  'app:menuCommand': [command: MenuCommand];
 }
+
+/** Commands of the native File / Help menus (macOS). */
+export const MENU_COMMANDS = [
+  'newSong',
+  'open',
+  'save',
+  'saveAs',
+  'exportPdf',
+  'exportImages',
+  'present',
+  'close',
+  'manual',
+] as const;
+export type MenuCommand = (typeof MENU_COMMANDS)[number];
 
 export type IpcChannel = keyof IpcContract;
 export type IpcArgs<C extends IpcChannel> = IpcContract[C]['args'];
@@ -153,5 +169,6 @@ export interface CoreoApi {
   /** Absolute path of a file dropped on the window (empty string if it has none). */
   getPathForFile(file: File): string;
   onCloseRequested(listener: () => void): () => void;
+  onMenuCommand(listener: (command: MenuCommand) => void): () => void;
   onOpenFile(listener: (path: string) => void): () => void;
 }

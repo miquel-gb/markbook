@@ -31,8 +31,8 @@ export function NewSongDialogHost() {
 }
 
 /**
- * "Nueva canción" (mockup 02). The cast can be copied from the open song; choosing people
- * from the global people library arrives with the library in phase 5.
+ * "Nueva canción" (mockup 02). The cast can be copied from the open song and from the
+ * global people library (library people start unticked).
  */
 function NewSongDialog({ onClose }: { onClose: () => void }) {
   const source = useSongStore((s) => s.song);

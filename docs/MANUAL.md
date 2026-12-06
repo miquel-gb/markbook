@@ -31,6 +31,10 @@ La ventana tiene tres vistas, arriba: **Editor**, **Reparto** y **Ajustes**.
 
 Cambia de página con Re Pág / Av Pág.
 
+### Zoom
+
+Para trabajar con detalle, acerca el escenario con las lupas de la barra de herramientas, con Ctrl++ / Ctrl+- o con Ctrl+rueda del ratón (acerca hacia donde está el puntero), hasta ×3. Con zoom, desplázate con las barras, la rueda (Mayús+rueda en horizontal) o arrastrando con el botón central del ratón. Ctrl+0 o un clic en el porcentaje vuelve a ajustar el escenario a la ventana.
+
 ## Personas en el escenario
 
 - **Añadir:** en la pestaña Reparto de la barra lateral, arrastra a una persona al escenario o haz clic en ella.
@@ -137,6 +141,7 @@ En macOS, Ctrl equivale a Cmd.
 | Quitar de la página                          | Supr / Retroceso               |
 | Barra lateral                                | Ctrl+B                         |
 | Rejilla                                      | Ctrl+'                         |
+| Acercar / Alejar / Ajustar a la ventana      | Ctrl++ / Ctrl+- / Ctrl+0       |
 | Página anterior (fantasma)                   | O                              |
 | Exportar PDF                                 | Ctrl+P                         |
 | Modo presentación                            | F5                             |

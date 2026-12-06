@@ -35,6 +35,7 @@ export function loadDocument(song: Song, { path, clean }: LoadOptions): void {
     home: false,
   });
   useUiStore.setState({
+    zoom: 1,
     selectedPersonIds: [],
     selectedAnnotationIds: [],
     selectedPageIds: [],

@@ -7,6 +7,10 @@ export const es = {
   app: {
     name: 'Coreo',
   },
+  appMenu: {
+    file: 'Archivo',
+    help: 'Ayuda',
+  },
   nativeDialogs: {
     openTitle: 'Abrir canción',
     saveTitle: 'Guardar canción',
@@ -141,6 +145,10 @@ export const es = {
     paths: 'Recorridos',
     pathsHint: 'Muestra en discontinuo el recorrido de cada persona desde la página anterior',
     zoom: 'Zoom {percent}%',
+    zoomGroup: 'Zoom del escenario',
+    zoomIn: 'Acercar (Ctrl++)',
+    zoomOut: 'Alejar (Ctrl+-)',
+    zoomReset: 'Ajustar a la ventana (Ctrl+0)',
     toggleSidebar: 'Mostrar/ocultar barra lateral (Ctrl+B)',
     grid: 'Rejilla',
     gridHint: "Mostrar/ocultar la rejilla (Ctrl+')",

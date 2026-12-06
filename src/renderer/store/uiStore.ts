@@ -19,7 +19,7 @@ export interface UiState {
   ghostEnabled: boolean;
   /** Dashed lines from each person's position on the previous page. */
   pathsEnabled: boolean;
-  /** Stage zoom relative to "fit to window" (1 = fit). Zoom controls arrive later. */
+  /** Stage zoom relative to "fit to window" (1 = fit, up to MAX_ZOOM). Not saved. */
   zoom: number;
   focusZone: FocusZone;
   /** People selected on the current page. */
@@ -35,6 +35,8 @@ export interface UiState {
   /** Items copied with Ctrl+C, pasted with Ctrl+V on any page. */
   clipboard: Clipboard;
   setView: (view: MainView) => void;
+  /** Sets the zoom, clamped to [1, MAX_ZOOM]. */
+  setZoom: (zoom: number) => void;
   setTool: (tool: Tool) => void;
   toggleSidebar: () => void;
   setSidebarTab: (tab: SidebarTab) => void;
@@ -60,6 +62,22 @@ export interface Clipboard {
 
 export const EMPTY_CLIPBOARD: Clipboard = { markers: [], annotations: [], sourcePageId: null };
 
+/** Largest stage zoom (×3 the "fit to window" size). */
+export const MAX_ZOOM = 3;
+/** Zoom levels used by the zoom buttons and Ctrl+= / Ctrl+-. */
+export const ZOOM_STEPS = [1, 1.25, 1.5, 2, 2.5, 3] as const;
+
+export function clampZoom(zoom: number): number {
+  if (!Number.isFinite(zoom)) return 1;
+  return Math.round(Math.min(Math.max(zoom, 1), MAX_ZOOM) * 100) / 100;
+}
+
+/** Next zoom step up (direction 1) or down (-1) from `zoom`. */
+export function stepZoom(zoom: number, direction: 1 | -1): number {
+  if (direction === 1) return ZOOM_STEPS.find((z) => z > zoom + 0.001) ?? MAX_ZOOM;
+  return [...ZOOM_STEPS].reverse().find((z) => z < zoom - 0.001) ?? 1;
+}
+
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
@@ -78,6 +96,7 @@ export const useUiStore = create<UiState>()(
       shapeKind: 'rect',
       clipboard: EMPTY_CLIPBOARD,
       setView: (view) => set({ view }),
+      setZoom: (zoom) => set({ zoom: clampZoom(zoom) }),
       setTool: (tool) => set({ tool }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setSidebarTab: (sidebarTab) => set({ sidebarTab }),

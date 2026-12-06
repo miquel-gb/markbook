@@ -60,7 +60,9 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     const userData = app.getPath('userData');
     const autosave = Number(process.env['COREO_AUTOSAVE_MS']);
-    setupApplicationMenu();
+    setupApplicationMenu((command) => {
+      if (mainWindow) sendEvent(mainWindow, 'app:menuCommand', command);
+    });
     registerIpcHandlers({
       getWindow: () => mainWindow,
       recent: new RecentFiles(userData),

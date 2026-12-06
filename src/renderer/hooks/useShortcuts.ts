@@ -15,7 +15,7 @@ import { openDocument, saveDocument } from '../documentActions';
 import { isAnyDialogOpen, useDialogStore } from '../store/dialogStore';
 import { useFileStore } from '../store/fileStore';
 import { useSongStore } from '../store/songStore';
-import { type Tool, useUiStore } from '../store/uiStore';
+import { stepZoom, type Tool, useUiStore } from '../store/uiStore';
 
 const TOOL_KEYS: Record<string, Tool> = { v: 'select', t: 'text', a: 'arrow', l: 'line', r: 'rect' };
 const NUDGE_SMALL = 1;
@@ -70,6 +70,9 @@ export function useShortcuts(): void {
         if (key === 'a') return handled(selectAll);
         if (key === 'c') return handled(copySelection);
         if (key === 'v') return handled(pasteClipboard);
+        if (key === '+' || key === '=') return handled(() => ui.setZoom(stepZoom(ui.zoom, 1)));
+        if (key === '-') return handled(() => ui.setZoom(stepZoom(ui.zoom, -1)));
+        if (key === '0') return handled(() => ui.setZoom(1));
         if (key === "'") {
           return handled(() => song.updateSettings({ showGrid: !song.song.settings.showGrid }));
         }

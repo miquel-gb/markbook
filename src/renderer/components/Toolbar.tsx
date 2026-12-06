@@ -12,10 +12,12 @@ import {
   Square,
   Type,
   Undo2,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { format, t } from '../i18n';
 import { useHistory, useSongStore } from '../store/songStore';
-import { type Tool, useUiStore } from '../store/uiStore';
+import { MAX_ZOOM, stepZoom, type Tool, useUiStore } from '../store/uiStore';
 
 const TOOLS: ReadonlyArray<{ id: Tool; label: string; icon: ReactNode }> = [
   { id: 'select', label: t.tools.select, icon: <MousePointer2 size={16} /> },
@@ -27,6 +29,7 @@ const TOOLS: ReadonlyArray<{ id: Tool; label: string; icon: ReactNode }> = [
 
 export function Toolbar() {
   const zoomPercent = useUiStore((s) => Math.round(s.zoom * 100));
+  const setZoom = useUiStore((s) => s.setZoom);
   const tool = useUiStore((s) => s.tool);
   const setTool = useUiStore((s) => s.setTool);
   const sidebarOpen = useUiStore((s) => s.sidebarOpen);
@@ -106,7 +109,31 @@ export function Toolbar() {
       </button>
 
       <div className="ml-auto flex items-center gap-3">
-        <span className="text-muted">{format(t.tools.zoom, { percent: zoomPercent })}</span>
+        <div className="flex items-center" role="group" aria-label={t.tools.zoomGroup}>
+          <IconButton
+            label={t.tools.zoomOut}
+            disabled={zoomPercent <= 100}
+            onClick={() => setZoom(stepZoom(useUiStore.getState().zoom, -1))}
+          >
+            <ZoomOut size={16} />
+          </IconButton>
+          <button
+            type="button"
+            title={t.tools.zoomReset}
+            onClick={() => setZoom(1)}
+            className="w-[92px] rounded-md px-1 py-1 text-center text-muted tabular-nums hover:bg-raised hover:text-fg"
+            data-testid="zoom-level"
+          >
+            {format(t.tools.zoom, { percent: zoomPercent })}
+          </button>
+          <IconButton
+            label={t.tools.zoomIn}
+            disabled={zoomPercent >= MAX_ZOOM * 100}
+            onClick={() => setZoom(stepZoom(useUiStore.getState().zoom, 1))}
+          >
+            <ZoomIn size={16} />
+          </IconButton>
+        </div>
         <IconButton label={t.tools.toggleSidebar} active={sidebarOpen} onClick={toggleSidebar}>
           <PanelRight size={16} />
         </IconButton>

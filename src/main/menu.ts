@@ -1,25 +1,30 @@
 import { app, type BrowserWindow, Menu, type MenuItemConstructorOptions } from 'electron';
+import { es } from '@shared/i18n/es';
+import type { MenuCommand } from '@shared/ipc';
+import { fileMenuItems } from './menuItems';
 
 /**
  * Application menu.
  * - Windows/Linux: no menu bar; every shortcut is handled by the renderer, so Electron's
  *   default accelerators (Ctrl+Z → native undo, Ctrl+R → reload…) do not interfere.
- * - macOS: a minimal menu is needed for Cmd+C/V/X/A in text fields and Cmd+Q. Undo/redo are
- *   left out on purpose so Cmd+Z reaches the app's own undo history.
- * A full menu (file operations) arrives with persistence in phase 3.
+ * - macOS: the app menu, File (song commands), Edit (Cmd+C/V/X/A in text fields), Window and
+ *   Help. Undo/redo are left out of Edit on purpose so Cmd+Z reaches the app's own history.
  */
-export function setupApplicationMenu(): void {
+export function setupApplicationMenu(send: (command: MenuCommand) => void): void {
   if (process.platform !== 'darwin') {
     Menu.setApplicationMenu(null);
     return;
   }
+  const { file, help } = fileMenuItems(send);
   const template: MenuItemConstructorOptions[] = [
     { role: 'appMenu' },
+    { label: es.appMenu.file, submenu: file },
     {
       role: 'editMenu',
       submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }],
     },
     { role: 'windowMenu' },
+    { role: 'help', label: es.appMenu.help, submenu: help },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

@@ -19,7 +19,7 @@ function normalize(s: string): string {
     .toLocaleLowerCase('es');
 }
 
-/** Whole-song cast table (mockup 04). The people library panel arrives in phase 5. */
+/** Whole-song cast table (mockup 04) with the people library panel beside it. */
 export function CastView() {
   const song = useSongStore((s) => s.song);
   const page = useSongStore(selectCurrentPage);
