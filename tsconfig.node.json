@@ -9,6 +9,7 @@
     "electron.vite.config.mts",
     "vitest.config.mts",
     "playwright.config.mts",
+    "playwright.perf.config.mts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*"

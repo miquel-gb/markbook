@@ -88,8 +88,12 @@ test('the hidden sidebar is remembered after restarting', async () => {
   const userData = tempUserData();
   await killApp(app);
   ({ app, page } = await launchEditor({ userData }));
+  const stageWidth = async (): Promise<number> => (await page.getByTestId('stage').boundingBox())?.width ?? 0;
+  const withSidebar = await stageWidth();
   await page.keyboard.press('Control+b');
   await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeHidden();
+  // Hiding the sidebar gives the stage more room.
+  await expect.poll(stageWidth).toBeGreaterThan(withSidebar + 100);
   await killApp(app);
 
   ({ app, page } = await launchEditor({ userData }));

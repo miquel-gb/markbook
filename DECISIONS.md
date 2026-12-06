@@ -110,3 +110,21 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Zoom**: 100–300% of the "fit to window" size, not saved and reset when a song is opened. Steps 100/125/150/200/250/300% for the toolbar buttons and Ctrl++/Ctrl+-; Ctrl+wheel zooms smoothly around the pointer; Ctrl+0 or clicking the percentage fits again. Keyboard/toolbar zoom keeps the centre of the view in place. When zoomed the stage scrolls (scroll bars, wheel, middle-button drag) and the selection and annotation bars stay fixed over the view. The stage is enlarged rather than scaled inside a fixed canvas, so all pointer maths stays the same.
 - **Editor layers**: 4 Konva layers instead of 6 (travel paths join the backdrop layer; guides, drafts, the selection band and the tooltip are a non-listening group in the controls layer). Konva recommends at most 5.
 - **macOS menu**: File (new, open, recent documents, save, save as, export PDF/PNG, present, close song) and Help (manual), sending commands to the renderer, which runs the same actions as the buttons. Commands are ignored while a dialog is open, and on the welcome screen only new/open/manual work. Not tested on a Mac.
+
+## Performance and acceptance criteria
+
+- **Benchmark**: `npm run test:perf` (`tests/perf`, own Playwright config, not part of `test:e2e` because timings depend on the machine). It opens a song with 30 people and 20 pages (grid, annotations, notes) and records animation frames while dragging one person, all 30 at once and one person at 300% zoom, plus the time from PageDown to the next painted frame. It runs twice: as is and with Chromium's CPU throttling at 4× (a modest laptop or tablet). Results go to `test-results/perf.json`.
+- **Results on the development machine (85 Hz display), 2026-12-06**: every drag ran at the full 85 fps with no frame over 12.2 ms, also with the CPU 4× slower (calibration loop 55 → 252 ms); a page change takes 24 ms (36 ms throttled). No optimisation was needed.
+- **Acceptance criteria → tests**:
+
+| Criterion (SPEC.md)                                       | Covered by                                                                    |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Song with 8 people and 20 pages in under 10 minutes       | Not automated (a usability check for a real user)                             |
+| A new page keeps the previous positions (or default cast) | `editing.spec` (Ctrl+Enter), `files.spec` (new song with default cast in row) |
+| Dragging is fluid (60 fps) with 30 people                 | `npm run test:perf`                                                           |
+| Hiding the notes bar enlarges the stage and is remembered | `editing.spec` (hidden sidebar)                                               |
+| Save, close and reopen leaves the song identical          | `acceptance.spec` (byte-equal JSON except `updatedAt`), `files.spec`          |
+| A `.coreo` opened on another computer looks the same      | `acceptance.spec` (moved file, new profile, embedded image drawn)             |
+| One PDF page per position, sharp, with notes              | `acceptance.spec` (page count, 2880 px images, notes text), `export.spec`     |
+| A corrupt file shows an error and the app keeps working   | `files.spec`                                                                  |
+| Undo reverts moves, annotations and page changes          | `editing.spec`, `annotations.spec`, `export.spec` (formation tools)           |
