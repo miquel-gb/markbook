@@ -1,6 +1,16 @@
 import { create, useStore } from 'zustand';
 import { temporal, type TemporalState } from 'zundo';
-import type { Annotation, Asset, Background, ID, Marker, Page, Person, Song } from '@shared/model/types';
+import type {
+  Annotation,
+  Asset,
+  Background,
+  ID,
+  Marker,
+  Page,
+  Person,
+  Song,
+  TravelBend,
+} from '@shared/model/types';
 import {
   addAnnotations,
   type AnnotationStylePatch,
@@ -20,9 +30,8 @@ import {
 import {
   applyFormation,
   type FormationTool,
-  travelArrow,
+  setTravelBend as setTravelBendOp,
   travelArrows,
-  travelPaths,
 } from '@shared/ops/formation';
 import { type ImportResult, importPeople } from '@shared/ops/library';
 import { createSong } from '@shared/ops/song';
@@ -95,8 +104,8 @@ export interface SongActions {
   applyFormation: (personIds: readonly ID[], tool: FormationTool) => void;
   /** Adds dashed arrows from each person's position on the previous page; returns their ids. */
   addTravelArrows: () => ID[];
-  /** Turns the live travel path of a person into a curved arrow; returns its id. */
-  convertTravelPath: (personId: ID) => ID | null;
+  /** Curves (or straightens, with null) a person's travel path into the current page. */
+  setTravelBend: (personId: ID, bend: TravelBend | null) => void;
   updateSettings: (patch: SettingsPatch) => void;
   setSongBackground: (background: Background, asset?: Asset) => void;
   /** null = use the song background again. */
@@ -247,16 +256,7 @@ export const useSongStore = create<SongState>()(
           mutate((s) => addAnnotations(s, current(), arrows));
           return arrows.map((a) => a.id);
         },
-        convertTravelPath: (personId) => {
-          const state = get();
-          const page = selectCurrentPage(state);
-          const previous = selectPreviousPage(state);
-          const path = page && previous && travelPaths(previous, page).find((p) => p.personId === personId);
-          if (!path) return null;
-          const arrow = travelArrow(path, state.song.people, state.song.settings.markerSize, undefined, true);
-          mutate((s) => addAnnotations(s, current(), [arrow]));
-          return arrow.id;
-        },
+        setTravelBend: (personId, bend) => mutate((s) => setTravelBendOp(s, current(), personId, bend)),
         // Sliders and colour pickers send many changes: those to the same fields are one undo step.
         updateSettings: (patch) =>
           mutate((s) => updateSettings(s, patch), `settings:${Object.keys(patch).sort().join(',')}`),

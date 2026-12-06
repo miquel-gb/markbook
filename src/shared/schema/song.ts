@@ -51,6 +51,7 @@ export const markerSchema = z.object({
   x: finite,
   y: finite,
   label: z.string().optional(),
+  travelBend: z.object({ along: finite, across: finite }).optional(),
 });
 
 /** Polyline points: pairs of coordinates, at least two points. */

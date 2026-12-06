@@ -70,8 +70,8 @@ Al seleccionar una anotación aparece una barra para cambiar color, grosor, disc
 - **Animar** (activado por defecto): al cambiar de página, cada persona se desplaza desde donde estaba hasta su nueva posición; quien entra aparece poco a poco y quien sale se desvanece. También funciona en el modo presentación. Si el sistema tiene activado «reducir movimiento», no se anima.
 - **Ver página anterior** (O): muestra en discontinuo dónde estaba cada persona en la página anterior.
 - **Recorridos**: dibuja una línea discontinua desde la posición anterior de cada persona hasta la actual.
-  Haz clic en uno de esos recorridos para convertirlo en una flecha del color de la persona, ya curvada y seleccionada: arrastra el punto central para ajustar la curva, o pulsa **Curva** para dejarla recta. Deshacer (Ctrl+Z) la quita.
-- **Crear flechas de recorrido** (clic derecho en una página): convierte esos recorridos en flechas de colores que se pueden editar y que salen en el PDF.
+  Haz clic en un recorrido para seleccionarlo: aparece un punto en el centro. Arrástralo para curvar el recorrido (por ejemplo, para rodear a otra persona). Para dejarlo recto, haz doble clic en él o pulsa Supr. La curva se guarda con la canción y sigue a la persona si la mueves.
+- **Crear flechas de recorrido** (clic derecho en una página): convierte esos recorridos (con sus curvas) en flechas de colores que se pueden editar y que salen en el PDF.
 
 ## Reparto y biblioteca
 

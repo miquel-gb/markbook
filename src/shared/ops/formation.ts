@@ -2,10 +2,9 @@
  * Formation tools for the selected people of a page: align, distribute, mirror, and the
  * travel paths from the previous page.
  */
-import type { ArrowAnnotation, ID, Marker, Page, Person, Song } from '../model/types';
+import type { ArrowAnnotation, ID, Marker, Page, Person, Song, TravelBend } from '../model/types';
 import { newId } from '../utils/id';
-import { setArrowCurved } from './annotations';
-import { type MarkerMove, moveMarkers } from './markers';
+import { type MarkerMove, moveMarkers, type Point } from './markers';
 
 export type FormationTool = 'alignRow' | 'alignColumn' | 'distribute' | 'mirror';
 
@@ -71,8 +70,10 @@ export function applyFormation(song: Song, pageId: ID, personIds: readonly ID[],
 
 export interface TravelPath {
   personId: ID;
-  from: { x: number; y: number };
-  to: { x: number; y: number };
+  from: Point;
+  to: Point;
+  /** Present when the path is curved. */
+  bend?: TravelBend;
 }
 
 /** People who are on both pages and moved at least `minDistance` units. */
@@ -82,15 +83,58 @@ export function travelPaths(previous: Page, current: Page, minDistance = 1): Tra
   for (const m of current.markers) {
     const p = before.get(m.personId);
     if (p && Math.hypot(m.x - p.x, m.y - p.y) >= minDistance) {
-      paths.push({ personId: m.personId, from: { x: p.x, y: p.y }, to: { x: m.x, y: m.y } });
+      const path: TravelPath = { personId: m.personId, from: { x: p.x, y: p.y }, to: { x: m.x, y: m.y } };
+      if (m.travelBend) path.bend = { ...m.travelBend };
+      paths.push(path);
     }
   }
   return paths;
 }
 
+/** Point the curve passes through (the middle of the straight path when there is no bend). */
+export function travelControlPoint(from: Point, to: Point, bend: TravelBend | undefined): Point {
+  const mx = (from.x + to.x) / 2;
+  const my = (from.y + to.y) / 2;
+  if (!bend) return { x: mx, y: my };
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  // "Across" is to the left of the direction of travel: (dy, -dx) in screen coordinates.
+  return { x: mx + dx * bend.along + dy * bend.across, y: my + dy * bend.along - dx * bend.across };
+}
+
+/**
+ * Bend that makes the curve pass through `point`; null when the point is so close to the
+ * straight middle that the path is better left straight.
+ */
+export function travelBendThrough(
+  from: Point,
+  to: Point,
+  point: Point,
+  straightWithin = 8,
+): TravelBend | null {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return null;
+  const ox = point.x - (from.x + to.x) / 2;
+  const oy = point.y - (from.y + to.y) / 2;
+  if (Math.hypot(ox, oy) < straightWithin) return null;
+  const r = (n: number): number => Math.round(n * 10000) / 10000;
+  return { along: r((ox * dx + oy * dy) / len2), across: r((ox * dy - oy * dx) / len2) };
+}
+
+/** Konva points of a travel path: two points when straight, three (through the middle) when curved. */
+export function travelPathPoints(path: TravelPath): number[] {
+  const { from, to } = path;
+  if (!path.bend) return [from.x, from.y, to.x, to.y];
+  const m = travelControlPoint(from, to, path.bend);
+  return [from.x, from.y, m.x, m.y, to.x, to.y];
+}
+
 /**
  * Dashed arrows in each person's colour from their previous position to the current one,
- * trimmed so they start and end at the edge of the markers. Short moves are skipped.
+ * trimmed so they start and end at the edge of the markers, and curved like the travel path.
+ * Short moves and people who already have such an arrow on the page are skipped.
  */
 export function travelArrows(
   previous: Page,
@@ -105,42 +149,65 @@ export function travelArrows(
     .map((path) => travelArrow(path, people, markerSize, genId));
 }
 
-/** People whose travel already has an arrow on the page (their live path is not drawn). */
+/** People whose travel already has an arrow on the page. */
 export function linkedTravelers(page: Page): Set<ID> {
   const result = new Set<ID>();
   for (const a of page.annotations) if (a.type === 'arrow' && a.travelOf) result.add(a.travelOf);
   return result;
 }
 
-/**
- * Arrow in the person's colour along one travel path, trimmed so it does not cover the
- * markers. `curved` bends it so its middle handle can be dragged straight away.
- */
+/** Arrow in the person's colour along one travel path, trimmed so it does not cover the markers. */
 export function travelArrow(
-  { personId, from, to }: TravelPath,
+  path: TravelPath,
   people: readonly Person[],
   markerSize: number,
   genId: () => ID = newId,
-  curved = false,
 ): ArrowAnnotation {
+  const { personId, from, to } = path;
   const color = people.find((p) => p.id === personId)?.color ?? '#FFFFFF';
   const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
   // Short moves keep a visible arrow between the two markers.
   const base = markerSize / 2 + 6;
   const gap = len > base * 2 + 20 ? base : len / 4;
-  const ux = (to.x - from.x) / len;
-  const uy = (to.y - from.y) / len;
-  const arrow: ArrowAnnotation = {
+  const m = travelControlPoint(from, to, path.bend);
+  // Each end is trimmed towards the middle point, so curved arrows leave the markers cleanly.
+  const towards = (p: Point, q: Point): Point => {
+    const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    return { x: p.x + ((q.x - p.x) / d) * gap, y: p.y + ((q.y - p.y) / d) * gap };
+  };
+  const start = towards(from, path.bend ? m : to);
+  const end = towards(to, path.bend ? m : from);
+  const points = path.bend ? [start.x, start.y, m.x, m.y, end.x, end.y] : [start.x, start.y, end.x, end.y];
+  return {
     id: genId(),
     type: 'arrow',
-    points: [from.x + ux * gap, from.y + uy * gap, to.x - ux * gap, to.y - uy * gap].map(round),
+    points: points.map(round),
     color,
     strokeWidth: 3,
     dashed: true,
-    curved: false,
+    curved: Boolean(path.bend),
     travelOf: personId,
   };
-  return curved ? setArrowCurved(arrow, true) : arrow;
+}
+
+/** Sets or removes (null) the curve of a person's travel path into `pageId`. */
+export function setTravelBend(song: Song, pageId: ID, personId: ID, bend: TravelBend | null): Song {
+  return {
+    ...song,
+    pages: song.pages.map((page) =>
+      page.id !== pageId
+        ? page
+        : {
+            ...page,
+            markers: page.markers.map((m) => {
+              if (m.personId !== personId) return m;
+              if (bend) return { ...m, travelBend: bend };
+              const { travelBend: _removed, ...rest } = m;
+              return rest;
+            }),
+          },
+    ),
+  };
 }
 
 export interface GuideSnap {

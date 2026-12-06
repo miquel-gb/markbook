@@ -1,15 +1,23 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type Konva from 'konva';
 import { Arrow, Circle, Group, Label, Layer, Line, Rect, Stage, Tag, Text, Transformer } from 'react-konva';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
-import type { Annotation, ID, MarkerStyle, Page, Person, TextAnnotation } from '@shared/model/types';
+import type { Annotation, ID, MarkerStyle, Person, TextAnnotation } from '@shared/model/types';
 import {
   createArrowAnnotation,
   createLineAnnotation,
   createShapeAnnotation,
   createTextAnnotation,
 } from '@shared/ops/annotations';
-import { alignmentGuides, linkedTravelers, travelPaths } from '@shared/ops/formation';
+import {
+  alignmentGuides,
+  linkedTravelers,
+  type TravelPath,
+  travelBendThrough,
+  travelControlPoint,
+  travelPathPoints,
+  travelPaths,
+} from '@shared/ops/formation';
 import type { Point } from '@shared/ops/markers';
 import {
   selectCurrentPage,
@@ -132,6 +140,20 @@ export function EditorCanvas({ width }: { width: number }) {
   const assets = useSongStore((s) => s.song.assets);
   const ghostEnabled = useUiStore((s) => s.ghostEnabled);
   const pathsEnabled = useUiStore((s) => s.pathsEnabled);
+  const selectedTravelId = useUiStore((s) => s.selectedTravelId);
+  // Live travel paths (people with a travel arrow on this page already have theirs drawn).
+  const livePaths = useMemo(() => {
+    if (!pathsEnabled || !previousPage || !page) return [];
+    const linked = linkedTravelers(page);
+    return travelPaths(previousPage, page).filter((path) => !linked.has(path.personId));
+  }, [pathsEnabled, previousPage, page]);
+  const selectedTravel = livePaths.find((path) => path.personId === selectedTravelId);
+  const travelNodes = useRef(new Map<ID, Konva.Line>());
+  const registerTravelNode = useCallback((personId: ID, node: Konva.Line | null) => {
+    if (node) travelNodes.current.set(personId, node);
+    else travelNodes.current.delete(personId);
+  }, []);
+  const getTravelNode = useCallback((personId: ID) => travelNodes.current.get(personId), []);
   const selectedIds = useUiStore((s) => s.selectedPersonIds);
   const selectedAnnotationIds = useUiStore((s) => s.selectedAnnotationIds);
   const tool = useUiStore((s) => s.tool);
@@ -215,18 +237,6 @@ export function EditorCanvas({ width }: { width: number }) {
       } else if (!isSelected) {
         ui.setSelection(kind === 'p' ? [id] : [], kind === 'a' ? [id] : []);
       }
-    },
-    [finishTransition],
-  );
-
-  /** A click on a live travel path turns it into a curved arrow, selected for editing. */
-  const onPickTravelPath = useCallback(
-    (personId: string) => {
-      finishTransition();
-      const ui = useUiStore.getState();
-      ui.setFocusZone('stage');
-      const id = useSongStore.getState().convertTravelPath(personId);
-      if (id) ui.setSelection([], [id]);
     },
     [finishTransition],
   );
@@ -574,11 +584,10 @@ export function EditorCanvas({ width }: { width: number }) {
         <Layer ref={annotationLayerRef} listening={selecting}>
           {pathsEnabled && previousPage && (
             <TravelPaths
-              previousPage={previousPage}
-              page={page}
-              onPick={onPickTravelPath}
+              paths={livePaths}
+              selectedId={selectedTravelId}
+              registerNode={registerTravelNode}
               setCursor={setCursor}
-              cursor={selecting ? 'default' : 'crosshair'}
             />
           )}
           {page.annotations.map((a) => (
@@ -663,6 +672,15 @@ export function EditorCanvas({ width }: { width: number }) {
             boundBoxFunc={(oldBox, newBox) => (newBox.width < 8 || newBox.height < 8 ? oldBox : newBox)}
             onTransformEnd={onTransformEnd}
           />
+          {selectedTravel && !dragging && (
+            <TravelHandle
+              key={`${selectedTravel.personId}:${travelPathPoints(selectedTravel).join(',')}`}
+              path={selectedTravel}
+              scale={scale}
+              getNode={getTravelNode}
+              setCursor={setCursor}
+            />
+          )}
           {singleLine && !dragging && (
             <EndpointHandles
               annotation={singleLine}
@@ -890,50 +908,104 @@ const InteractiveMarker = memo(function InteractiveMarker(props: InteractiveMark
 });
 
 /**
- * Live travel paths from the previous page (grey, dashed). People whose travel already has an
- * arrow on this page are left out. A click on a path turns it into that arrow.
+ * Live travel paths from the previous page (grey, dashed). A click selects one, to curve it
+ * with its middle handle; a double click makes it straight again.
  */
 function TravelPaths({
-  previousPage,
-  page,
-  onPick,
+  paths,
+  selectedId,
+  registerNode,
   setCursor,
-  cursor,
 }: {
-  previousPage: Page;
-  page: Page;
-  onPick: (personId: string) => void;
+  paths: readonly TravelPath[];
+  selectedId: ID | null;
+  registerNode: (personId: ID, node: Konva.Line | null) => void;
   setCursor: (cursor: string) => void;
-  /** Cursor to restore when the pointer leaves a path. */
-  cursor: string;
 }) {
-  const linked = linkedTravelers(page);
   return (
     <>
-      {travelPaths(previousPage, page)
-        .filter((path) => !linked.has(path.personId))
-        .map((path) => (
+      {paths.map((path) => {
+        const selected = path.personId === selectedId;
+        const color = selected ? ACCENT : PATH_COLOR;
+        return (
           <Arrow
             key={path.personId}
+            ref={(node) => registerNode(path.personId, node)}
             name="travel-path"
-            points={[path.from.x, path.from.y, path.to.x, path.to.y]}
-            stroke={PATH_COLOR}
-            fill={PATH_COLOR}
-            strokeWidth={2}
+            points={travelPathPoints(path)}
+            tension={path.bend ? 0.5 : 0}
+            stroke={color}
+            fill={color}
+            strokeWidth={selected ? 3 : 2}
             hitStrokeWidth={24}
             dash={[8, 8]}
             pointerLength={10}
             pointerWidth={10}
-            opacity={0.8}
+            opacity={selected ? 1 : 0.8}
             onMouseDown={(e) => {
               if (e.evt.button !== 0) return;
               e.cancelBubble = true;
-              onPick(path.personId);
+              useUiStore.getState().setFocusZone('stage');
+              useUiStore.getState().setSelectedTravel(path.personId);
+            }}
+            onDblClick={() => {
+              if (path.bend) useSongStore.getState().setTravelBend(path.personId, null);
             }}
             onMouseEnter={() => setCursor('pointer')}
-            onMouseLeave={() => setCursor(cursor)}
+            onMouseLeave={() => setCursor('default')}
           />
-        ))}
+        );
+      })}
     </>
+  );
+}
+
+/** Handle in the middle of the selected travel path: dragging it curves the path. */
+function TravelHandle({
+  path,
+  scale,
+  getNode,
+  setCursor,
+}: {
+  path: TravelPath;
+  scale: number;
+  getNode: (personId: ID) => Konva.Line | undefined;
+  setCursor: (cursor: string) => void;
+}) {
+  const m = travelControlPoint(path.from, path.to, path.bend);
+  const pointsThrough = (p: Point): { points: number[]; curved: boolean } => {
+    const bend = travelBendThrough(path.from, path.to, p, 8);
+    return {
+      points: travelPathPoints({ ...path, ...(bend ? { bend } : { bend: undefined }) }),
+      curved: !!bend,
+    };
+  };
+  return (
+    <Circle
+      name="travel-handle"
+      x={m.x}
+      y={m.y}
+      radius={HANDLE_RADIUS_PX / scale}
+      fill="#0E0F12"
+      stroke={ACCENT}
+      strokeWidth={2 / scale}
+      draggable
+      onMouseDown={(e) => {
+        e.cancelBubble = true;
+      }}
+      onMouseEnter={() => setCursor('crosshair')}
+      onMouseLeave={() => setCursor('default')}
+      onDragMove={(e) => {
+        const node = getNode(path.personId);
+        const { points, curved } = pointsThrough(e.target.position());
+        node?.points(points);
+        node?.tension(curved ? 0.5 : 0);
+      }}
+      onDragEnd={(e) => {
+        const bend = travelBendThrough(path.from, path.to, e.target.position(), 8);
+        useSongStore.getState().setTravelBend(path.personId, bend);
+      }}
+      onDblClick={() => useSongStore.getState().setTravelBend(path.personId, null)}
+    />
   );
 }

@@ -14,10 +14,16 @@ import {
   applyFormation,
   formationMoves,
   linkedTravelers,
+  setTravelBend,
   travelArrow,
   travelArrows,
+  travelBendThrough,
+  travelControlPoint,
+  travelPathPoints,
   travelPaths,
 } from '@shared/ops/formation';
+import { addPageAfter } from '@shared/ops/pages';
+import { songSchema } from '@shared/schema/song';
 import {
   importPeople,
   type LibraryPerson,
@@ -89,16 +95,46 @@ describe('travel paths', () => {
     expect(Math.hypot(x1 - 100, y1 - 100)).toBeCloseTo(36, 1);
   });
 
-  it('links arrows to the person and skips people who already have one', () => {
-    if (!pg1 || !pg2) throw new Error('fixture');
-    const [path] = travelPaths(pg1, pg2);
-    if (!path) throw new Error('fixture');
-    const curved = travelArrow(path, people, 60, counterIds('cv'), true);
-    expect(curved).toMatchObject({ id: 'cv1', curved: true, travelOf: 'a', color: '#F44336' });
-    expect(curved.points).toHaveLength(6);
-    const withArrow = { ...pg2, annotations: [...pg2.annotations, curved] };
+  it('curves a travel path through a dragged middle point', () => {
+    const from = { x: 0, y: 0 };
+    const to = { x: 100, y: 0 };
+    // Straight: the middle of the path; tiny drags keep it straight.
+    expect(travelControlPoint(from, to, undefined)).toEqual({ x: 50, y: 0 });
+    expect(travelBendThrough(from, to, { x: 52, y: 3 })).toBeNull();
+    const bend = travelBendThrough(from, to, { x: 60, y: -30 });
+    expect(bend).toEqual({ along: 0.1, across: 0.3 });
+    expect(travelControlPoint(from, to, bend ?? undefined)).toEqual({ x: 60, y: -30 });
+    // The curve keeps its shape when the end moves.
+    const m = travelControlPoint(from, { x: 200, y: 0 }, bend ?? undefined);
+    expect(m).toEqual({ x: 120, y: -60 });
+    expect(travelPathPoints({ personId: 'a', from, to })).toEqual([0, 0, 100, 0]);
+    expect(travelPathPoints({ personId: 'a', from, to, ...(bend ? { bend } : {}) })).toEqual([
+      0, 0, 60, -30, 100, 0,
+    ]);
+  });
+
+  it('stores the curve on the marker, exports it in arrows and leaves it out of new pages', () => {
+    const song = makeSong();
+    const bent = setTravelBend(song, 'pg2', 'a', { along: 0, across: 0.25 });
+    const pg1b = bent.pages[0];
+    const pg2b = bent.pages[1];
+    if (!pg1b || !pg2b) throw new Error('fixture');
+    expect(songSchema.safeParse(bent).success).toBe(true);
+    const [path] = travelPaths(pg1b, pg2b);
+    expect(path?.bend).toEqual({ along: 0, across: 0.25 });
+    const [arrow] = travelArrows(pg1b, pg2b, people, 60, counterIds('ar'));
+    expect(arrow).toMatchObject({ curved: true, travelOf: 'a' });
+    expect(arrow?.points).toHaveLength(6);
+    // People who already have a travel arrow get no second one.
+    const withArrow = { ...pg2b, annotations: [...pg2b.annotations, ...(arrow ? [arrow] : [])] };
     expect([...linkedTravelers(withArrow)]).toEqual(['a']);
-    expect(travelArrows(pg1, withArrow, people, 60)).toEqual([]);
+    expect(travelArrows(pg1b, withArrow, people, 60)).toEqual([]);
+    // A page added after it copies positions but not the curve.
+    const next = addPageAfter(bent, 'pg2', 'duplicatePositions', counterIds('np')).page;
+    expect(next.markers.some((mk) => 'travelBend' in mk)).toBe(false);
+    // Straightening removes the field.
+    const straight = setTravelBend(bent, 'pg2', 'a', null);
+    expect(straight.pages[1]?.markers.find((mk) => mk.personId === 'a')).not.toHaveProperty('travelBend');
   });
 
   it('keeps a short move visible between the markers', () => {

@@ -68,9 +68,16 @@ export function clearSelection(): void {
   ui().setSelection([], []);
 }
 
-/** Removes the selected people from the page and deletes the selected annotations. */
+/**
+ * Removes the selected people from the page and deletes the selected annotations; with a
+ * travel path selected, makes it straight again.
+ */
 export function removeSelection(): void {
-  const { selectedPersonIds, selectedAnnotationIds } = ui();
+  const { selectedPersonIds, selectedAnnotationIds, selectedTravelId } = ui();
+  if (selectedTravelId) {
+    song().setTravelBend(selectedTravelId, null);
+    return;
+  }
   if (selectedPersonIds.length === 0 && selectedAnnotationIds.length === 0) return;
   song().removeSelection(selectedPersonIds, selectedAnnotationIds);
   clearSelection();

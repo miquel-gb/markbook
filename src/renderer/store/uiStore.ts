@@ -30,6 +30,8 @@ export interface UiState {
   selectedPageIds: ID[];
   /** Annotations selected on the current page. */
   selectedAnnotationIds: ID[];
+  /** Person whose travel path (from the previous page) is selected, to curve it. */
+  selectedTravelId: ID | null;
   /** Look of the next annotation drawn (last style used). */
   annotationStyle: AnnotationStyle;
   /** What the shape tool (R) draws. */
@@ -51,6 +53,8 @@ export interface UiState {
   setSelectedAnnotations: (ids: ID[]) => void;
   /** Replaces the whole stage selection (people and annotations). */
   setSelection: (personIds: ID[], annotationIds: ID[]) => void;
+  /** Selects a travel path (and nothing else), or clears it with null. */
+  setSelectedTravel: (personId: ID | null) => void;
   setAnnotationStyle: (patch: Partial<AnnotationStyle>) => void;
   setShapeKind: (kind: ShapeKind) => void;
   setClipboard: (clipboard: Clipboard) => void;
@@ -96,6 +100,7 @@ export const useUiStore = create<UiState>()(
       selectedPersonIds: [],
       selectedPageIds: [],
       selectedAnnotationIds: [],
+      selectedTravelId: null,
       annotationStyle: DEFAULT_ANNOTATION_STYLE,
       shapeKind: 'rect',
       clipboard: EMPTY_CLIPBOARD,
@@ -108,11 +113,18 @@ export const useUiStore = create<UiState>()(
       togglePaths: () => set((s) => ({ pathsEnabled: !s.pathsEnabled })),
       toggleAnimatePages: () => set((s) => ({ animatePages: !s.animatePages })),
       setFocusZone: (focusZone) => set({ focusZone }),
-      setSelectedPersons: (selectedPersonIds) => set({ selectedPersonIds }),
+      setSelectedPersons: (selectedPersonIds) => set({ selectedPersonIds, selectedTravelId: null }),
       setSelectedPages: (selectedPageIds) => set({ selectedPageIds }),
-      setSelectedAnnotations: (selectedAnnotationIds) => set({ selectedAnnotationIds }),
+      setSelectedAnnotations: (selectedAnnotationIds) =>
+        set({ selectedAnnotationIds, selectedTravelId: null }),
       setSelection: (selectedPersonIds, selectedAnnotationIds) =>
-        set({ selectedPersonIds, selectedAnnotationIds }),
+        set({ selectedPersonIds, selectedAnnotationIds, selectedTravelId: null }),
+      setSelectedTravel: (selectedTravelId) =>
+        set(
+          selectedTravelId
+            ? { selectedTravelId, selectedPersonIds: [], selectedAnnotationIds: [] }
+            : { selectedTravelId: null },
+        ),
       setAnnotationStyle: (patch) => set((s) => ({ annotationStyle: { ...s.annotationStyle, ...patch } })),
       setShapeKind: (shapeKind) => set({ shapeKind }),
       setClipboard: (clipboard) => set({ clipboard }),
@@ -144,6 +156,7 @@ useSongStore.subscribe((state, prev) => {
     useUiStore.setState({
       selectedPersonIds: [],
       selectedAnnotationIds: [],
+      selectedTravelId: null,
       ...(keepPages ? {} : { selectedPageIds: [state.currentPageId] }),
     });
   }

@@ -71,6 +71,18 @@ export interface Marker {
   x: number;
   y: number;
   label?: string;
+  /** Curve of the travel path from the previous page to this position (straight if absent). */
+  travelBend?: TravelBend;
+}
+
+/**
+ * Middle point of a curved travel path, relative to the straight path: `along` moves it
+ * towards the end, `across` to the left of the direction of travel; both are fractions of
+ * the path length, so the curve keeps its shape when either end moves.
+ */
+export interface TravelBend {
+  along: number;
+  across: number;
 }
 
 export interface TextAnnotation {

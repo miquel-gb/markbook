@@ -45,7 +45,11 @@ export function buildNewPage(
 ): Page {
   if (mode === 'duplicatePositions' && source) {
     // The page's own background (if any) usually still applies to the next position.
-    const page = createPage({ markers: source.markers.map((m) => ({ ...m })) }, genId);
+    // Travel curves belong to the move into the source page, not to the new one.
+    const markers = source.markers.map(({ personId, x, y, label }) =>
+      label === undefined ? { personId, x, y } : { personId, x, y, label },
+    );
+    const page = createPage({ markers }, genId);
     return source.backgroundOverride
       ? { ...page, backgroundOverride: { ...source.backgroundOverride } }
       : page;
