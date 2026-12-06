@@ -30,7 +30,7 @@ export function TopBar() {
         <ChevronDown size={14} className="text-muted" />
       </button>
 
-      <nav className="flex items-center gap-1" aria-label={t.topBar.songMenu}>
+      <nav className="flex items-center gap-1" aria-label={t.nav.views}>
         {VIEWS.map((v) => (
           <button
             key={v.id}

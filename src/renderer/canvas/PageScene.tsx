@@ -26,37 +26,11 @@ const NUMBER_POS = { x: 44, y: 36 };
 
 /** Content of one page, drawn in logical 1920×1080 units. The parent Stage applies the scale. */
 export function PageScene({ page, pageNumber, people, settings, detail }: PageSceneProps) {
-  const full = detail === 'full';
-  const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
-  const background = page.backgroundOverride ?? settings.background;
-
+  const peopleById = usePeopleById(people);
   return (
     <>
       <Layer listening={false}>
-        <BackgroundRect background={background} />
-        {full && settings.showGrid && <Grid size={settings.gridSize} />}
-        {full && (
-          <Line
-            points={[STAGE_WIDTH / 2, 0, STAGE_WIDTH / 2, STAGE_HEIGHT]}
-            stroke={CENTER_LINE_COLOR}
-            strokeWidth={2}
-            dash={[10, 10]}
-          />
-        )}
-        {full && settings.stageFrontLabel && (
-          <Text
-            x={0}
-            y={STAGE_HEIGHT - 44}
-            width={STAGE_WIDTH}
-            align="center"
-            text={settings.stageFrontLabel}
-            fontFamily={CANVAS_FONT}
-            fontSize={20}
-            letterSpacing={6}
-            fill={FRONT_LABEL_COLOR}
-          />
-        )}
-        {full && <PageHeading number={pageNumber} title={page.title} />}
+        <StageBackdrop page={page} pageNumber={pageNumber} settings={settings} detail={detail} />
       </Layer>
       <Layer listening={false}>
         {page.markers.map((m) => {
@@ -70,11 +44,56 @@ export function PageScene({ page, pageNumber, people, settings, detail }: PageSc
               y={m.y}
               size={settings.markerSize}
               markerStyle={settings.markerStyle}
-              simplified={!full}
+              simplified={detail !== 'full'}
             />
           );
         })}
       </Layer>
+    </>
+  );
+}
+
+export function usePeopleById(people: readonly Person[]): Map<string, Person> {
+  return useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+}
+
+export interface StageBackdropProps {
+  page: Page;
+  pageNumber: number;
+  settings: SongSettings;
+  detail: SceneDetail;
+}
+
+/** Everything under the markers: background, grid, centre line, front label and page heading. */
+export function StageBackdrop({ page, pageNumber, settings, detail }: StageBackdropProps) {
+  const full = detail === 'full';
+  const background = page.backgroundOverride ?? settings.background;
+  return (
+    <>
+      <BackgroundRect background={background} />
+      {full && settings.showGrid && <Grid size={settings.gridSize} />}
+      {full && (
+        <Line
+          points={[STAGE_WIDTH / 2, 0, STAGE_WIDTH / 2, STAGE_HEIGHT]}
+          stroke={CENTER_LINE_COLOR}
+          strokeWidth={2}
+          dash={[10, 10]}
+        />
+      )}
+      {full && settings.stageFrontLabel && (
+        <Text
+          x={0}
+          y={STAGE_HEIGHT - 44}
+          width={STAGE_WIDTH}
+          align="center"
+          text={settings.stageFrontLabel}
+          fontFamily={CANVAS_FONT}
+          fontSize={20}
+          letterSpacing={6}
+          fill={FRONT_LABEL_COLOR}
+        />
+      )}
+      {full && <PageHeading number={pageNumber} title={page.title} />}
     </>
   );
 }

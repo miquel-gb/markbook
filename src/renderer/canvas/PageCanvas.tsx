@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Stage } from 'react-konva';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import { PageScene, type PageSceneProps } from './PageScene';
@@ -8,7 +9,7 @@ export interface PageCanvasProps extends PageSceneProps {
 }
 
 /** A Konva Stage showing one page, scaled from logical units to the given width. */
-export function PageCanvas({ width, ...scene }: PageCanvasProps) {
+export const PageCanvas = memo(function PageCanvas({ width, ...scene }: PageCanvasProps) {
   const scale = width / STAGE_WIDTH;
   const height = Math.round(STAGE_HEIGHT * scale);
   return (
@@ -16,4 +17,4 @@ export function PageCanvas({ width, ...scene }: PageCanvasProps) {
       <PageScene {...scene} />
     </Stage>
   );
-}
+});

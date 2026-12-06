@@ -35,3 +35,37 @@ export function contrastTextColor(background: string): '#FFFFFF' | '#000000' {
   const l = relativeLuminance(rgb);
   return contrastRatio(l, 1) >= contrastRatio(l, 0) ? '#FFFFFF' : '#000000';
 }
+
+export interface Lab {
+  l: number;
+  a: number;
+  b: number;
+}
+
+/** sRGB → CIELAB (D65). */
+export function rgbToLab({ r, g, b }: Rgb): Lab {
+  const lin = (c: number): number => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const [rl, gl, bl] = [lin(r), lin(g), lin(b)];
+  const x = (rl * 0.4124 + gl * 0.3576 + bl * 0.1805) / 0.95047;
+  const y = rl * 0.2126 + gl * 0.7152 + bl * 0.0722;
+  const z = (rl * 0.0193 + gl * 0.1192 + bl * 0.9505) / 1.08883;
+  const f = (t: number): number => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+  const [fx, fy, fz] = [f(x), f(y), f(z)];
+  return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+}
+
+/**
+ * Perceptual distance between two colours (CIE76 ΔE). Around 2 is barely noticeable;
+ * below ~25 two markers are hard to tell apart on stage. Invalid colours count as far apart.
+ */
+export function colorDistance(c1: string, c2: string): number {
+  const a = parseHex(c1);
+  const b = parseHex(c2);
+  if (!a || !b) return Number.POSITIVE_INFINITY;
+  const la = rgbToLab(a);
+  const lb = rgbToLab(b);
+  return Math.hypot(la.l - lb.l, la.a - lb.a, la.b - lb.b);
+}

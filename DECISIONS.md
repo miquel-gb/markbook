@@ -27,3 +27,22 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Fonts**: Inter is bundled with `@fontsource-variable/inter` and loaded before the first render, because Konva measures canvas text when it draws.
 - **Person palette**: the 20 colours from mockup 05, in `PERSON_PALETTE`.
 - **Sidebar toggle** already works in phase 1 (button only; the Ctrl+B shortcut and remembering the state come in phase 2).
+
+## Phase 2
+
+- **Undo history** wraps only the document (`song` + `currentPageId`) with zundo, 300 steps. Navigating between pages is not an undo step, but undoing returns to the page where the change happened.
+- **Coalesced undo steps**: typing in the notes of one page and nudging with the arrow keys are grouped into one undo step while the edits keep coming less than 1 s apart. Each drag is one step, even when several people move together.
+- **Ctrl+Z always uses the app's history**, also inside the notes field (the browser's native textarea undo would get out of sync with the store).
+- **New page** (Ctrl+Enter, "+ Nueva página") copies only the marker positions of the current page; title, notes and annotations start empty. **Duplicate** (Ctrl+D) copies everything. "Insert before/after" in the context menu also copy the positions of the clicked page.
+- **A song always keeps at least one page**: deleting all pages is not allowed.
+- **Deleting pages or removing a person from the cast asks for confirmation** in an in-app dialog (also undoable).
+- **Delete key** removes the selected people from the page when the stage has focus, and deletes the selected pages when the pages panel has focus (last zone clicked).
+- **Paste (Ctrl+V)** puts the copied people at the same positions; anyone already on the page is moved there (a person appears once per page).
+- **Adding a person to a page without a drop position** (click in the cast list, "add to current page") uses the first free spot scanning from the front centre of the stage.
+- **Similar colours** are pairs with CIE76 ΔE < 25 (flags e.g. #42A5F5 / #90CAF9, as in mockup 04). Duplicate initials are also warned about.
+- **UI preferences** (sidebar open/tab, ghost) persist in `localStorage` (inside Electron's user data folder).
+- **No application menu on Windows/Linux** so Electron's default accelerators (Ctrl+Z, Ctrl+R…) don't steal shortcuts; macOS gets a minimal Edit menu without undo/redo. In development, F12 / Ctrl+Shift+I open DevTools and Ctrl+R reloads.
+- **`COREO_USER_DATA`** env var overrides the user data folder; e2e tests use a temp folder per run so they never touch the real profile.
+- **Ghost of the previous page** (spec phase 5) was implemented now because the toggle already existed and it is a few lines: dashed outlines in each person's colour.
+- **The people library panel** of the Cast view (mockup 04) and "save to library" in the person dialog are left for phase 5 together with the library itself.
+- **e2e retries**: Playwright retries a failed test once. Two isolated start-up failures were seen and could not be reproduced in 200+ runs; a retry marks them as flaky instead of failing the suite.

@@ -9,7 +9,7 @@ function counterIds(): () => string {
   return () => `id${++n}`;
 }
 
-const people: Person[] = [
+const _people: Person[] = [
   { id: 'a', name: 'Ana', initials: 'A', color: '#F44336' },
   { id: 'b', name: 'Bea', initials: 'B', color: '#2962FF' },
   { id: 'c', name: 'Carlos', initials: 'C', color: '#FFD600' },
@@ -50,7 +50,7 @@ describe('createSong', () => {
 
   it('creates a song with one page and the default cast in a row', () => {
     const song = createSong(
-      { title: 'Acto 2', people, defaultPersonIds: ['a', 'c'], now, stageFrontLabel: 'PÚBLICO' },
+      { title: 'Acto 2', people: _people, defaultPersonIds: ['a', 'c'], now, stageFrontLabel: 'PÚBLICO' },
       counterIds(),
     );
     expect(song.schemaVersion).toBe(1);
@@ -62,12 +62,18 @@ describe('createSong', () => {
   });
 
   it('creates an empty first page on request', () => {
-    const song = createSong({ title: 'X', people, defaultPersonIds: ['a'], firstPage: 'empty', now });
+    const song = createSong({
+      title: 'X',
+      people: _people,
+      defaultPersonIds: ['a'],
+      firstPage: 'empty',
+      now,
+    });
     expect(song.pages[0]?.markers).toEqual([]);
   });
 
   it('drops default ids that are not in the cast', () => {
-    const song = createSong({ title: 'X', people, defaultPersonIds: ['a', 'zzz'], now });
+    const song = createSong({ title: 'X', people: _people, defaultPersonIds: ['a', 'zzz'], now });
     expect(song.defaultPersonIds).toEqual(['a']);
   });
 });

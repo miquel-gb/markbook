@@ -1,0 +1,93 @@
+import { useEffect } from 'react';
+import {
+  addPage,
+  copySelectedMarkers,
+  deletePages,
+  duplicatePages,
+  pasteMarkers,
+  removeSelectedMarkers,
+  selectAllMarkers,
+} from '../actions';
+import { isAnyDialogOpen } from '../store/dialogStore';
+import { useSongStore } from '../store/songStore';
+import { type Tool, useUiStore } from '../store/uiStore';
+
+const TOOL_KEYS: Record<string, Tool> = { v: 'select', t: 'text', a: 'arrow', l: 'line', r: 'rect' };
+const NUDGE_SMALL = 1;
+const NUDGE_LARGE = 10;
+
+function isTextField(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.closest('input, textarea, select, [contenteditable="true"]') !== null
+  );
+}
+
+/** Global keyboard shortcuts (see "Atajos de teclado" in SPEC.md). Ctrl = Cmd on macOS. */
+export function useShortcuts(): void {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (isAnyDialogOpen() || e.defaultPrevented) return;
+      const song = useSongStore.getState();
+      const ui = useUiStore.getState();
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const handled = (fn: () => void): void => {
+        e.preventDefault();
+        fn();
+      };
+
+      // Shortcuts that also work while typing in a text field.
+      if (mod && !e.altKey) {
+        if (key === 'z') return handled(e.shiftKey ? song.redo : song.undo);
+        if (key === 'y') return handled(song.redo);
+        if (key === 'b') return handled(ui.toggleSidebar);
+      }
+      if (isTextField(e.target) || ui.view !== 'editor') return;
+
+      if (mod && !e.altKey) {
+        if (key === 'Enter') return handled(() => addPage('duplicatePositions'));
+        if (key === 'd') return handled(() => duplicatePages());
+        if (key === 'a') return handled(selectAllMarkers);
+        if (key === 'c') return handled(copySelectedMarkers);
+        if (key === 'v') return handled(pasteMarkers);
+        return;
+      }
+      if (e.altKey) return;
+
+      switch (key) {
+        case 'PageUp':
+          return handled(() => song.goToPageOffset(-1));
+        case 'PageDown':
+          return handled(() => song.goToPageOffset(1));
+        case 'Delete':
+        case 'Backspace':
+          if (ui.focusZone === 'pages') return handled(() => void deletePages());
+          return handled(removeSelectedMarkers);
+        case 'Escape':
+          return handled(() => ui.setSelectedPersons([]));
+        case 'ArrowLeft':
+        case 'ArrowRight':
+        case 'ArrowUp':
+        case 'ArrowDown': {
+          if (ui.focusZone === 'pages' && (key === 'ArrowUp' || key === 'ArrowDown')) {
+            return handled(() => song.goToPageOffset(key === 'ArrowUp' ? -1 : 1));
+          }
+          if (ui.selectedPersonIds.length === 0) return;
+          const step = e.shiftKey ? NUDGE_LARGE : NUDGE_SMALL;
+          const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
+          const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+          return handled(() => song.nudgeMarkers(ui.selectedPersonIds, dx, dy));
+        }
+        case 'o':
+          return handled(ui.toggleGhost);
+        default: {
+          const tool = TOOL_KEYS[key];
+          if (tool && !e.shiftKey) handled(() => ui.setTool(tool));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+}

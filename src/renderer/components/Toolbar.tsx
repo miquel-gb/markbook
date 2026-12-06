@@ -11,6 +11,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { format, t } from '../i18n';
+import { useHistory, useSongStore } from '../store/songStore';
 import { type Tool, useUiStore } from '../store/uiStore';
 
 const TOOLS: ReadonlyArray<{ id: Tool; label: string; icon: ReactNode }> = [
@@ -29,6 +30,10 @@ export function Toolbar() {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const ghostEnabled = useUiStore((s) => s.ghostEnabled);
   const toggleGhost = useUiStore((s) => s.toggleGhost);
+  const canUndo = useHistory((h) => h.pastStates.length > 0);
+  const canRedo = useHistory((h) => h.futureStates.length > 0);
+  const undo = useSongStore((s) => s.undo);
+  const redo = useSongStore((s) => s.redo);
 
   return (
     <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line bg-app px-3" role="toolbar">
@@ -44,10 +49,10 @@ export function Toolbar() {
       ))}
 
       <Divider />
-      <IconButton label={t.tools.undo} disabled>
+      <IconButton label={t.tools.undo} disabled={!canUndo} onClick={undo}>
         <Undo2 size={16} />
       </IconButton>
-      <IconButton label={t.tools.redo} disabled>
+      <IconButton label={t.tools.redo} disabled={!canRedo} onClick={redo}>
         <Redo2 size={16} />
       </IconButton>
 
@@ -56,6 +61,7 @@ export function Toolbar() {
         type="button"
         onClick={toggleGhost}
         aria-pressed={ghostEnabled}
+        title={t.tools.ghostHint}
         className={`flex items-center gap-2 rounded-md border px-3 py-1.5 ${
           ghostEnabled
             ? 'border-accent/50 bg-accent-soft text-fg'

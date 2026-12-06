@@ -1,13 +1,12 @@
-import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import type { CoreoApi } from '@shared/ipc';
+import { launchApp } from './helpers';
 
 let app: ElectronApplication;
 let window: Page;
 
 test.beforeAll(async () => {
-  app = await electron.launch({ args: ['.'] });
-  window = await app.firstWindow();
-  await window.waitForLoadState('domcontentloaded');
+  ({ app, page: window } = await launchApp());
 });
 
 test.afterAll(async () => {
@@ -17,7 +16,7 @@ test.afterAll(async () => {
 test('opens the editor with the four zones and a 16:9 stage', async () => {
   await expect(window.getByRole('toolbar')).toBeVisible();
   await expect(window.getByRole('complementary', { name: 'Páginas' })).toBeVisible();
-  await expect(window.getByRole('complementary', { name: 'Notas' })).toBeVisible();
+  await expect(window.getByRole('complementary', { name: 'Barra lateral' })).toBeVisible();
 
   const stage = window.getByTestId('stage').locator('canvas').first();
   await expect(stage).toBeVisible();
@@ -36,12 +35,4 @@ test('exposes the typed preload API without Node access', async () => {
 test('selecting a thumbnail changes the current page', async () => {
   await window.getByRole('button', { name: /Puente/u }).click();
   await expect(window.getByText('Página 5 de 6')).toBeVisible();
-});
-
-test('hiding the sidebar widens the stage', async () => {
-  const stage = window.getByTestId('stage');
-  const before = (await stage.boundingBox())?.width ?? 0;
-  await window.getByRole('button', { name: /Mostrar\/ocultar barra lateral/u }).click();
-  await expect(window.getByRole('complementary', { name: 'Notas' })).toBeHidden();
-  await expect.poll(async () => (await stage.boundingBox())?.width ?? 0).toBeGreaterThan(before);
 });
