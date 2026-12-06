@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --color-app: #0e0f12;
+  --color-panel: #121318;
+  --color-raised: #1a1c22;
+  --color-line: #23262d;
+  --color-fg: #e6e8ec;
+  --color-muted: #8b909a;
+  --color-faint: #5c616b;
+  --color-accent: #8ab4ff;
+  --color-accent-soft: #1b2a45;
+  --color-warn: #f5b942;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-app);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+textarea,
+input {
+  user-select: text;
+}
+
+/* Thin dark scrollbars to match the panels. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2d35;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
