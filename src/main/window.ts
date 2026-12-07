@@ -1,17 +1,28 @@
 import { join } from 'node:path';
-import { BrowserWindow, shell } from 'electron';
+import { BrowserWindow, screen, shell } from 'electron';
+import icon from '../../build/icon.png?asset';
 
 export const APP_BACKGROUND = '#0b0b0d';
+/** Window icon (title bar and, in development, the taskbar); the installer uses the same file. */
+export const APP_ICON = icon;
+
+/** Smallest window the layout is designed for. */
+const MIN_SIZE = { width: 1024, height: 640 };
+/** Share of the screen's work area the window takes when it opens. */
+const SCREEN_SHARE = 0.9;
+/** Widest opening shape (width / height), for ultra-wide screens. */
+const MAX_ASPECT = 1.75;
 
 /** Windows whose close the renderer has already approved (or that must close regardless). */
 const closeApproved = new WeakSet<BrowserWindow>();
 
 export function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1024,
-    minHeight: 640,
+    ...initialSize(),
+    center: true,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
+    icon: APP_ICON,
     show: false,
     backgroundColor: APP_BACKGROUND,
     title: 'Markbook',
@@ -51,6 +62,18 @@ export function createMainWindow(): BrowserWindow {
     void win.loadFile(join(__dirname, '../renderer/index.html'));
   }
   return win;
+}
+
+/**
+ * Opening size: 90 % of the main screen's work area, so the stage gets as much room as possible
+ * without covering the whole screen. On very wide screens the width is kept to 1.75 × the
+ * height (the 16:9 stage plus the side panels). Never smaller than the minimum.
+ */
+function initialSize(): { width: number; height: number } {
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const height = Math.round(area.height * SCREEN_SHARE);
+  const width = Math.min(Math.round(area.width * SCREEN_SHARE), Math.round(height * MAX_ASPECT));
+  return { width: Math.max(MIN_SIZE.width, width), height: Math.max(MIN_SIZE.height, height) };
 }
 
 /** Closes the window for real after the renderer approved it. */

@@ -1,12 +1,12 @@
 /**
- * Formation tools for the selected people of a page: align, distribute, mirror, and the
+ * Formation tools for the selected people of a page: align and distribute, and the
  * travel paths from the previous page.
  */
 import type { ArrowAnnotation, ID, Marker, Page, Person, Song, TravelBend } from '../model/types';
 import { newId } from '../utils/id';
 import { type MarkerMove, moveMarkers, type Point } from './markers';
 
-export type FormationTool = 'alignRow' | 'alignColumn' | 'distribute' | 'mirror';
+export type FormationTool = 'alignRow' | 'alignColumn' | 'distribute';
 
 const round = (n: number): number => Math.round(n * 100) / 100;
 
@@ -14,11 +14,10 @@ const round = (n: number): number => Math.round(n * 100) / 100;
  * New positions for `markers` (the selection, at least two):
  * - alignRow: same y (the average), keeping x;
  * - alignColumn: same x (the average), keeping y;
- * - distribute: even spacing along the axis where they spread most, keeping the ends;
- * - mirror: flipped left↔right around the centre of the selection.
+ * - distribute: even spacing along the axis where they spread most, keeping the ends.
  */
 export function formationMoves(markers: readonly Marker[], tool: FormationTool): MarkerMove[] {
-  if (markers.length === 0 || (markers.length < 2 && tool !== 'mirror')) return [];
+  if (markers.length < 2) return [];
   const xs = markers.map((m) => m.x);
   const ys = markers.map((m) => m.y);
   const avg = (v: number[]): number => v.reduce((a, b) => a + b, 0) / v.length;
@@ -45,10 +44,6 @@ export function formationMoves(markers: readonly Marker[], tool: FormationTool):
         y: m.y,
         [axis]: round(first + step * i),
       }));
-    }
-    case 'mirror': {
-      const centre = (Math.min(...xs) + Math.max(...xs)) / 2;
-      return markers.map((m) => ({ personId: m.personId, x: round(2 * centre - m.x), y: m.y }));
     }
   }
 }

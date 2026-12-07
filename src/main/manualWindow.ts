@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { BrowserWindow, screen, shell } from 'electron';
 import { es } from '@shared/i18n/es';
 import { attachDevShortcuts } from './menu';
-import { APP_BACKGROUND } from './window';
+import { APP_BACKGROUND, APP_ICON } from './window';
 
 /** Hash of the renderer page that shows the manual instead of the app. */
 export const MANUAL_HASH = 'manual';
@@ -26,6 +26,7 @@ export function openManualWindow(beside: BrowserWindow | null): BrowserWindow {
     minHeight: 400,
     show: false,
     backgroundColor: APP_BACKGROUND,
+    icon: APP_ICON,
     title: `${es.help.manual} · ${es.app.name}`,
     autoHideMenuBar: true,
     webPreferences: {

@@ -60,6 +60,10 @@ if (!app.requestSingleInstanceLock()) {
     openFileInApp(path);
   });
 
+  // Windows groups taskbar buttons and picks their icon by this id (it matches the installer's
+  // appId; without it, development runs show Electron's icon).
+  if (process.platform === 'win32') app.setAppUserModelId('app.markbook.desktop');
+
   void app.whenReady().then(() => {
     const userData = app.getPath('userData');
     const autosave = Number(process.env['MARKBOOK_AUTOSAVE_MS']);

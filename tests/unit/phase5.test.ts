@@ -62,9 +62,7 @@ describe('formation tools', () => {
     expect(vertical.map((p) => p.y)).toEqual([0, 450, 900]);
   });
 
-  it('mirrors around the centre of the selection, even for one person', () => {
-    expect(formationMoves(markers, 'mirror').map((p) => p.x)).toEqual([1000, 700, 100]);
-    expect(formationMoves([m('a', 10, 10)], 'mirror')).toEqual([{ personId: 'a', x: 10, y: 10 }]);
+  it('needs at least two people', () => {
     expect(formationMoves([m('a', 10, 10)], 'alignRow')).toEqual([]);
   });
 
@@ -72,7 +70,7 @@ describe('formation tools', () => {
     const song = applyFormation(makeSong(), 'pg2', ['a', 'b'], 'alignColumn');
     expect(song.pages[1]?.markers).toEqual([m('a', 550, 500), m('b', 550, 500)]);
     expect(song.pages[0]).toEqual(makeSong().pages[0]);
-    expect(applyFormation(makeSong(), 'missing', ['a'], 'mirror').pages).toEqual(makeSong().pages);
+    expect(applyFormation(makeSong(), 'missing', ['a'], 'alignRow').pages).toEqual(makeSong().pages);
   });
 });
 

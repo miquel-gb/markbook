@@ -264,7 +264,6 @@ export const es = {
     alignRow: 'Alinear en fila',
     alignColumn: 'Alinear en columna',
     distribute: 'Distribuir uniformemente',
-    mirror: 'Reflejar horizontalmente',
   },
   sidebar: {
     label: 'Barra lateral',

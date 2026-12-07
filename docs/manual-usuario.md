@@ -59,7 +59,6 @@ Cambia de página con Re Pág / Av Pág.
 | **Alinear en fila**          | Pone a todas a la misma altura                               |
 | **Alinear en columna**       | Pone a todas en la misma vertical                            |
 | **Distribuir uniformemente** | Misma distancia entre todas, manteniendo las de los extremos |
-| **Reflejar horizontalmente** | Intercambia izquierda y derecha                              |
 | **Quitar de la página**      | Saca a las seleccionadas de esta página                      |
 
 ## 4. Anotaciones

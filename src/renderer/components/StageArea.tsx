@@ -7,7 +7,7 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
-import { AlignHorizontalSpaceAround, Ellipsis, EllipsisVertical, FlipHorizontal2 } from 'lucide-react';
+import { AlignHorizontalSpaceAround, Ellipsis, EllipsisVertical } from 'lucide-react';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { FormationTool } from '@shared/ops/formation';
 import { EditorCanvas } from '../canvas/EditorCanvas';
@@ -202,7 +202,6 @@ const FORMATION_TOOLS: ReadonlyArray<{ id: FormationTool; label: string; icon: R
   { id: 'alignRow', label: t.selection.alignRow, icon: <Ellipsis size={16} /> },
   { id: 'alignColumn', label: t.selection.alignColumn, icon: <EllipsisVertical size={16} /> },
   { id: 'distribute', label: t.selection.distribute, icon: <AlignHorizontalSpaceAround size={16} /> },
-  { id: 'mirror', label: t.selection.mirror, icon: <FlipHorizontal2 size={16} /> },
 ];
 
 /** Floating bar shown when people are selected on the stage (mockup 03). */
@@ -226,7 +225,7 @@ function SelectionBar() {
           type="button"
           title={tool.label}
           aria-label={tool.label}
-          disabled={selected.length < 2 && tool.id !== 'mirror'}
+          disabled={selected.length < 2}
           onClick={() => applyFormation(selected, tool.id)}
           className="flex h-7 w-7 items-center justify-center rounded text-muted hover:bg-raised hover:text-fg disabled:pointer-events-none disabled:opacity-40"
         >

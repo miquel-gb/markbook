@@ -184,3 +184,9 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 
 - The manual opens in its own window (`src/main/manualWindow.ts`), not a dialog: it is not a child or modal of the main window, so it can stay visible beside the app or on another screen. There is only one; F1 brings it to the front. It loads the same renderer bundle with the `#manual` hash, which renders only the manual (no song state or start-up). It is placed to the right of the main window when it fits, and closes with the main window so it never keeps the app running on its own.
 - Exports have a **Recorridos** option (off by default). It draws each person's path from the previous page as a dashed arrow in the person's colour, with its curve, the same arrows that "Crear flechas de recorrido" would add, but only in the exported image: the song is not changed. People who already have a travel arrow on the page are left out, as in the editor. The first exported page has no paths.
+
+## Window size, window icon and the mirror tool
+
+- The mirror tool ("Reflejar horizontalmente") was removed from the formation bar: it was rarely useful. The spec listed it; this overrides it.
+- The main window opens at 90 % of the main screen's work area, centred, with the width kept to at most 1.75 × the height so ultra-wide screens do not get a very wide window. The minimum stays 1024 × 640. E2E tests still force a 1440 × 900 viewport.
+- Both windows set `icon` to `build/icon.png` (imported with electron-vite's `?asset`), and on Windows the app sets its AppUserModelID to the installer's `appId`. Without them, development runs showed Electron's icon in the title bar and the taskbar.
