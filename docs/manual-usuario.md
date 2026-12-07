@@ -54,13 +54,13 @@ Cambia de página con Re Pág / Av Pág.
 
 ![Siete personas seleccionadas con un recuadro y la barra de formación encima del escenario](images/formation.png)
 
-| Botón                        | Qué hace                                                            |
-| ---------------------------- | ------------------------------------------------------------------- |
-| **Alinear en fila**          | Pone a todas a la misma altura                                      |
-| **Alinear en columna**       | Pone a todas en la misma vertical                                   |
-| **Distribuir uniformemente** | Misma distancia entre todas, manteniendo las de los extremos        |
-| **Figuras**                  | Coloca a las seleccionadas en círculo, arco, diagonal, uve o bloque |
-| **Quitar de la página**      | Saca a las seleccionadas de esta página                             |
+| Botón                        | Qué hace                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| **Alinear en fila**          | Pone a todas a la misma altura                                                   |
+| **Alinear en columna**       | Pone a todas en la misma vertical                                                |
+| **Distribuir uniformemente** | Misma distancia entre todas, manteniendo las de los extremos                     |
+| **Figuras**                  | Coloca a las seleccionadas en círculo, arco, diagonal, uve, bloque o tresbolillo |
+| **Quitar de la página**      | Saca a las seleccionadas de esta página                                          |
 
 **Figuras.** La figura se coloca donde está la selección y su tamaño depende de cuántas personas hay, con espacio entre ellas. Cada persona conserva su orden (de izquierda a derecha o alrededor del círculo), así que nadie cruza el escenario para llegar a su sitio. Si no cabe, se reduce hasta caber.
 
@@ -69,6 +69,7 @@ Cambia de página con Re Pág / Av Pág.
 - **Diagonal**: sigue la inclinación que ya tenía la selección.
 - **Uve**: la punta hacia el público.
 - **Bloque**: filas de frente al público; quien estaba delante sigue delante.
+- **Tresbolillo**: como el bloque, pero cada fila se desplaza medio hueco y tiene una persona menos que la anterior, para que nadie quede justo detrás de otra y todo el mundo se vea desde el público.
 
 Como todo, se deshace con Ctrl+Z.
 

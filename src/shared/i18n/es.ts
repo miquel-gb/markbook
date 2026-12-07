@@ -272,6 +272,7 @@ export const es = {
       diagonal: 'Diagonal',
       vee: 'Uve',
       block: 'Bloque',
+      stagger: 'Tresbolillo',
     },
   },
   sidebar: {

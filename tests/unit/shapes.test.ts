@@ -84,6 +84,21 @@ describe('shape formations', () => {
     expect(moves.filter((m) => m.personId.startsWith('f')).every((m) => m.y === ys[1])).toBe(true);
   });
 
+  it('tresbolillo: nobody stands right behind someone in the next row', () => {
+    for (const count of [5, 9, 14, 15, 20]) {
+      const moves = shapeMoves(row(count), 'stagger', SIZE);
+      const rows = [...new Set(moves.map((m) => m.y))].sort((a, b) => a - b);
+      expect(rows.length).toBeGreaterThan(1);
+      for (const [i, y] of rows.slice(1).entries()) {
+        const back = moves.filter((m) => m.y === rows[i]);
+        const front = moves.filter((m) => m.y === y);
+        // Consecutive rows hold a different number of places, so their grids are shifted.
+        for (const a of back)
+          for (const b of front) expect(Math.abs(a.x - b.x)).toBeGreaterThan(SPACING * 0.5);
+      }
+    }
+  });
+
   it('is applied to the selected people of a page through applyFormation', () => {
     const song = applyFormation(makeSong(), 'pg2', ['a', 'b'], 'circle');
     expect(song.pages[1]?.markers).not.toEqual(makeSong().pages[1]?.markers);

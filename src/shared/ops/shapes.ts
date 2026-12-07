@@ -1,5 +1,6 @@
 /**
- * Shape formations: places the selected people on a circle, an arc, a diagonal, a V or a block.
+ * Shape formations: places the selected people on a circle, an arc, a diagonal, a V, a block or
+ * staggered rows ("tresbolillo").
  * The shape is centred where the selection is and sized from the number of people, so applying
  * shapes one after another never makes them grow. People keep their order (left to right, or around the circle),
  * so nobody crosses the stage to reach a spot. On the stage, y grows towards the audience.
@@ -8,7 +9,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from '../model/constants';
 import type { Marker } from '../model/types';
 import type { MarkerMove, Point } from './markers';
 
-export const FORMATION_SHAPES = ['circle', 'arc', 'diagonal', 'vee', 'block'] as const;
+export const FORMATION_SHAPES = ['circle', 'arc', 'diagonal', 'vee', 'block', 'stagger'] as const;
 export type FormationShape = (typeof FORMATION_SHAPES)[number];
 
 /** Centre-to-centre distance between neighbours, as a multiple of the marker size. */
@@ -63,8 +64,8 @@ export function shapeMoves(
   const pairs =
     shape === 'circle'
       ? circle(markers, box, spacing)
-      : shape === 'block'
-        ? block(markers, box, spacing)
+      : shape === 'block' || shape === 'stagger'
+        ? block(markers, box, spacing, shape === 'stagger')
         : inOrder(markers, slotsInLine(shape, n, box, spacing, markers));
   // Same centre of mass as the selection, so applying the shape again leaves it in place.
   const from = centroid(markers);
@@ -167,22 +168,39 @@ function circle(markers: readonly Marker[], box: Box, spacing: number): Assignme
 }
 
 /**
- * Rows facing the audience, wider than deep, with the last row centred. People keep their
- * front-to-back order between rows and their left-to-right order within a row.
+ * Rows facing the audience, wider than deep. People keep their front-to-back order between rows
+ * and their left-to-right order within a row; the front row takes whoever is left over.
+ *
+ * Staggered ("tresbolillo"): rows alternate between `cols` and `cols - 1` places, each shifted
+ * half a gap, so nobody stands right behind someone else. A shorter last row stays on its
+ * row's half-gap grid, so the staggering holds; it is centred as closely as that grid allows.
  */
-function block(markers: readonly Marker[], box: Box, spacing: number): Assignment[] {
+function block(markers: readonly Marker[], box: Box, spacing: number, staggered: boolean): Assignment[] {
   const n = markers.length;
   const cols = Math.min(n, Math.ceil(Math.sqrt(n * 1.8)));
-  const rows = Math.ceil(n / cols);
+  const capacity = (r: number): number => (staggered && r % 2 === 1 ? cols - 1 : cols);
+  const sizes: number[] = [];
+  for (let left = n, r = 0; left > 0; r++) {
+    const size = Math.min(left, capacity(r));
+    sizes.push(size);
+    left -= size;
+  }
   const gapX = spacing * 1.2;
-  const gapY = spacing;
+  // Staggered rows can be closer: the nearest neighbour in the next row is half a gap aside.
+  const gapY = staggered ? spacing * 0.8 : spacing;
   const byRow = [...markers].sort((a, b) => a.y - b.y || a.x - b.x);
   const result: Assignment[] = [];
-  for (let r = 0; r < rows; r++) {
-    const row = byRow.slice(r * cols, (r + 1) * cols).sort(byX);
-    const y = box.cy - ((rows - 1) * gapY) / 2 + r * gapY;
-    const left = box.cx - ((row.length - 1) * gapX) / 2;
-    for (const [c, m] of row.entries()) result.push({ personId: m.personId, to: { x: left + c * gapX, y } });
+  let start = 0;
+  for (const [r, size] of sizes.entries()) {
+    const row = byRow.slice(start, start + size).sort(byX);
+    start += size;
+    const y = box.cy - ((sizes.length - 1) * gapY) / 2 + r * gapY;
+    // Places of a full row of this kind, centred; a shorter row takes the middle ones.
+    const places = staggered ? capacity(r) : size;
+    const first = Math.floor((places - size) / 2);
+    const left = box.cx - ((places - 1) * gapX) / 2;
+    for (const [c, m] of row.entries())
+      result.push({ personId: m.personId, to: { x: left + (first + c) * gapX, y } });
   }
   return result;
 }
