@@ -4,9 +4,9 @@ Markbook sirve para planificar dónde está cada persona en cada momento de una 
 
 ## Instalación
 
-Descarga `Markbook-Setup-x.y.z.exe` de la página **Releases** del repositorio y ábrelo. El instalador deja elegir la carpeta y crea un acceso directo en el escritorio. Como el instalador no está firmado, Windows puede mostrar «Windows protegió su PC»: pulsa **Más información** y luego **Ejecutar de todas formas**.
+Descarga `Markbook-Setup-x.y.z.exe` de la página **Releases** del repositorio y ábrelo. El instalador deja elegir si instalar solo para ti o para todos los usuarios, la carpeta y qué accesos directos crear (escritorio y menú Inicio). Al terminar puede abrir Markbook directamente. Como el instalador no está firmado, Windows puede mostrar «Windows protegió su PC»: pulsa **Más información** y luego **Ejecutar de todas formas**.
 
-Para actualizar, instala la versión nueva encima; las canciones y la biblioteca de personas se conservan. Se desinstala desde **Configuración → Aplicaciones**, y las canciones no se borran.
+Para actualizar, instala la versión nueva encima; las canciones y la biblioteca de personas se conservan. Se desinstala desde **Configuración → Aplicaciones**; las canciones y los ajustes no se borran.
 
 Una vez instalado, un doble clic en cualquier archivo `.markbook` lo abre en Markbook (o en la ventana que ya esté abierta).
 

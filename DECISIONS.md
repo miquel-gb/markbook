@@ -204,3 +204,8 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 ## Authorship
 
 - The welcome screen ends with a discreet footer, "Markbook <version> · Creado por Miquel Ginés Borràs" (version from the app). The same author is in `package.json` (`author`) and in the installer's copyright and maintainer fields. The README no longer has a roadmap.
+
+## Installer like Cuebook's
+
+- The NSIS installer matches Cuebook's: per-user or all-users install, folder choice, a "Shortcuts" page (desktop and Start menu checkboxes, `build/installer.nsh`, the same script as Cuebook's with Markbook's names), a branded sidebar on the welcome and finish pages, "Run Markbook" at the end, and an uninstaller that also removes the `.markbook` extension it registered. The installer's own texts are in English, as in Cuebook.
+- `npm run icon` now draws the logo as SVG and renders it with `@resvg/resvg-js` (a dev dependency, as in Cuebook): `build/icon.png`, a multi-size `build/icon.ico` for Windows (executable, shortcuts and `.markbook` files) and the 164 × 314 BMP sidebars NSIS needs.

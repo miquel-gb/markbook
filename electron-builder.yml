@@ -15,17 +15,27 @@ fileAssociations:
     description: Canción de Markbook
     mimeType: application/x-markbook
     role: Editor
+    icon: build/icon.ico
 win:
   target:
     - target: nsis
       arch: [x64]
-  icon: build/icon.png
+  icon: build/icon.ico
 nsis:
+  # Assisted installer: welcome page, per-user or all-users install, folder choice, a
+  # shortcuts page (build/installer.nsh), progress, and a finish page with "Run Markbook".
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
   artifactName: Markbook-Setup-${version}.${ext}
+  include: build/installer.nsh
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/uninstallerSidebar.bmp
+  deleteAppDataOnUninstall: false
 mac:
   target:
     - target: dmg
