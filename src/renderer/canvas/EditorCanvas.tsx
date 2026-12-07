@@ -29,7 +29,7 @@ import { type Tool, useUiStore } from '../store/uiStore';
 import { AnnotationNode } from './AnnotationNode';
 import { CANVAS_FONT } from './fonts';
 import { MarkerNode } from './MarkerNode';
-import { StageBackdrop, usePeopleById } from './PageScene';
+import { GhostMarkers, StageBackdrop, usePeopleById } from './PageScene';
 import { EDITOR_TRANSITION_S, LeavingMarkers, usePageTransition } from './usePageTransition';
 import { TextEditor } from './TextEditor';
 
@@ -566,22 +566,13 @@ export function EditorCanvas({ width }: { width: number }) {
             assets={assets}
             detail="full"
           />
-          {ghostEnabled &&
-            previousPage?.markers.map((m) => {
-              const person = peopleById.get(m.personId);
-              return person ? (
-                <Circle
-                  key={m.personId}
-                  x={m.x}
-                  y={m.y}
-                  radius={radius - 2}
-                  stroke={person.color}
-                  strokeWidth={3}
-                  dash={[8, 7]}
-                  opacity={0.5}
-                />
-              ) : null;
-            })}
+          {ghostEnabled && previousPage && (
+            <GhostMarkers
+              markers={previousPage.markers}
+              peopleById={peopleById}
+              markerSize={settings.markerSize}
+            />
+          )}
         </Layer>
         <Layer ref={annotationLayerRef} listening={selecting}>
           {pathsEnabled && previousPage && (

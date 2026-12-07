@@ -101,7 +101,7 @@ Tres botones de la barra superior ayudan a ver cómo se pasa de una página a la
 
 **Recorridos en el PDF y las imágenes.** Hay dos formas de que salgan al exportar:
 
-- Marca **Recorridos** en el diálogo de exportación: cada página lleva las flechas desde la página anterior, en el color de cada persona y con sus curvas. No cambia la canción.
+- Deja marcado **Recorridos** en el diálogo de exportación (lo está por defecto): cada página lleva las flechas desde la página anterior, en el color de cada persona y con sus curvas. No cambia la canción.
 - Clic derecho en la página → **Crear flechas de recorrido**: los convierte en flechas de colores que se quedan en la página y se pueden editar como cualquier anotación (por ejemplo, para borrar alguna).
 
 ## 6. Reparto y biblioteca
@@ -142,16 +142,17 @@ El botón **Exportar PDF** abre las opciones, con una vista previa de la página
 
 ![Diálogo Exportar a PDF con las opciones a la izquierda y la vista previa de la página 3](images/export-pdf.png)
 
-| Opción                   | Valores                                                   |
-| ------------------------ | --------------------------------------------------------- |
-| **Páginas**              | Todas, la actual o un rango                               |
-| **Tamaño**               | 16:9 o A4 apaisado                                        |
-| **Letra y notas**        | Al lado del escenario, debajo o sin notas                 |
-| **Leyenda del reparto**  | En cada página, solo en la primera o ninguna              |
-| **Calidad**              | Normal o alta (más nítida al ampliar, archivo más grande) |
-| **Recorridos**           | Flechas desde la página anterior, como en el editor       |
-| **Modo ahorro de tinta** | Fondo blanco y personas con borde, para imprimir          |
-| **Cabecera**             | Título de la canción y número de página                   |
+| Opción                    | Valores                                                               |
+| ------------------------- | --------------------------------------------------------------------- |
+| **Páginas**               | Todas, la actual o un rango                                           |
+| **Tamaño**                | 16:9 o A4 apaisado                                                    |
+| **Letra y notas**         | Al lado del escenario, debajo o sin notas                             |
+| **Leyenda del reparto**   | En cada página, solo en la primera o ninguna                          |
+| **Calidad**               | Normal o alta (más nítida al ampliar, archivo más grande)             |
+| **Recorridos**            | Flechas desde la página anterior, como en el editor                   |
+| **Posiciones anteriores** | Círculos discontinuos donde estaba cada persona en la página anterior |
+| **Modo ahorro de tinta**  | Fondo blanco y personas con borde, para imprimir                      |
+| **Cabecera**              | Título de la canción y número de página                               |
 
 El escenario ocupa todo el espacio posible: las notas usan solo el ancho que sobra, y si son largas, o si el reparto tiene más de 25 personas, la letra se hace más pequeña en lugar de reducir la imagen.
 

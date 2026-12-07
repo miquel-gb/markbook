@@ -17,18 +17,27 @@ export async function preloadSongAssets(song: Song): Promise<void> {
   await Promise.all(song.assets.map((a) => preloadAsset(a).catch(() => undefined)));
 }
 
+/** What to draw from the previous page, besides the page itself. */
+export interface PreviousPageLayers {
+  /** Each person's path from the previous page. */
+  travelPaths: boolean;
+  /** Where people stood on the previous page, as dashed circles. */
+  previousPositions: boolean;
+}
+
 /**
  * Draws page `pageIndex` of `song` at `pixelRatio` × 1920×1080 and returns the canvas, with the
- * travel paths from the previous page when `travelPaths` is set. Call `preloadSongAssets` first.
+ * travel paths and positions from the previous page as asked. Call `preloadSongAssets` first.
  */
 export function renderPageCanvas(
   song: Song,
   pageIndex: number,
   pixelRatio: number,
   theme: SceneTheme,
-  travelPaths = false,
+  previous: PreviousPageLayers = { travelPaths: false, previousPositions: false },
 ): HTMLCanvasElement {
-  const page = travelPaths ? pageWithTravelArrows(song, pageIndex) : song.pages[pageIndex];
+  const page = previous.travelPaths ? pageWithTravelArrows(song, pageIndex) : song.pages[pageIndex];
+  const ghost = previous.previousPositions ? song.pages[pageIndex - 1]?.markers : undefined;
   if (!page) throw new Error(`No page ${pageIndex}`);
   const host = document.createElement('div');
   const root = createRoot(host);
@@ -51,6 +60,7 @@ export function renderPageCanvas(
             assets={song.assets}
             detail="full"
             theme={theme}
+            ghost={ghost}
           />
         </Stage>,
       );

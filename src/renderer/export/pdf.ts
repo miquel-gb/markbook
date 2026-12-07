@@ -106,13 +106,7 @@ export async function buildPdf(
     onProgress(exportIndex, pages.length);
     await nextFrame();
     const layout = layoutFor(song, pageIndex, exportIndex, options, fonts.measure, date);
-    const canvas = renderPageCanvas(
-      song,
-      pageIndex,
-      STAGE_EXPORT_SCALE[options.quality],
-      theme,
-      options.travelPaths,
-    );
+    const canvas = renderPageCanvas(song, pageIndex, STAGE_EXPORT_SCALE[options.quality], theme, options);
     const png = await doc.embedPng(await canvasToPng(canvas));
     const pdfPage = doc.addPage([layout.width, layout.height]);
     const y = (top: number): number => layout.height - top;
@@ -186,7 +180,7 @@ export async function buildImages(
       pageIndex,
       STAGE_EXPORT_SCALE[options.quality],
       options.inkSaving ? 'print' : 'screen',
-      options.travelPaths,
+      options,
     );
     const number = String(pageIndex + 1).padStart(digits, '0');
     const title = song.pages[pageIndex]?.title?.trim();

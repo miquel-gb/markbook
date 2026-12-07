@@ -213,3 +213,7 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 ## Menus in a portal
 
 - Floating menus (`ContextMenu`) are rendered into `<body>` with a React portal. The selection bar is centred with a CSS transform, and a transformed parent becomes the containing block of `position: fixed` children, which pushed the "Figuras" menu off screen. In the portal the menu drops down right under its button.
+
+## Previous positions in exports
+
+- Exports have a **Posiciones anteriores** option next to **Recorridos**: it draws where each person stood on the previous page as a dashed circle in their colour, the same ghost as the editor's "Ver página anterior" (`GhostMarkers` in `PageScene.tsx`, shared by both). Both options are now on by default, since a printed page is most useful with where everyone comes from. The first exported page has neither.

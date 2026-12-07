@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef } from 'react';
 import Konva from 'konva';
-import { Group, Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
+import { Circle, Group, Image as KonvaImage, Layer, Line, Rect, Text } from 'react-konva';
 import { fitImageRect } from '@shared/backgrounds';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
-import type { Asset, Background, Page, Person, SongSettings } from '@shared/model/types';
+import type { Asset, Background, Marker, Page, Person, SongSettings } from '@shared/model/types';
 import { mapAnnotationColors } from '@shared/ops/annotations';
 import { printColor } from '@shared/utils/color';
 import { AnnotationNode } from './AnnotationNode';
@@ -48,6 +48,8 @@ export interface PageSceneProps {
   theme?: SceneTheme;
   /** Animate page changes, in seconds (presentation mode). */
   transitionDuration?: number;
+  /** Positions of the previous page, drawn as dashed circles under everything else (exports). */
+  ghost?: readonly Marker[];
 }
 
 const NUMBER_FONT_SIZE = 96;
@@ -63,6 +65,7 @@ export function PageScene({
   detail,
   theme = 'screen',
   transitionDuration,
+  ghost,
 }: PageSceneProps) {
   const peopleById = usePeopleById(people);
   const print = theme === 'print';
@@ -102,6 +105,14 @@ export function PageScene({
           detail={detail}
           theme={theme}
         />
+        {ghost && (
+          <GhostMarkers
+            markers={ghost}
+            peopleById={peopleById}
+            markerSize={settings.markerSize}
+            print={print}
+          />
+        )}
         {page.annotations.map((a) => (
           <AnnotationNode key={a.id} annotation={print ? mapAnnotationColors(a, printColor) : a} />
         ))}
@@ -124,6 +135,42 @@ export function PageScene({
           );
         })}
       </Layer>
+    </>
+  );
+}
+
+/**
+ * Where people stood on the previous page: a dashed circle in each person's colour, a little
+ * smaller than a marker. Used by the editor's "Ver página anterior" and by exports.
+ */
+export function GhostMarkers({
+  markers,
+  peopleById,
+  markerSize,
+  print = false,
+}: {
+  markers: readonly Marker[];
+  peopleById: ReadonlyMap<string, Person>;
+  markerSize: number;
+  print?: boolean;
+}) {
+  return (
+    <>
+      {markers.map((m) => {
+        const person = peopleById.get(m.personId);
+        return person ? (
+          <Circle
+            key={m.personId}
+            x={m.x}
+            y={m.y}
+            radius={markerSize / 2 - 2}
+            stroke={print ? printColor(person.color) : person.color}
+            strokeWidth={3}
+            dash={[8, 7]}
+            opacity={print ? 0.7 : 0.5}
+          />
+        ) : null;
+      })}
     </>
   );
 }

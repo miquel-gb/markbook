@@ -25,6 +25,8 @@ export interface ExportOptions {
   header: boolean;
   /** Draw each person's path from the previous page, as on the editor with "Recorridos". */
   travelPaths: boolean;
+  /** Draw where people stood on the previous page, as on the editor with "Ver página anterior". */
+  previousPositions: boolean;
 }
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -37,7 +39,8 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   quality: 'high',
   inkSaving: false,
   header: true,
-  travelPaths: false,
+  travelPaths: true,
+  previousPositions: true,
 };
 
 /** Paper sizes in millimetres (landscape). */

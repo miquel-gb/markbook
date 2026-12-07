@@ -179,7 +179,7 @@ test('the user manual opens with F1 in its own window, next to the app', async (
   expect(existsSync(join(process.cwd(), 'docs', 'manual-usuario.md'))).toBe(true);
 });
 
-test('travel paths can be drawn on exported pages', async () => {
+test('travel paths and previous positions are drawn on exported pages by default', async () => {
   const { page } = await open();
   await page.keyboard.press('PageDown');
   await page.keyboard.press('PageDown');
@@ -187,10 +187,21 @@ test('travel paths can be drawn on exported pages', async () => {
   await page.keyboard.press('Control+p');
   const dialog = page.getByRole('dialog', { name: 'Exportar a PDF' });
   await dialog.getByRole('radio', { name: 'Actual' }).click();
+  const paths = dialog.getByLabel(/^Recorridos/u);
+  const previous = dialog.getByLabel(/^Posiciones anteriores/u);
+  await expect(paths).toBeChecked();
+  await expect(previous).toBeChecked();
   await expect.poll(() => previewInk(page)).toBeGreaterThan(1000);
-  const without = await previewBrightness(page);
-  await dialog.getByLabel(/^Recorridos/u).check();
-  await expect.poll(() => previewBrightness(page)).toBeGreaterThan(without);
-  await dialog.getByLabel(/^Recorridos/u).uncheck();
-  await expect.poll(() => previewBrightness(page)).toBe(without);
+
+  const both = await previewBrightness(page);
+  await paths.uncheck();
+  await previous.uncheck();
+  await expect.poll(() => previewBrightness(page)).toBeLessThan(both);
+  const bare = await previewBrightness(page);
+  await paths.check();
+  await expect.poll(() => previewBrightness(page)).toBeGreaterThan(bare);
+  await paths.uncheck();
+  await expect.poll(() => previewBrightness(page)).toBe(bare);
+  await previous.check();
+  await expect.poll(() => previewBrightness(page)).toBeGreaterThan(bare);
 });

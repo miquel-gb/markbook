@@ -390,6 +390,8 @@ export const es = {
     qualityHigh: 'Alta',
     travelPaths: 'Recorridos',
     travelPathsHint: '(de dónde viene cada persona)',
+    previousPositions: 'Posiciones anteriores',
+    previousPositionsHint: '(en discontinuo, dónde estaba cada persona)',
     inkSaving: 'Modo ahorro de tinta',
     inkSavingHint: '(fondo blanco)',
     header: 'Cabecera con título y número de página',
