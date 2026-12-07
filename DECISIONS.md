@@ -163,3 +163,11 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 - Song files use the **`.markbook`** extension (MIME `application/x-markbook`, appId `app.markbook.desktop`). `.coreo` files are not accepted: the app had not been published.
 - The **icon** is three tape "X" marks, one colour per performer (light grey, green and amber), on the dark surface colour. `scripts/make-icon.mjs` draws it at 1024 px; the top-bar logo is the same design without the background square.
 - Internal names follow: `window.markbook` / `MarkbookApi`, `MARKBOOK_USER_DATA` and `MARKBOOK_AUTOSAVE_MS`, the `markbook.ui` preferences key. The user data folder becomes `Markbook`, so preferences, recent files and the people library of development builds start empty.
+
+## Installer and CI (2026-12-07)
+
+- **Runtime dependencies** are only what the main process loads (`zod`, `nanoid`); everything the renderer uses is bundled by Vite and listed in `devDependencies`, so electron-builder does not copy it again into `app.asar` (69 → 9 MB; installer 130 → 123 MB, the rest is Electron itself).
+- `npm run dist` passes `--publish never`: electron-builder would otherwise try to publish from CI when it sees a tag. Releases are uploaded by the workflow instead.
+- **CI runs on `windows-latest`**, the first target platform, so the e2e tests drive Electron the way users will run it. Windows minutes count double on private repositories; a run takes a few minutes.
+- **Releases are drafts**: a `v*` tag builds the Windows installer, runs `npm run test:packaged` (the unpacked app starts with a temporary profile and opens the example song) and attaches the installer, its blockmap and `latest.yml` to a draft release. The tag must match `package.json`. macOS and Linux builds are left out until they can be tested.
+- Builds are unsigned: Windows SmartScreen warns on first run ("Más información → Ejecutar de todas formas").

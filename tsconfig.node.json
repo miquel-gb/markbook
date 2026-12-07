@@ -10,6 +10,7 @@
     "vitest.config.mts",
     "playwright.config.mts",
     "playwright.perf.config.mts",
+    "playwright.packaged.config.mts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*"
