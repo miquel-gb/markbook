@@ -3,6 +3,10 @@ import { initialsFromName, normalizeInitials } from '@shared/utils/initials';
 
 describe('initialsFromName', () => {
   it.each([
+    // One letter per word, up to three.
+    ['Esther', 'E'],
+    ['Jose Luis', 'JL'],
+    ['Manuel Gomez Rodriguez', 'MGR'],
     ['José Gómez', 'JG'],
     ['Nerea', 'N'],
     ['Marta C.', 'MC'],
