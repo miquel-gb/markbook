@@ -6,12 +6,15 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
-import { AlignHorizontalSpaceAround, Ellipsis, EllipsisVertical } from 'lucide-react';
+import { AlignHorizontalSpaceAround, ChevronDown, Ellipsis, EllipsisVertical, Shapes } from 'lucide-react';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { FormationTool } from '@shared/ops/formation';
+import { FORMATION_SHAPES } from '@shared/ops/shapes';
 import { EditorCanvas } from '../canvas/EditorCanvas';
 import { AnnotationBar } from './AnnotationBar';
+import { ContextMenu } from './ui/ContextMenu';
 import { PERSON_DRAG_MIME } from '../canvas/dnd';
 import { useElementSize } from '../hooks/useElementSize';
 import { format, t } from '../i18n';
@@ -232,6 +235,7 @@ function SelectionBar() {
           {tool.icon}
         </button>
       ))}
+      <ShapesButton disabled={selected.length < 2} onPick={(shape) => applyFormation(selected, shape)} />
       <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
       <button
         type="button"
@@ -244,5 +248,46 @@ function SelectionBar() {
         {t.selection.removeFromPage}
       </button>
     </div>
+  );
+}
+
+/** "Figuras" menu of the selection bar: circle, arc, diagonal, V, block. */
+function ShapesButton({
+  disabled,
+  onPick,
+}: {
+  disabled: boolean;
+  onPick: (shape: (typeof FORMATION_SHAPES)[number]) => void;
+}) {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        title={t.selection.shapesHint}
+        aria-haspopup="menu"
+        disabled={disabled}
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setMenu({ x: rect.left, y: rect.bottom + 4 });
+        }}
+        className="flex h-7 items-center gap-1 rounded px-1.5 text-muted hover:bg-raised hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+      >
+        <Shapes size={16} />
+        {t.selection.shapes}
+        <ChevronDown size={12} />
+      </button>
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          items={FORMATION_SHAPES.map((shape) => ({
+            label: t.selection.shape[shape],
+            onSelect: () => onPick(shape),
+          }))}
+          onClose={() => setMenu(null)}
+        />
+      )}
+    </>
   );
 }

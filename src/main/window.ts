@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { BrowserWindow, screen, shell } from 'electron';
 import icon from '../../build/icon.png?asset';
+import { loadWindowState, restorableBounds, saveWindowState } from './windowState';
 
 export const APP_BACKGROUND = '#0b0b0d';
 /** Window icon (title bar and, in development, the taskbar); the installer uses the same file. */
@@ -16,10 +17,19 @@ const MAX_ASPECT = 1.75;
 /** Windows whose close the renderer has already approved (or that must close regardless). */
 const closeApproved = new WeakSet<BrowserWindow>();
 
-export function createMainWindow(): BrowserWindow {
+/**
+ * The main window. It opens where it was left (size, position, maximised) if that is still on a
+ * screen, and otherwise centred at the default size. `userDataDir` holds the remembered state.
+ */
+export function createMainWindow(userDataDir: string): BrowserWindow {
+  const saved = loadWindowState(userDataDir);
+  const bounds = restorableBounds(
+    saved,
+    screen.getAllDisplays().map((d) => d.workArea),
+    MIN_SIZE,
+  );
   const win = new BrowserWindow({
-    ...initialSize(),
-    center: true,
+    ...(bounds ?? { ...initialSize(), center: true }),
     minWidth: MIN_SIZE.width,
     minHeight: MIN_SIZE.height,
     icon: APP_ICON,
@@ -35,7 +45,15 @@ export function createMainWindow(): BrowserWindow {
     },
   });
 
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => {
+    if (bounds && saved?.maximized) win.maximize();
+    win.show();
+  });
+  // Remember the window for the next run. Full screen (presentation) is not a size to keep.
+  win.on('close', () => {
+    if (win.isFullScreen() || win.isMinimized()) return;
+    saveWindowState(userDataDir, { ...win.getNormalBounds(), maximized: win.isMaximized() });
+  });
 
   // Never open new Electron windows from the renderer; send http(s) links to the OS browser.
   win.webContents.setWindowOpenHandler(({ url }) => {

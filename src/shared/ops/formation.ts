@@ -1,12 +1,18 @@
 /**
- * Formation tools for the selected people of a page: align and distribute, and the
+ * Formation tools for the selected people of a page: align, distribute and shapes, and the
  * travel paths from the previous page.
  */
 import type { ArrowAnnotation, ID, Marker, Page, Person, Song, TravelBend } from '../model/types';
 import { newId } from '../utils/id';
 import { type MarkerMove, moveMarkers, type Point } from './markers';
+import { FORMATION_SHAPES, type FormationShape, shapeMoves } from './shapes';
 
 export type FormationTool = 'alignRow' | 'alignColumn' | 'distribute';
+/** What the selection bar can do to the selected people: a tool or a shape. */
+export type FormationAction = FormationTool | FormationShape;
+
+const isShape = (action: FormationAction): action is FormationShape =>
+  (FORMATION_SHAPES as readonly string[]).includes(action);
 
 const round = (n: number): number => Math.round(n * 100) / 100;
 
@@ -48,19 +54,21 @@ export function formationMoves(markers: readonly Marker[], tool: FormationTool):
   }
 }
 
-/** Applies a formation tool to the selected people of a page. */
-export function applyFormation(song: Song, pageId: ID, personIds: readonly ID[], tool: FormationTool): Song {
+/** Applies a formation tool or shape to the selected people of a page. */
+export function applyFormation(
+  song: Song,
+  pageId: ID,
+  personIds: readonly ID[],
+  action: FormationAction,
+): Song {
   const page = song.pages.find((p) => p.id === pageId);
   if (!page) return song;
   const ids = new Set(personIds);
-  return moveMarkers(
-    song,
-    pageId,
-    formationMoves(
-      page.markers.filter((m) => ids.has(m.personId)),
-      tool,
-    ),
-  );
+  const selected = page.markers.filter((m) => ids.has(m.personId));
+  const moves = isShape(action)
+    ? shapeMoves(selected, action, song.settings.markerSize)
+    : formationMoves(selected, action);
+  return moveMarkers(song, pageId, moves);
 }
 
 export interface TravelPath {

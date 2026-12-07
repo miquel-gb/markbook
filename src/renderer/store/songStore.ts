@@ -29,7 +29,7 @@ import {
 } from '@shared/ops/settings';
 import {
   applyFormation,
-  type FormationTool,
+  type FormationAction,
   setTravelBend as setTravelBendOp,
   travelArrows,
 } from '@shared/ops/formation';
@@ -101,7 +101,7 @@ export interface SongActions {
   removeSelection: (personIds: readonly ID[], annotationIds: readonly ID[]) => void;
   /** Pastes markers and annotations on the current page as one undo step. */
   pasteItems: (markers: readonly Marker[], annotations: readonly Annotation[]) => void;
-  applyFormation: (personIds: readonly ID[], tool: FormationTool) => void;
+  applyFormation: (personIds: readonly ID[], action: FormationAction) => void;
   /** Adds dashed arrows from each person's position on the previous page; returns their ids. */
   addTravelArrows: () => ID[];
   /** Curves (or straightens, with null) a person's travel path into the current page. */

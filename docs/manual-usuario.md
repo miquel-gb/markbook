@@ -50,16 +50,27 @@ Cambia de página con Re Pág / Av Pág.
 - **Quitar de la página:** Supr o Retroceso. La persona sigue en el reparto de la canción.
 - **Guías:** al arrastrar aparecen líneas cuando alguien queda alineado con otra persona. Si activas **Ajustar a la rejilla al mover** en Ajustes, las personas se colocan en la rejilla.
 
-**Herramientas de formación.** Con varias personas seleccionadas aparece una barra encima del escenario. Sus botones son iconos; pasa el ratón por encima para ver su nombre:
+**Herramientas de formación.** Con varias personas seleccionadas aparece una barra encima del escenario. Los tres primeros botones son iconos; pasa el ratón por encima para ver su nombre:
 
 ![Siete personas seleccionadas con un recuadro y la barra de formación encima del escenario](images/formation.png)
 
-| Botón                        | Qué hace                                                     |
-| ---------------------------- | ------------------------------------------------------------ |
-| **Alinear en fila**          | Pone a todas a la misma altura                               |
-| **Alinear en columna**       | Pone a todas en la misma vertical                            |
-| **Distribuir uniformemente** | Misma distancia entre todas, manteniendo las de los extremos |
-| **Quitar de la página**      | Saca a las seleccionadas de esta página                      |
+| Botón                        | Qué hace                                                            |
+| ---------------------------- | ------------------------------------------------------------------- |
+| **Alinear en fila**          | Pone a todas a la misma altura                                      |
+| **Alinear en columna**       | Pone a todas en la misma vertical                                   |
+| **Distribuir uniformemente** | Misma distancia entre todas, manteniendo las de los extremos        |
+| **Figuras**                  | Coloca a las seleccionadas en círculo, arco, diagonal, uve o bloque |
+| **Quitar de la página**      | Saca a las seleccionadas de esta página                             |
+
+**Figuras.** La figura se coloca donde está la selección y su tamaño depende de cuántas personas hay, con espacio entre ellas. Cada persona conserva su orden (de izquierda a derecha o alrededor del círculo), así que nadie cruza el escenario para llegar a su sitio. Si no cabe, se reduce hasta caber.
+
+- **Círculo**: empieza por el fondo.
+- **Arco**: el centro al fondo y los extremos hacia el público.
+- **Diagonal**: sigue la inclinación que ya tenía la selección.
+- **Uve**: la punta hacia el público.
+- **Bloque**: filas de frente al público; quien estaba delante sigue delante.
+
+Como todo, se deshace con Ctrl+Z.
 
 ## 4. Anotaciones
 

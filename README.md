@@ -40,7 +40,8 @@ keeps the formations, the cast and the notes in one file:
   background or delete.
 - Add people by dragging them from the cast tab. Move them with the mouse or the arrow keys;
   alignment guides appear while dragging, and they can snap to a grid.
-- **Formation tools** for a multiple selection: align in a row or a column, distribute evenly.
+- **Formation tools** for a multiple selection: align in a row or a column, distribute evenly,
+  or place them in a shape (circle, arc, diagonal, V, block) keeping their order.
 - **Annotations:** text, arrows, lines, rectangles and ellipses, with colour, width, dashes,
   curves, fill and order.
 - **Previous page and travel paths:** ghost markers show where everyone stood before, and

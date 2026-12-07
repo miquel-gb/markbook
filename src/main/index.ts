@@ -35,7 +35,7 @@ function openFileInApp(path: string): void {
 }
 
 function openMainWindow(): void {
-  mainWindow = createMainWindow();
+  mainWindow = createMainWindow(app.getPath('userData'));
   attachDevShortcuts(mainWindow);
   mainWindow.on('closed', () => {
     mainWindow = null;

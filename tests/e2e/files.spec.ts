@@ -140,3 +140,26 @@ test('Ctrl+N creates a new song with the default cast in a row', async () => {
   await expect(page.getByTestId('save-status')).toHaveText('Cambios sin guardar');
   await expect(page.getByRole('button', { name: /Acto 2/u })).toBeVisible();
 });
+
+test('the window opens where it was left, with its size', async () => {
+  const userData = tempUserData();
+  const first = track(await launchApp({ userData }));
+  // The renderer must be listening before it is asked to close.
+  await expect(first.page.getByRole('main', { name: 'Inicio' })).toBeVisible();
+  const wanted = await first.app.evaluate(({ BrowserWindow, screen }) => {
+    const area = screen.getPrimaryDisplay().workArea;
+    const bounds = { x: area.x + 40, y: area.y + 30, width: 1100, height: 700 };
+    BrowserWindow.getAllWindows()[0]?.setBounds(bounds);
+    return bounds;
+  });
+  const closed = first.app.waitForEvent('close');
+  await requestClose(first.app);
+  await closed;
+
+  const second = track(await launchApp({ userData }));
+  const bounds = await second.app.evaluate(({ BrowserWindow }) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    return win ? { ...win.getNormalBounds(), maximized: win.isMaximized() } : null;
+  });
+  expect(bounds).toEqual({ ...wanted, maximized: false });
+});

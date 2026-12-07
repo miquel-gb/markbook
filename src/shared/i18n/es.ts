@@ -264,6 +264,15 @@ export const es = {
     alignRow: 'Alinear en fila',
     alignColumn: 'Alinear en columna',
     distribute: 'Distribuir uniformemente',
+    shapes: 'Figuras',
+    shapesHint: 'Colocar a las personas seleccionadas en una figura',
+    shape: {
+      circle: 'Círculo',
+      arc: 'Arco',
+      diagonal: 'Diagonal',
+      vee: 'Uve',
+      block: 'Bloque',
+    },
   },
   sidebar: {
     label: 'Barra lateral',
