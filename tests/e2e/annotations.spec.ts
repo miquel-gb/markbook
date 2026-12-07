@@ -91,7 +91,12 @@ test('shapes are drawn with the shape tool and copied to another page', async ()
 test('the song background can use a built-in stage template', async () => {
   const { page } = await open();
   // Outline of the "stage with marks" template runs along x = 60.
-  const outline = (): Promise<number> => pixelAt(page, LAYER.backdrop, 60, 300).then((px) => px[0] ?? 0);
+  // Brightest red across a few units, so a thin line still counts on low-density screens.
+  const outline = async (): Promise<number> => {
+    let max = 0;
+    for (let x = 54; x <= 66; x++) max = Math.max(max, (await pixelAt(page, LAYER.backdrop, x, 300))[0] ?? 0);
+    return max;
+  };
   expect(await outline()).toBe(0);
   await page.getByRole('button', { name: 'Ajustes', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Ajustes de la canción' })).toBeVisible();

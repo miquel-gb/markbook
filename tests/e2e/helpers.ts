@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
 
 export const STAGE_WIDTH = 1920;
+export const VIEWPORT = { width: 1440, height: 900 } as const;
 
 export function tempDir(prefix = 'markbook-e2e-'): string {
   return mkdtempSync(join(tmpdir(), prefix));
@@ -30,6 +31,13 @@ export async function launchApp(
   });
   const page = await app.firstWindow();
   await page.waitForLoadState('domcontentloaded');
+  // E2E_SMALL_WINDOW=1 shrinks the window as a CI runner screen would, to check the line below.
+  if (process.env['E2E_SMALL_WINDOW']) {
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1024, 728));
+  }
+  // Same page size on every machine: CI runners have small screens (1024 × 768), which shrink
+  // the stage until thin strokes no longer pass the pixel checks.
+  await page.setViewportSize(VIEWPORT);
   return { app, page, userData };
 }
 
