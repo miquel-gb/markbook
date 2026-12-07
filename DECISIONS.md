@@ -179,3 +179,8 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 - Screenshots in `docs/images/` are generated, not hand-made: `npm run docs:images` drives the built app with the example song at 1440 × 900 (`tests/docs/screenshots.spec.ts`). Retake them after visible UI changes.
 - The in-app manual bundles those screenshots (`import.meta.glob`) and rewrites the relative `images/…` paths, so the same Markdown works on GitHub and offline in the app.
 - E2E tests force a 1440 × 900 viewport: CI runners have a 1024 × 768 screen, which made thin strokes too faint for the pixel checks.
+
+## Manual window and travel paths in exports
+
+- The manual opens in its own window (`src/main/manualWindow.ts`), not a dialog: it is not a child or modal of the main window, so it can stay visible beside the app or on another screen. There is only one; F1 brings it to the front. It loads the same renderer bundle with the `#manual` hash, which renders only the manual (no song state or start-up). It is placed to the right of the main window when it fits, and closes with the main window so it never keeps the app running on its own.
+- Exports have a **Recorridos** option (off by default). It draws each person's path from the previous page as a dashed arrow in the person's colour, with its curve, the same arrows that "Crear flechas de recorrido" would add, but only in the exported image: the song is not changed. People who already have a travel arrow on the page are left out, as in the editor. The first exported page has no paths.

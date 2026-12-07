@@ -33,6 +33,7 @@ const api: MarkbookApi = {
   saveImages: (files, folderName) => invoke('export:saveImages', files, folderName),
   openPath: (path) => invoke('shell:openPath', path),
   setFullScreen: (fullScreen) => invoke('window:setFullScreen', fullScreen),
+  openManual: () => invoke('manual:open'),
   getPathForFile: (file) => webUtils.getPathForFile(file),
   onCloseRequested: (listener) => subscribe('app:closeRequested', listener),
   onOpenFile: (listener) => subscribe('app:openFile', listener),

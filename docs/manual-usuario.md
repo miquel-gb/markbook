@@ -24,6 +24,8 @@ Al abrir Markbook aparece la pantalla de inicio.
 
 Con una canción abierta, el botón con su título (arriba a la izquierda) abre el **menú de la canción**: nueva, abrir, recientes, guardar, renombrar, exportar, presentar, este manual y **Cerrar canción**, que vuelve a la pantalla de inicio.
 
+Este manual se abre con F1 en una ventana aparte, que puedes mover, cambiar de tamaño o llevar a otra pantalla mientras sigues trabajando en la canción. Si ya está abierto, F1 lo trae al frente.
+
 La ventana tiene tres vistas, arriba: **Editor**, **Reparto** y **Ajustes**.
 
 ## 2. El editor
@@ -86,7 +88,10 @@ Tres botones de la barra superior ayudan a ver cómo se pasa de una página a la
 
 **Curvar un recorrido.** Haz clic en un recorrido para seleccionarlo: se pinta en ámbar y aparece un punto en el centro. Arrástralo para curvar el recorrido, por ejemplo para rodear a otra persona. Para dejarlo recto, haz doble clic en él o pulsa Supr. La curva se guarda con la canción y sigue a la persona si la mueves.
 
-**Flechas para el PDF.** Los recorridos solo se ven en el editor. Para que salgan en el PDF, haz clic derecho en la página → **Crear flechas de recorrido**: los convierte (con sus curvas) en flechas de colores que se pueden editar como cualquier anotación.
+**Recorridos en el PDF y las imágenes.** Hay dos formas de que salgan al exportar:
+
+- Marca **Recorridos** en el diálogo de exportación: cada página lleva las flechas desde la página anterior, en el color de cada persona y con sus curvas. No cambia la canción.
+- Clic derecho en la página → **Crear flechas de recorrido**: los convierte en flechas de colores que se quedan en la página y se pueden editar como cualquier anotación (por ejemplo, para borrar alguna).
 
 ## 6. Reparto y biblioteca
 
@@ -133,6 +138,7 @@ El botón **Exportar PDF** abre las opciones, con una vista previa de la página
 | **Letra y notas**        | Al lado del escenario, debajo o sin notas                 |
 | **Leyenda del reparto**  | En cada página, solo en la primera o ninguna              |
 | **Calidad**              | Normal o alta (más nítida al ampliar, archivo más grande) |
+| **Recorridos**           | Flechas desde la página anterior, como en el editor       |
 | **Modo ahorro de tinta** | Fondo blanco y personas con borde, para imprimir          |
 | **Cabecera**             | Título de la canción y número de página                   |
 

@@ -1,5 +1,5 @@
 import type { MenuCommand } from '@shared/ipc';
-import { openManual } from './components/ManualDialog';
+import { openManual } from './components/Manual';
 import { startPresentation } from './components/Presentation';
 import { closeDocument, openDocument, saveDocument } from './documentActions';
 import { isAnyDialogOpen, useDialogStore } from './store/dialogStore';

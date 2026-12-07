@@ -114,6 +114,8 @@ export interface IpcContract {
   'export:saveImages': { args: [files: ExportFile[], folderName: string]; result: ExportResult };
   'shell:openPath': { args: [path: string]; result: void };
   'window:setFullScreen': { args: [fullScreen: boolean]; result: void };
+  /** Opens the user manual in its own window (or brings it to the front). */
+  'manual:open': { args: []; result: void };
 }
 
 export interface IpcEvents {
@@ -166,6 +168,7 @@ export interface MarkbookApi {
   saveImages(files: ExportFile[], folderName: string): Promise<ExportResult>;
   openPath(path: string): Promise<void>;
   setFullScreen(fullScreen: boolean): Promise<void>;
+  openManual(): Promise<void>;
   /** Absolute path of a file dropped on the window (empty string if it has none). */
   getPathForFile(file: File): string;
   onCloseRequested(listener: () => void): () => void;

@@ -8,7 +8,7 @@ import { askText, useDialogStore } from '../store/dialogStore';
 import { useFileStore, useIsDirty } from '../store/fileStore';
 import { useSongStore } from '../store/songStore';
 import { type MainView, useUiStore } from '../store/uiStore';
-import { openManual } from './ManualDialog';
+import { openManual } from './Manual';
 import { startPresentation } from './Presentation';
 import { ContextMenu, type MenuEntry } from './ui/ContextMenu';
 

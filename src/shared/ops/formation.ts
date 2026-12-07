@@ -190,6 +190,22 @@ export function travelArrow(
   };
 }
 
+/**
+ * Page `pageIndex` with its travel paths from the previous page added as arrows (with their
+ * curves), for exports. People who already have a travel arrow on the page are left out, as in
+ * the editor. The first page has no paths.
+ */
+export function pageWithTravelArrows(song: Song, pageIndex: number): Page | undefined {
+  const page = song.pages[pageIndex];
+  const previous = song.pages[pageIndex - 1];
+  if (!page || !previous) return page;
+  const linked = linkedTravelers(page);
+  const arrows = travelPaths(previous, page)
+    .filter((path) => !linked.has(path.personId))
+    .map((path) => travelArrow(path, song.people, song.settings.markerSize, () => `travel-${path.personId}`));
+  return arrows.length ? { ...page, annotations: [...page.annotations, ...arrows] } : page;
+}
+
 /** Sets or removes (null) the curve of a person's travel path into `pageId`. */
 export function setTravelBend(song: Song, pageId: ID, personId: ID, bend: TravelBend | null): Song {
   return {

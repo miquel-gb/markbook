@@ -66,7 +66,8 @@ keeps the formations, the cast and the notes in one file:
 
 - **PDF** in 16:9 or A4 landscape: all pages, the current one or a range; notes beside, below
   or hidden; a cast legend on every page, only the first or none; an ink-saving mode with a
-  white background; and a header with the title and page number. The stage gets as much room
+  white background; a header with the title and page number; and, optionally, the travel
+  paths from the previous page. The stage gets as much room
   as possible: long notes and large casts make the text smaller, never the picture.
 - **PNG images**, one per page, in a folder.
 - **Presentation mode** (<kbd>F5</kbd>): full screen, with the same animated transitions as
@@ -74,7 +75,8 @@ keeps the formations, the cast and the notes in one file:
 
 **Manual**
 
-- A user guide (in Spanish) opens with <kbd>F1</kbd>.
+- A user guide (in Spanish) opens with <kbd>F1</kbd> in its own window, to keep beside the
+  app while working.
 
 | Travel paths                                                                                               | PDF export                                                                                 |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |

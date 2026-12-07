@@ -14,6 +14,7 @@ import {
   applyFormation,
   formationMoves,
   linkedTravelers,
+  pageWithTravelArrows,
   setTravelBend,
   travelArrow,
   travelArrows,
@@ -149,6 +150,21 @@ describe('travel paths', () => {
     // Straightening removes the field.
     const straight = setTravelBend(bent, 'pg2', 'a', null);
     expect(straight.pages[1]?.markers.find((mk) => mk.personId === 'a')).not.toHaveProperty('travelBend');
+  });
+
+  it('adds the travel paths to a page for exports, without touching the song', () => {
+    const song = setTravelBend(makeSong(), 'pg2', 'a', { along: 0, across: 0.25 });
+    expect(pageWithTravelArrows(song, 0)).toBe(song.pages[0]);
+    const page = pageWithTravelArrows(song, 1);
+    const added = page?.annotations.slice(song.pages[1]?.annotations.length);
+    expect(added).toHaveLength(1);
+    expect(added?.[0]).toMatchObject({ type: 'arrow', travelOf: 'a', curved: true, dashed: true });
+    expect(song.pages[1]?.annotations).toHaveLength(page ? page.annotations.length - 1 : 0);
+    // A page that already has the person's travel arrow is drawn as it is.
+    const withArrow = pageWithTravelArrows(song, 1);
+    const linked = { ...song, pages: song.pages.map((pg, i) => (i === 1 && withArrow ? withArrow : pg)) };
+    expect(pageWithTravelArrows(linked, 1)).toBe(linked.pages[1]);
+    expect(pageWithTravelArrows(song, 9)).toBeUndefined();
   });
 
   it('keeps a short move visible between the markers', () => {

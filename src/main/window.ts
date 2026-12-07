@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { BrowserWindow, shell } from 'electron';
 
-const APP_BACKGROUND = '#0E0F12';
+export const APP_BACKGROUND = '#0b0b0d';
 
 /** Windows whose close the renderer has already approved (or that must close regardless). */
 const closeApproved = new WeakSet<BrowserWindow>();

@@ -379,6 +379,8 @@ export const es = {
     quality: 'Calidad',
     qualityNormal: 'Normal',
     qualityHigh: 'Alta',
+    travelPaths: 'Recorridos',
+    travelPathsHint: '(de dónde viene cada persona)',
     inkSaving: 'Modo ahorro de tinta',
     inkSavingHint: '(fondo blanco)',
     header: 'Cabecera con título y número de página',

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, FolderOpen, Plus, Sparkles, X } from 'lucide-react';
 import type { RecentFile } from '@shared/ipc';
-import { openManual } from '../components/ManualDialog';
+import { openManual } from '../components/Manual';
 import { Logo } from '../components/TopBar';
 import { openDocument, openExampleSong } from '../documentActions';
 import { format, t } from '../i18n';

@@ -44,8 +44,6 @@ interface DialogState {
   /** Full-screen presentation mode (F5). */
   presenting: boolean;
   setPresenting: (presenting: boolean) => void;
-  manualOpen: boolean;
-  setManualOpen: (open: boolean) => void;
   setPageBackgroundDialog: (pageId: ID | null) => void;
   openPersonDialog: (state: PersonDialogState) => void;
   closePersonDialog: () => void;
@@ -63,8 +61,6 @@ export const useDialogStore = create<DialogState>()((set, get) => ({
   setExportDialog: (exportDialog) => set({ exportDialog }),
   presenting: false,
   setPresenting: (presenting) => set({ presenting }),
-  manualOpen: false,
-  setManualOpen: (manualOpen) => set({ manualOpen }),
   setPageBackgroundDialog: (pageBackgroundDialog) => set({ pageBackgroundDialog }),
   openPersonDialog: (personDialog) => set({ personDialog }),
   closePersonDialog: () => set({ personDialog: null }),
@@ -143,7 +139,6 @@ export function isAnyDialogOpen(): boolean {
     s.newSongDialog ||
     s.pageBackgroundDialog !== null ||
     s.exportDialog !== null ||
-    s.presenting ||
-    s.manualOpen
+    s.presenting
   );
 }

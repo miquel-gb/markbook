@@ -8,6 +8,7 @@ import type Konva from 'konva';
 import { Stage } from 'react-konva';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '@shared/model/constants';
 import type { Song } from '@shared/model/types';
+import { pageWithTravelArrows } from '@shared/ops/formation';
 import { PageScene, type SceneTheme } from '../canvas/PageScene';
 import { preloadAsset } from '../canvas/useAssetImage';
 
@@ -17,16 +18,17 @@ export async function preloadSongAssets(song: Song): Promise<void> {
 }
 
 /**
- * Draws page `pageIndex` of `song` at `pixelRatio` × 1920×1080 and returns the canvas.
- * Call `preloadSongAssets` first.
+ * Draws page `pageIndex` of `song` at `pixelRatio` × 1920×1080 and returns the canvas, with the
+ * travel paths from the previous page when `travelPaths` is set. Call `preloadSongAssets` first.
  */
 export function renderPageCanvas(
   song: Song,
   pageIndex: number,
   pixelRatio: number,
   theme: SceneTheme,
+  travelPaths = false,
 ): HTMLCanvasElement {
-  const page = song.pages[pageIndex];
+  const page = travelPaths ? pageWithTravelArrows(song, pageIndex) : song.pages[pageIndex];
   if (!page) throw new Error(`No page ${pageIndex}`);
   const host = document.createElement('div');
   const root = createRoot(host);

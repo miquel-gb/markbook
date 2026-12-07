@@ -39,6 +39,7 @@ import {
   safeFileName,
   writeSongFile,
 } from './files/songFiles';
+import { openManualWindow } from './manualWindow';
 import { confirmClose } from './window';
 
 export interface MainContext {
@@ -261,6 +262,9 @@ export function registerIpcHandlers(ctx: MainContext): void {
     if (exportedPaths.has(path)) await shell.openPath(path);
   });
   handle('window:setFullScreen', (fullScreen) => ctx.getWindow()?.setFullScreen(fullScreen));
+  handle('manual:open', () => {
+    openManualWindow(ctx.getWindow());
+  });
   handle('window:confirmClose', () => {
     const win = ctx.getWindow();
     if (win) confirmClose(win);

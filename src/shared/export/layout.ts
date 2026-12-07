@@ -23,6 +23,8 @@ export interface ExportOptions {
   /** White stage, outlined markers: for printing. */
   inkSaving: boolean;
   header: boolean;
+  /** Draw each person's path from the previous page, as on the editor with "Recorridos". */
+  travelPaths: boolean;
 }
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -35,6 +37,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   quality: 'high',
   inkSaving: false,
   header: true,
+  travelPaths: false,
 };
 
 /** Paper sizes in millimetres (landscape). */

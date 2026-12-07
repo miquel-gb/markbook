@@ -5,6 +5,7 @@ import { LibraryStore } from './files/library';
 import { RecoveryStore } from './files/recovery';
 import { hasSongExtension } from './files/songFiles';
 import { registerIpcHandlers, sendEvent } from './ipc';
+import { closeManualWindow } from './manualWindow';
 import { attachDevShortcuts, setupApplicationMenu } from './menu';
 import { createMainWindow } from './window';
 
@@ -38,6 +39,8 @@ function openMainWindow(): void {
   attachDevShortcuts(mainWindow);
   mainWindow.on('closed', () => {
     mainWindow = null;
+    // The manual belongs to the app: it does not keep Markbook running on its own.
+    closeManualWindow();
   });
 }
 

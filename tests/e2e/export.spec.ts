@@ -27,6 +27,18 @@ const previewInk = (page: Page): Promise<number> =>
     return n;
   });
 
+/** Sum of the colour channels of the export preview: changes when anything is drawn on it. */
+const previewBrightness = (page: Page): Promise<number> =>
+  page.getByTestId('export-preview').evaluate((el) => {
+    const canvas = el as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || canvas.width === 0) return 0;
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum += (data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0);
+    return sum;
+  });
+
 test('the PDF export dialog previews and saves the chosen pages', async () => {
   const { app, page } = await open();
   const pdfPath = join(tempDir(), 'Ensayo.pdf');
@@ -121,17 +133,49 @@ test('people are imported from a CSV file into the cast', async () => {
   await expect(page.getByRole('cell', { name: 'Íker, el nuevo', exact: true })).toBeVisible();
 });
 
-test('the user manual opens with F1', async () => {
-  const { page } = await open();
-  await page.keyboard.press('F1');
-  const manual = page.getByRole('dialog', { name: 'Manual de uso' });
+test('the user manual opens with F1 in its own window, next to the app', async () => {
+  const { app, page } = await open();
+  const [manual] = await Promise.all([app.waitForEvent('window'), page.keyboard.press('F1')]);
   await expect(manual.getByRole('heading', { name: '9. Modo presentación (F5)' })).toBeVisible();
+  await expect(manual).toHaveTitle('Manual de uso · Markbook');
   // Screenshots are bundled with the app and load.
   const image = manual.getByRole('img', { name: /^Editor con las miniaturas/u });
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1440);
   await manual.getByRole('button', { name: '8. Exportar' }).click();
-  await page.keyboard.press('Escape');
-  await expect(manual).toBeHidden();
+
+  // The app keeps working while the manual is open, and F1 brings back the same window.
+  await page.keyboard.press('PageDown');
+  await expect(page.getByText('Página 2 de 6')).toBeVisible();
+  await page.keyboard.press('F1');
+  await expect.poll(() => app.windows().length).toBe(2);
+  const bounds = await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().map((w) => ({ parent: w.getParentWindow() !== null, modal: w.isModal() })),
+  );
+  expect(bounds).toEqual([
+    { parent: false, modal: false },
+    { parent: false, modal: false },
+  ]);
+
+  // Closing the manual leaves the app open.
+  await manual.close();
+  await expect.poll(() => app.windows().length).toBe(1);
+  await expect(page.getByText('Página 2 de 6')).toBeVisible();
   expect(existsSync(join(process.cwd(), 'docs', 'manual-usuario.md'))).toBe(true);
+});
+
+test('travel paths can be drawn on exported pages', async () => {
+  const { page } = await open();
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('PageDown');
+  await expect(page.getByText('Página 3 de 6')).toBeVisible();
+  await page.keyboard.press('Control+p');
+  const dialog = page.getByRole('dialog', { name: 'Exportar a PDF' });
+  await dialog.getByRole('radio', { name: 'Actual' }).click();
+  await expect.poll(() => previewInk(page)).toBeGreaterThan(1000);
+  const without = await previewBrightness(page);
+  await dialog.getByLabel(/^Recorridos/u).check();
+  await expect.poll(() => previewBrightness(page)).toBeGreaterThan(without);
+  await dialog.getByLabel(/^Recorridos/u).uncheck();
+  await expect.poll(() => previewBrightness(page)).toBe(without);
 });

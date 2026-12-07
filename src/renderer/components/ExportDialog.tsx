@@ -229,6 +229,9 @@ function ExportDialog({ format: kind, onClose }: { format: ExportFormat; onClose
             />
           </Field>
           <div className="space-y-3 pt-1">
+            <Check checked={options.travelPaths} onChange={(travelPaths) => update({ travelPaths })}>
+              {e.travelPaths} <span className="text-muted">{e.travelPathsHint}</span>
+            </Check>
             <Check checked={options.inkSaving} onChange={(inkSaving) => update({ inkSaving })}>
               {e.inkSaving} <span className="text-muted">{e.inkSavingHint}</span>
             </Check>
@@ -380,6 +383,7 @@ function Preview({
         pageIndex,
         PREVIEW_PIXEL_RATIO,
         options.inkSaving ? 'print' : 'screen',
+        options.travelPaths,
       );
       if (!pdf) {
         drawImageOnly(canvas, stage);
