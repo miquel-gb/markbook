@@ -148,7 +148,10 @@ test('the window opens where it was left, with its size', async () => {
   await expect(first.page.getByRole('main', { name: 'Inicio' })).toBeVisible();
   const wanted = await first.app.evaluate(({ BrowserWindow, screen }) => {
     const area = screen.getPrimaryDisplay().workArea;
-    const bounds = { x: area.x + 40, y: area.y + 30, width: 1100, height: 700 };
+    // Something that fits even on a CI runner's 1024 × 768 screen.
+    const width = Math.min(1100, area.width);
+    const height = Math.min(700, area.height - 30);
+    const bounds = { x: area.x + Math.min(40, area.width - width), y: area.y + 30, width, height };
     BrowserWindow.getAllWindows()[0]?.setBounds(bounds);
     return bounds;
   });
