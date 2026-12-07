@@ -30,7 +30,7 @@ test.afterEach(async () => {
 
 test('save as, edit, save, and the last song reopens after restarting', async () => {
   const userData = tempUserData();
-  const file = join(tempDir(), 'Ensayo.coreo');
+  const file = join(tempDir(), 'Ensayo.markbook');
   const { app, page } = track(await launchEditor({ userData }));
 
   await stubSaveDialog(app, file);
@@ -58,7 +58,7 @@ test('save as, edit, save, and the last song reopens after restarting', async ()
 });
 
 test('a corrupt file shows an error and the current song stays open', async () => {
-  const file = join(tempDir(), 'roto.coreo');
+  const file = join(tempDir(), 'roto.markbook');
   writeFileSync(file, '{ this is not json');
   const { app, page } = track(await launchEditor());
 
@@ -66,7 +66,7 @@ test('a corrupt file shows an error and the current song stays open', async () =
   await page.keyboard.press('Control+o');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('No se pudo abrir la canción')).toBeVisible();
-  await expect(dialog.getByText(/«roto\.coreo» no es una canción de Coreo válida/u)).toBeVisible();
+  await expect(dialog.getByText(/«roto\.markbook» no es una canción de Markbook válida/u)).toBeVisible();
   await dialog.getByRole('button', { name: 'Entendido' }).click();
 
   await page.keyboard.press('Control+Enter');
@@ -74,7 +74,7 @@ test('a corrupt file shows an error and the current song stays open', async () =
 });
 
 test('a renamed song saved to disk opens when its path is passed on the command line', async () => {
-  const file = join(tempDir(), 'Gala.coreo');
+  const file = join(tempDir(), 'Gala.markbook');
   const first = track(await launchEditor());
   await first.page.getByRole('button', { name: /^Menú de la canción:/u }).click();
   await first.page.getByRole('menuitem', { name: 'Renombrar canción…' }).click();
@@ -87,7 +87,7 @@ test('a renamed song saved to disk opens when its path is passed on the command 
 
   const { page } = track(await launchEditor({ args: [file] }));
   await expect(page.getByRole('button', { name: /Gala de invierno/u })).toBeVisible();
-  await expect(page).toHaveTitle('Gala de invierno — Coreo');
+  await expect(page).toHaveTitle('Gala de invierno — Markbook');
 });
 
 test('closing with unsaved changes asks first', async () => {
@@ -110,7 +110,7 @@ test('closing with unsaved changes asks first', async () => {
 
 test('unsaved work survives a crash and can be recovered', async () => {
   const userData = tempUserData();
-  const env = { COREO_AUTOSAVE_MS: '300' };
+  const env = { MARKBOOK_AUTOSAVE_MS: '300' };
   const { app, page } = track(await launchEditor({ userData, env }));
   await dragOnStage(page, FIRST, MOVED);
   await expect.poll(() => existsSync(join(userData, 'recovery', 'autosave.json'))).toBe(true);

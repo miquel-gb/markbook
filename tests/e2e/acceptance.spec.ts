@@ -42,11 +42,11 @@ const withoutDate = (json: string): unknown => {
 };
 
 test('a song saved, closed and reopened on another computer is identical, background included', async () => {
-  const original = join(tempDir(), 'Original.coreo');
+  const original = join(tempDir(), 'Original.markbook');
   writeFileSync(original, JSON.stringify(songWithImage()));
   const first = await open({ args: [original] });
   await expect(first.page.getByText('Página 1 de 20')).toBeVisible();
-  const resaved = join(tempDir(), 'Copia.coreo');
+  const resaved = join(tempDir(), 'Copia.markbook');
   await stubSaveDialog(first.app, resaved);
   await first.page.keyboard.press('Control+Shift+s');
   await expect(first.page.getByTestId('save-status')).toHaveText(/Guardado/u);
@@ -56,7 +56,7 @@ test('a song saved, closed and reopened on another computer is identical, backgr
   // "Another computer": the file alone in a new folder, a new user profile.
   const otherDir = join(tempDir(), 'otro-equipo');
   mkdirSync(otherDir);
-  const moved = join(otherDir, 'Copia.coreo');
+  const moved = join(otherDir, 'Copia.markbook');
   copyFileSync(resaved, moved);
   const second = await open({ args: [moved] });
   await second.page.keyboard.press('PageDown');
@@ -67,7 +67,7 @@ test('a song saved, closed and reopened on another computer is identical, backgr
 });
 
 test('the PDF has one sharp page per position, with the notes', async () => {
-  const songPath = join(tempDir(), 'Notas.coreo');
+  const songPath = join(tempDir(), 'Notas.markbook');
   writeFileSync(songPath, JSON.stringify(makeLargeSong({ people: 8, pages: 3 })));
   const { app, page } = await open({ args: [songPath] });
   const pdfPath = join(tempDir(), 'Notas.pdf');

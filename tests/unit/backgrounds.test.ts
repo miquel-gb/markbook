@@ -85,7 +85,7 @@ describe('fitImageRect', () => {
 });
 
 describe('reading background images', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'coreo-img-'));
+  const dir = mkdtempSync(join(tmpdir(), 'markbook-img-'));
 
   it('accepts real PNG and SVG files', async () => {
     const pngPath = join(dir, 'plano.png');

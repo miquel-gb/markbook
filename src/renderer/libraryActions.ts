@@ -32,7 +32,7 @@ export async function saveCastToLibrary(): Promise<void> {
 
 /** "Importar personas desde CSV…": `nombre,iniciales,color` per line. */
 export async function importPeopleFromCsv(): Promise<void> {
-  const picked = await window.coreo.pickCsv();
+  const picked = await window.markbook.pickCsv();
   if (picked.status === 'cancelled') return;
   const e = t.library.csvError;
   if (picked.status === 'error') {
@@ -56,9 +56,9 @@ export async function importPeopleFromCsv(): Promise<void> {
   await reportImport(useSongStore.getState().importPeople(rows));
 }
 
-/** "Copiar reparto de otra canción…": adds the people of another .coreo file. */
+/** "Copiar reparto de otra canción…": adds the people of another .markbook file. */
 export async function copyCastFromSong(): Promise<void> {
-  const picked = await window.coreo.pickSongForCast();
+  const picked = await window.markbook.pickSongForCast();
   if (picked.status === 'cancelled') return;
   if (picked.status === 'error') {
     const messages = t.files.openError;

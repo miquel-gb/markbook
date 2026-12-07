@@ -31,7 +31,7 @@ function handleCount(page: Page): Promise<number> {
 }
 
 test('a travel path is selected with a click and curved with its middle handle', async () => {
-  const file = join(tempDir(), 'Recorridos.coreo');
+  const file = join(tempDir(), 'Recorridos.markbook');
   writeFileSync(file, JSON.stringify(makeLargeSong({ people: 6, pages: 2 })));
   const { app, page } = await launchEditor({ args: [file] });
   apps.push(app);

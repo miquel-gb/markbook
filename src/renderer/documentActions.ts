@@ -1,6 +1,6 @@
 /**
  * Document lifecycle: open, save, new, close, recovery. Talks to the main process through
- * `window.coreo` and keeps songStore (content) and fileStore (where it lives) in sync.
+ * `window.markbook` and keeps songStore (content) and fileStore (where it lives) in sync.
  */
 import { createDemoSong } from '@shared/fixtures/demoSong';
 import type { Song } from '@shared/model/types';
@@ -13,7 +13,7 @@ import { useLibraryStore } from './store/libraryStore';
 import { useSongStore } from './store/songStore';
 import { EMPTY_CLIPBOARD, useUiStore } from './store/uiStore';
 
-const api = () => window.coreo;
+const api = () => window.markbook;
 
 function fileName(path: string): string {
   return path.split(/[\\/]/u).pop() ?? path;

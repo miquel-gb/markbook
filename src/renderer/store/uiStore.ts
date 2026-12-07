@@ -130,7 +130,7 @@ export const useUiStore = create<UiState>()(
       setClipboard: (clipboard) => set({ clipboard }),
     }),
     {
-      name: 'coreo.ui',
+      name: 'markbook.ui',
       version: 1,
       storage: createJSONStorage(() => localStorage),
       // Only preferences survive a restart.

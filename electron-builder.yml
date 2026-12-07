@@ -1,7 +1,7 @@
 # Installers: `npm run dist` (current platform) or `npm run dist:dir` (unpacked, for testing).
-appId: app.coreo.desktop
-productName: Coreo
-copyright: Copyright © 2026 Coreo
+appId: app.markbook.desktop
+productName: Markbook
+copyright: Copyright © 2026 Markbook
 directories:
   output: release
   buildResources: build
@@ -10,10 +10,10 @@ files:
   - package.json
 asar: true
 fileAssociations:
-  - ext: coreo
-    name: Coreo song
-    description: Canción de Coreo
-    mimeType: application/x-coreo
+  - ext: markbook
+    name: Markbook song
+    description: Canción de Markbook
+    mimeType: application/x-markbook
     role: Editor
 win:
   target:
@@ -25,7 +25,7 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
-  artifactName: Coreo-Setup-${version}.${ext}
+  artifactName: Markbook-Setup-${version}.${ext}
 mac:
   target:
     - target: dmg
@@ -33,10 +33,10 @@ mac:
   category: public.app-category.productivity
   icon: build/icon.png
 dmg:
-  artifactName: Coreo-${version}.${ext}
+  artifactName: Markbook-${version}.${ext}
 linux:
   target: [AppImage, deb]
   category: Utility
   icon: build/icon.png
-  maintainer: Coreo
-  artifactName: Coreo-${version}-${arch}.${ext}
+  maintainer: Markbook
+  artifactName: Markbook-${version}-${arch}.${ext}

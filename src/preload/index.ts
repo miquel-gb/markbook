@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { CoreoApi, IpcArgs, IpcChannel, IpcEvent, IpcEvents, IpcResult } from '@shared/ipc';
+import type { MarkbookApi, IpcArgs, IpcChannel, IpcEvent, IpcEvents, IpcResult } from '@shared/ipc';
 
 function invoke<C extends IpcChannel>(channel: C, ...args: IpcArgs<C>): Promise<IpcResult<C>> {
   return ipcRenderer.invoke(channel, ...args) as Promise<IpcResult<C>>;
@@ -12,7 +12,7 @@ function subscribe<E extends IpcEvent>(event: E, listener: (...args: IpcEvents[E
   return () => ipcRenderer.removeListener(event, wrapped);
 }
 
-const api: CoreoApi = {
+const api: MarkbookApi = {
   getAppInfo: () => invoke('app:getInfo'),
   getStartupFile: () => invoke('app:getStartupFile'),
   openSong: (path) => (path === undefined ? invoke('file:open') : invoke('file:open', path)),
@@ -39,4 +39,4 @@ const api: CoreoApi = {
   onMenuCommand: (listener) => subscribe('app:menuCommand', listener),
 };
 
-contextBridge.exposeInMainWorld('coreo', api);
+contextBridge.exposeInMainWorld('markbook', api);

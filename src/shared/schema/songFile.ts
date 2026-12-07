@@ -3,7 +3,7 @@ import type { Background, Page, Song } from '../model/types';
 import { createPage } from '../ops/song';
 import { songSchema } from './song';
 
-/** `.coreo` files: one JSON document per song, images embedded in base64. */
+/** `.markbook` files: one JSON document per song, images embedded in base64. */
 export { SONG_FILE_EXTENSION } from '../model/constants';
 export const CURRENT_SCHEMA_VERSION = 1;
 
@@ -16,7 +16,7 @@ export type MigrationTable = Readonly<Record<number, Migration>>;
 export const MIGRATIONS: MigrationTable = {};
 
 export type SongFileErrorCode =
-  'invalidJson' | 'notACoreoFile' | 'newerVersion' | 'unsupportedVersion' | 'invalidContent';
+  'invalidJson' | 'notAMarkbookFile' | 'newerVersion' | 'unsupportedVersion' | 'invalidContent';
 
 export interface SongFileError {
   code: SongFileErrorCode;
@@ -55,11 +55,11 @@ export function parseSongJson(text: string, migrations: MigrationTable = MIGRATI
 
 export function parseSongData(data: unknown, migrations: MigrationTable = MIGRATIONS): ParseSongResult {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    return { ok: false, error: { code: 'notACoreoFile' } };
+    return { ok: false, error: { code: 'notAMarkbookFile' } };
   }
   const version = (data as RawDocument)['schemaVersion'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 0) {
-    return { ok: false, error: { code: 'notACoreoFile', details: 'Missing or invalid schemaVersion' } };
+    return { ok: false, error: { code: 'notAMarkbookFile', details: 'Missing or invalid schemaVersion' } };
   }
   if (version > CURRENT_SCHEMA_VERSION) {
     return { ok: false, error: { code: 'newerVersion', details: `schemaVersion ${version}` } };

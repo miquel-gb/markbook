@@ -14,7 +14,7 @@ export function createMainWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     backgroundColor: APP_BACKGROUND,
-    title: 'Coreo',
+    title: 'Markbook',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

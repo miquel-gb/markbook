@@ -1,6 +1,6 @@
 {
-  "name": "coreo",
-  "productName": "Coreo",
+  "name": "markbook",
+  "productName": "Markbook",
   "version": "0.1.0",
   "private": true,
   "description": "Desktop app to plan dancer positions for choreographies, page by page.",
@@ -55,5 +55,5 @@
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
-  "author": "Coreo"
+  "author": "Markbook"
 }

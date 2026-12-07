@@ -119,7 +119,7 @@ export interface IpcContract {
 export interface IpcEvents {
   /** The user tried to close the window; the renderer decides (unsaved changes) and confirms. */
   'app:closeRequested': [];
-  /** A .coreo file was opened from the OS while the app is running (double click, second instance). */
+  /** A .markbook file was opened from the OS while the app is running (double click, second instance). */
   'app:openFile': [path: string];
   /** A command chosen in the native application menu (macOS). */
   'app:menuCommand': [command: MenuCommand];
@@ -144,8 +144,8 @@ export type IpcArgs<C extends IpcChannel> = IpcContract[C]['args'];
 export type IpcResult<C extends IpcChannel> = IpcContract[C]['result'];
 export type IpcEvent = keyof IpcEvents;
 
-/** API exposed on `window.coreo` by the preload script. */
-export interface CoreoApi {
+/** API exposed on `window.markbook` by the preload script. */
+export interface MarkbookApi {
   getAppInfo(): Promise<AppInfo>;
   getStartupFile(): Promise<string | null>;
   openSong(path?: string): Promise<OpenSongResult>;

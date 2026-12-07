@@ -5,7 +5,7 @@ export const STAGE_WIDTH = 1920;
 export const STAGE_HEIGHT = 1080;
 
 /** Extension of song files (without the dot). */
-export const SONG_FILE_EXTENSION = 'coreo';
+export const SONG_FILE_EXTENSION = 'markbook';
 
 export const DEFAULT_MARKER_SIZE = 70;
 export const DEFAULT_GRID_SIZE = 40;

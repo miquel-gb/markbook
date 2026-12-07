@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Song } from '../model/types';
 
 /**
- * Zod schema of the current `.coreo` format (schemaVersion 1). Unknown keys are stripped,
+ * Zod schema of the current `.markbook` format (schemaVersion 1). Unknown keys are stripped,
  * so files written by a newer minor version still open. Must stay in sync with model/types.ts
  * (checked at compile time at the bottom of this file).
  */

@@ -17,11 +17,11 @@ async function start(userData: string) {
 
 test('the app starts on the welcome screen and remembers recent songs', async () => {
   const userData = tempUserData();
-  const songPath = join(tempDir(), 'Ensayo general.coreo');
+  const songPath = join(tempDir(), 'Ensayo general.markbook');
   const first = await start(userData);
-  await expect(first.page.getByText('Te damos la bienvenida a Coreo')).toBeVisible();
+  await expect(first.page.getByText('Te damos la bienvenida a Markbook')).toBeVisible();
   await expect(first.page.getByText('Las canciones que abras o guardes aparecerán aquí.')).toBeVisible();
-  await expect(first.page).toHaveTitle('Coreo');
+  await expect(first.page).toHaveTitle('Markbook');
 
   await first.page.getByRole('button', { name: /^Canción de ejemplo/u }).click();
   await expect(first.page.getByText('Página 1 de 6')).toBeVisible();
@@ -47,7 +47,7 @@ test('the app starts on the welcome screen and remembers recent songs', async ()
 
 test('closing a song with unsaved changes asks first, and recents can be removed', async () => {
   const userData = tempUserData();
-  const songPath = join(tempDir(), 'Borrador.coreo');
+  const songPath = join(tempDir(), 'Borrador.markbook');
   const { app, page, welcome } = await start(userData);
   await page.getByRole('button', { name: /^Canción de ejemplo/u }).click();
   await stubSaveDialog(app, songPath);
@@ -69,5 +69,5 @@ test('closing a song with unsaved changes asks first, and recents can be removed
   await expect(page.getByText('6 páginas · 15 personas').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Quitar «Acto 1 · Escena del baile» de recientes' }).click();
-  await expect(page.getByText('Te damos la bienvenida a Coreo')).toBeVisible();
+  await expect(page.getByText('Te damos la bienvenida a Markbook')).toBeVisible();
 });

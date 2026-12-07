@@ -11,10 +11,10 @@ import { createMainWindow } from './window';
 const DEFAULT_AUTOSAVE_MS = 30_000;
 
 // Tests (and anyone who wants a clean profile) can isolate the user data folder.
-const userDataOverride = process.env['COREO_USER_DATA'];
+const userDataOverride = process.env['MARKBOOK_USER_DATA'];
 if (userDataOverride) app.setPath('userData', userDataOverride);
 
-/** First argument that looks like a .coreo file (double click / "Open with" passes it in argv). */
+/** First argument that looks like a .markbook file (double click / "Open with" passes it in argv). */
 function findSongArgument(argv: readonly string[]): string | null {
   const arg = argv.slice(1).find((a) => !a.startsWith('-') && hasSongExtension(a));
   return arg ? resolve(arg) : null;
@@ -42,7 +42,7 @@ function openMainWindow(): void {
 }
 
 if (!app.requestSingleInstanceLock()) {
-  // Another Coreo is running: it receives our argv through 'second-instance'.
+  // Another Markbook is running: it receives our argv through 'second-instance'.
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
@@ -59,7 +59,7 @@ if (!app.requestSingleInstanceLock()) {
 
   void app.whenReady().then(() => {
     const userData = app.getPath('userData');
-    const autosave = Number(process.env['COREO_AUTOSAVE_MS']);
+    const autosave = Number(process.env['MARKBOOK_AUTOSAVE_MS']);
     setupApplicationMenu((command) => {
       if (mainWindow) sendEvent(mainWindow, 'app:menuCommand', command);
     });

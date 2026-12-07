@@ -82,7 +82,7 @@ function SongMenuButton({ title }: { title: string }) {
   const open = async (): Promise<void> => {
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const recent = await window.coreo.listRecent();
+    const recent = await window.markbook.listRecent();
     setMenu({ x: rect.left, y: rect.bottom + 4, recent });
   };
 
@@ -187,12 +187,25 @@ function SaveStatus() {
   );
 }
 
+/** One tape "X" on the floor: two strips crossed, moved by (dx, dy) on the 64×64 icon grid. */
+function TapeMark({ dx, dy, big, color }: { dx: number; dy: number; big?: boolean; color: string }) {
+  const strip = big ? { x: 20, y: 28, width: 24, height: 8 } : { x: 24, y: 29, width: 16, height: 6 };
+  const [a, b] = big ? [42, -46] : [45, -45];
+  return (
+    <g transform={`translate(${dx} ${dy})`} fill={color}>
+      <rect {...strip} rx={1.5} transform={`rotate(${a} 32 32)`} />
+      <rect {...strip} rx={1.5} transform={`rotate(${b} 32 32)`} />
+    </g>
+  );
+}
+
+/** Markbook logo: three tape marks, one colour per performer (same design as build/icon.png). */
 export function Logo() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <circle cx="4" cy="5" r="3" fill="#E040FB" />
-      <circle cx="13" cy="4" r="3" fill="#FFD600" />
-      <circle cx="9" cy="13" r="3" fill="#26C6DA" />
+    <svg width="22" height="22" viewBox="10 10 46 46" aria-hidden="true">
+      <TapeMark dx={-9} dy={-9} color="#E8E8EA" />
+      <TapeMark dx={10} dy={-6} color="#5CC8A0" />
+      <TapeMark dx={0} dy={11} big color="#F2B84B" />
     </svg>
   );
 }

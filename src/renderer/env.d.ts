@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
-import type { CoreoApi } from '@shared/ipc';
+import type { MarkbookApi } from '@shared/ipc';
 
 declare global {
   interface Window {
-    coreo: CoreoApi;
+    markbook: MarkbookApi;
   }
 }
 

@@ -5,7 +5,7 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 ## Open questions from the spec (confirmed 2026-12-06)
 
 1. **New page** duplicates the current page's positions. "New page with default cast in a row" is an alternative action.
-2. **One file per song** (`.coreo`). No multi-song "project" container.
+2. **One file per song** (`.markbook`). No multi-song "project" container.
 3. **People are per song**, with a global people library in `userData` to reuse them.
 4. **PDF** defaults to 16:9 with notes beside the stage; A4 landscape and notes below are options.
 5. **PowerPoint / Google Slides import** is out of the MVP.
@@ -18,7 +18,7 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **TypeScript 6.0.x instead of 7.0**: `typescript-eslint` 8.74 only supports `typescript <6.1`.
 - **Config files use `.mts`** (`electron.vite.config.mts`, `vitest.config.mts`, `playwright.config.mts`) so Vite loads them as ESM without making the whole package `"type": "module"`. The main and preload bundles stay CommonJS, which a sandboxed preload requires.
 - **Renderer is sandboxed** (`sandbox: true`) in addition to `contextIsolation: true` and `nodeIntegration: false`. Navigation and new windows are blocked; http(s) links open in the OS browser.
-- **Typed IPC**: `src/shared/ipc.ts` defines one `IpcContract` (channel → args/result). Main registers handlers through a typed `handle()`, preload exposes `window.coreo: CoreoApi`.
+- **Typed IPC**: `src/shared/ipc.ts` defines one `IpcContract` (channel → args/result). Main registers handlers through a typed `handle()`, preload exposes `window.markbook: MarkbookApi`.
 - **Two stores**: `songStore` (document, will get zundo undo/redo in phase 2) and `uiStore` (view, tool, sidebar, ghost, zoom; never undone).
 - **Demo song on start-up**: until opening files exists (phase 3), the app starts with a deterministic demo song based on the mockups (`src/shared/fixtures/demoSong.ts`).
 - **Initials generation** skips Spanish name particles (`de`, `del`, `la`, `y`…): "María de la O" → "MO". Accents are kept ("Álvaro" → "Á").
@@ -42,23 +42,23 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Similar colours** are pairs with CIE76 ΔE < 25 (flags e.g. #42A5F5 / #90CAF9, as in mockup 04). Duplicate initials are also warned about.
 - **UI preferences** (sidebar open/tab, ghost) persist in `localStorage` (inside Electron's user data folder).
 - **No application menu on Windows/Linux** so Electron's default accelerators (Ctrl+Z, Ctrl+R…) don't steal shortcuts; macOS gets a minimal Edit menu without undo/redo. In development, F12 / Ctrl+Shift+I open DevTools and Ctrl+R reloads.
-- **`COREO_USER_DATA`** env var overrides the user data folder; e2e tests use a temp folder per run so they never touch the real profile.
+- **`MARKBOOK_USER_DATA`** env var overrides the user data folder; e2e tests use a temp folder per run so they never touch the real profile.
 - **Ghost of the previous page** (spec phase 5) was implemented now because the toggle already existed and it is a few lines: dashed outlines in each person's colour.
 - **The people library panel** of the Cast view (mockup 04) and "save to library" in the person dialog are left for phase 5 together with the library itself.
 - **e2e retries**: Playwright retries a failed test once. Two isolated start-up failures were seen and could not be reproduced in 200+ runs; a retry marks them as flaky instead of failing the suite.
 
 ## Phase 3
 
-- **Who owns the document**: the renderer keeps the song in memory; the main process only shows native dialogs, reads/writes files and validates them with Zod. The `.coreo` file is the song as pretty-printed JSON (2 spaces) with `schemaVersion` and `updatedAt` stamped at save time.
+- **Who owns the document**: the renderer keeps the song in memory; the main process only shows native dialogs, reads/writes files and validates them with Zod. The `.markbook` file is the song as pretty-printed JSON (2 spaces) with `schemaVersion` and `updatedAt` stamped at save time.
 - **Atomic writes**: files are written to a temp file next to the target and renamed, so a crash never leaves half a song on disk.
 - **Validation and repair**: a file must pass the Zod schema to open. Inconsistencies the schema cannot express (duplicate ids, markers of unknown people, missing assets, no pages) are repaired on open; the user is told and the song is marked unsaved. Errors show a friendly message with the technical details collapsed.
 - **Migrations**: `schemaVersion` is 1 and the migration table is empty; files from a newer version are refused with a message asking to update the app.
 - **Unsaved changes** = the current song object differs from the last saved/opened one (reference comparison, so undoing back to the saved state counts as clean). New songs and recovered work are unsaved; the demo song shown on first run is clean, so closing it never asks.
 - **Close flow**: the main window cancels `close` and asks the renderer, which shows Guardar / No guardar / Cancelar if needed and then confirms. If the renderer crashed, the window closes without asking (the recovery copy covers that).
-- **Autosave** never overwrites the user's file: every 30 s, if there are unsaved changes, a recovery copy is written to `<userData>/recovery/autosave.json` (the interval can be changed with `COREO_AUTOSAVE_MS`, used by tests). The copy is removed on save, on "No guardar" and when the song is back to its saved state.
-- **Start-up order**: offer the recovery copy (Recuperar / Descartar) → a `.coreo` passed on the command line (double click) → the most recent song that still exists → the demo song.
+- **Autosave** never overwrites the user's file: every 30 s, if there are unsaved changes, a recovery copy is written to `<userData>/recovery/autosave.json` (the interval can be changed with `MARKBOOK_AUTOSAVE_MS`, used by tests). The copy is removed on save, on "No guardar" and when the song is back to its saved state.
+- **Start-up order**: offer the recovery copy (Recuperar / Descartar) → a `.markbook` passed on the command line (double click) → the most recent song that still exists → the demo song.
 - **Recent files**: up to 10, stored in `<userData>/recent.json` and shown in the song menu (missing files are shown disabled). Also added to the OS recent documents list.
-- **Single instance**: opening a `.coreo` while Coreo is running sends it to the existing window (which asks about unsaved changes first). `.coreo` files can also be dropped on the window.
+- **Single instance**: opening a `.markbook` while Markbook is running sends it to the existing window (which asks about unsaved changes first). `.markbook` files can also be dropped on the window.
 - **"Guardado hace…"** counts from the file's `updatedAt` when a song is opened, and from the save time after saving.
 - **New song dialog** (Ctrl+N): title, background (black or grid; uploading a plan comes with phase 4), first page (default cast in a row or empty) and the cast copied from the current song, with per-person "include" and "default" switches.
 - **i18n moved to `src/shared/i18n`** so the main process can use the same Spanish strings for native dialogs (file filters, titles).
@@ -89,19 +89,19 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - **Travel paths** ("Recorridos" toggle, remembered) are drawn as grey dashed arrows from the previous page and are not part of the document. "Crear flechas de recorrido" in the page menu turns them into real, editable arrows in each person's colour (moves shorter than one marker are skipped).
 - **People library** lives in `<userData>/library.json` (people plus up to 5 recent song titles each). It shows in a panel of the Reparto view, in the new song dialog ("De la biblioteca", unticked) and as a checkbox in the person dialog. People already in the library are updated when edited; saving a song records it in its library people. Matching is by id, then by name (ignoring case and accents); importing never duplicates a name already in the song.
 - **CSV import** accepts `nombre,iniciales,color` with `,`, `;` or tab separators, quotes, an optional header row and a UTF-8 BOM; missing initials are derived from the name and missing or invalid colours get an unused palette colour. Max 1 MB.
-- **Copy cast from another song** reads a `.coreo` without opening it (and without touching recent files).
+- **Copy cast from another song** reads a `.markbook` without opening it (and without touching recent files).
 - **PDF export** is built in the renderer with pdf-lib: each page is rendered off-screen with the same `PageScene` as the editor (1920×1080 at ×1 "Normal" or ×1.5 "Alta" = 2880 px wide) and embedded as PNG; texts use the standard Helvetica fonts (no font embedding; characters outside WinAnsi print as "?"). The layout (`src/shared/export/layout.ts`) is pure geometry shared by the PDF writer and the live preview, which measures text with the same font metrics.
-- **Paper sizes**: 16:9 is 297 × 167 mm; A4 landscape 297 × 210 mm. Margins 28 pt. The header shows song title, "Página N · título" and "Coreo · date"; the legend lists all people of the song (initials in their colour + name).
+- **Paper sizes**: 16:9 is 297 × 167 mm; A4 landscape 297 × 210 mm. Margins 28 pt. The header shows song title, "Página N · título" and "Markbook · date"; the legend lists all people of the song (initials in their colour + name).
 - **Ink-saving mode** ("print" scene theme): white stage, light grid, people with a dark outline and light colours darkened (`printColor`) for annotations, text-style markers and the legend. The stage gets a thin frame.
 - **Export options** are remembered while the app is open (not saved). After exporting, a dialog offers to open the PDF or the image folder; the main process only opens paths it exported itself.
 - **PNG export** (song menu) asks for a parent folder and creates a new subfolder named after the song ("Título (2)" if it exists) with `01 Título de página.png`… It uses the quality and ink-saving options.
 - **Presentation mode** (F5, "Presentar" button, song menu): full-screen window, next with →/↓/PageDown/space/Enter/click, previous with ←/↑/PageUp/Backspace/right click, Home/End, Esc or F5 to leave. The editor then shows the last page presented.
 - **User manual**: `docs/MANUAL.md` (Spanish, user-facing) is bundled into the renderer (`?raw` import) and rendered with `marked` in a dialog with a table of contents. It opens with F1 or "Manual de uso" in the song menu, so it works offline and in installed builds.
-- **Installers**: electron-builder (`electron-builder.yml`), output in `release/`: Windows NSIS (per-user, choose folder), macOS universal dmg, Linux AppImage and deb, all registering the `.coreo` file type. The icon `build/icon.png` (1024 px) is generated by `npm run icon` (`scripts/make-icon.mjs`), drawn from the top-bar logo. Builds are unsigned; macOS needs signing/notarization before distribution.
+- **Installers**: electron-builder (`electron-builder.yml`), output in `release/`: Windows NSIS (per-user, choose folder), macOS universal dmg, Linux AppImage and deb, all registering the `.markbook` file type. The icon `build/icon.png` (1024 px) is generated by `npm run icon` (`scripts/make-icon.mjs`), drawn from the top-bar logo. Builds are unsigned; macOS needs signing/notarization before distribution.
 
 ## Welcome screen
 
-- **The app starts on a welcome screen** (modelled on Cuebook's sessions screen) instead of reopening the most recent song: "Continuar donde lo dejaste" (latest existing recent song), Nueva canción / Abrir canción / Canción de ejemplo, a short tips card with a link to the manual, and the recent list (filter from 6 entries, × removes an entry without deleting the file, missing files shown dashed). Crash recovery and a `.coreo` passed on the command line still skip it.
+- **The app starts on a welcome screen** (modelled on Cuebook's sessions screen) instead of reopening the most recent song: "Continuar donde lo dejaste" (latest existing recent song), Nueva canción / Abrir canción / Canción de ejemplo, a short tips card with a link to the manual, and the recent list (filter from 6 entries, × removes an entry without deleting the file, missing files shown dashed). Crash recovery and a `.markbook` passed on the command line still skip it.
 - **Recent entries store page and people counts** (optional fields; older entries just show when they were opened).
 - **"Cerrar canción"** in the song menu returns to the welcome screen after the usual unsaved-changes prompt. While on the welcome screen the editor holds an empty placeholder song, so "Nueva canción" offers only library people; only Ctrl+N, Ctrl+O and F1 work there.
 
@@ -124,7 +124,7 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 | Dragging is fluid (60 fps) with 30 people                 | `npm run test:perf`                                                           |
 | Hiding the notes bar enlarges the stage and is remembered | `editing.spec` (hidden sidebar)                                               |
 | Save, close and reopen leaves the song identical          | `acceptance.spec` (byte-equal JSON except `updatedAt`), `files.spec`          |
-| A `.coreo` opened on another computer looks the same      | `acceptance.spec` (moved file, new profile, embedded image drawn)             |
+| A `.markbook` opened on another computer looks the same   | `acceptance.spec` (moved file, new profile, embedded image drawn)             |
 | One PDF page per position, sharp, with notes              | `acceptance.spec` (page count, 2880 px images, notes text), `export.spec`     |
 | A corrupt file shows an error and the app keeps working   | `files.spec`                                                                  |
 | Undo reverts moves, annotations and page changes          | `editing.spec`, `annotations.spec`, `export.spec` (formation tools)           |
@@ -156,3 +156,10 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 - **Cast warnings** (similar colours, repeated initials) use the review colour: they are things a person should check.
 - **Canvas**: selection, handles, guides and the selected travel path use the amber accent. Stage content (backgrounds, grid, people's colours) is unchanged.
 - Visible focus outline (2 px accent) on every control, `color-scheme: dark`, accent-coloured sliders and checkboxes, dialogs on the raised surface with the guide's shadow.
+
+## Name: Markbook (2026-12-07)
+
+- The app is called **Markbook** (SPEC.md still says "Coreo", its working title). Like Cuebook, its sister app for musical theatre, the name is a stage term plus "book": _marks_ are the positions taped on the stage floor.
+- Song files use the **`.markbook`** extension (MIME `application/x-markbook`, appId `app.markbook.desktop`). `.coreo` files are not accepted: the app had not been published.
+- The **icon** is three tape "X" marks, one colour per performer (light grey, green and amber), on the dark surface colour. `scripts/make-icon.mjs` draws it at 1024 px; the top-bar logo is the same design without the background square.
+- Internal names follow: `window.markbook` / `MarkbookApi`, `MARKBOOK_USER_DATA` and `MARKBOOK_AUTOSAVE_MS`, the `markbook.ui` preferences key. The user data folder becomes `Markbook`, so preferences, recent files and the people library of development builds start empty.

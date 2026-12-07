@@ -42,8 +42,11 @@ describe('parseSongJson errors', () => {
   });
 
   it('rejects JSON that is not a song', () => {
-    expect(parseSongJson('[1,2,3]')).toMatchObject({ ok: false, error: { code: 'notACoreoFile' } });
-    expect(parseSongJson('{"hello":"world"}')).toMatchObject({ ok: false, error: { code: 'notACoreoFile' } });
+    expect(parseSongJson('[1,2,3]')).toMatchObject({ ok: false, error: { code: 'notAMarkbookFile' } });
+    expect(parseSongJson('{"hello":"world"}')).toMatchObject({
+      ok: false,
+      error: { code: 'notAMarkbookFile' },
+    });
   });
 
   it('rejects files from a newer version', () => {

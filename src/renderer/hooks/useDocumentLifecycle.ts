@@ -20,11 +20,11 @@ export function useDocumentLifecycle(): void {
   const ready = useFileStore((s) => s.ready);
   const home = useFileStore((s) => s.home);
 
-  // Window title ("● Title — Coreo") and the native "edited" state on macOS.
+  // Window title ("● Title — Markbook") and the native "edited" state on macOS.
   useEffect(() => {
     const name = title || t.topBar.untitledSong;
     document.title = home ? t.app.name : `${dirty ? '● ' : ''}${name} — ${t.app.name}`;
-    void window.coreo.setDocumentState({ dirty: dirty && !home, path: home ? null : filePath });
+    void window.markbook.setDocumentState({ dirty: dirty && !home, path: home ? null : filePath });
   }, [dirty, title, filePath, home]);
 
   // Crash recovery: periodically copy unsaved work to the user data folder.
@@ -33,20 +33,20 @@ export function useDocumentLifecycle(): void {
     if (!ready) return;
     let timer: number | undefined;
     let cancelled = false;
-    void window.coreo.getAppInfo().then(({ autosaveMs }) => {
+    void window.markbook.getAppInfo().then(({ autosaveMs }) => {
       if (cancelled) return;
       timer = window.setInterval(() => {
         const song = useSongStore.getState().song;
         const { savedSong, filePath: path } = useFileStore.getState();
         if (song === savedSong) {
           // Back to the saved state (e.g. undo): the old copy is no longer needed.
-          if (lastWritten.current) void window.coreo.clearRecovery();
+          if (lastWritten.current) void window.markbook.clearRecovery();
           lastWritten.current = null;
           return;
         }
         if (song === lastWritten.current) return;
         lastWritten.current = song;
-        void window.coreo.writeRecovery({ song, path, savedAt: new Date().toISOString() });
+        void window.markbook.writeRecovery({ song, path, savedAt: new Date().toISOString() });
       }, autosaveMs || DEFAULT_AUTOSAVE_MS);
     });
     return () => {
@@ -57,9 +57,9 @@ export function useDocumentLifecycle(): void {
 
   // Events from the main process.
   useEffect(() => {
-    const offClose = window.coreo.onCloseRequested(() => void handleCloseRequested());
-    const offOpen = window.coreo.onOpenFile((path) => void openDocument(path));
-    const offMenu = window.coreo.onMenuCommand(runMenuCommand);
+    const offClose = window.markbook.onCloseRequested(() => void handleCloseRequested());
+    const offOpen = window.markbook.onOpenFile((path) => void openDocument(path));
+    const offMenu = window.markbook.onMenuCommand(runMenuCommand);
     return () => {
       offClose();
       offOpen();
@@ -67,7 +67,7 @@ export function useDocumentLifecycle(): void {
     };
   }, []);
 
-  // Dropping a .coreo file anywhere on the window opens it.
+  // Dropping a .markbook file anywhere on the window opens it.
   useEffect(() => {
     const songFile = (e: DragEvent): File | undefined =>
       [...(e.dataTransfer?.files ?? [])].find((f) => hasSongFileName(f.name));
@@ -78,7 +78,7 @@ export function useDocumentLifecycle(): void {
       const file = songFile(e);
       if (!file) return;
       e.preventDefault();
-      const path = window.coreo.getPathForFile(file);
+      const path = window.markbook.getPathForFile(file);
       if (path) void openDocument(path);
     };
     window.addEventListener('dragover', onDragOver);

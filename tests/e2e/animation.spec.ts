@@ -51,7 +51,7 @@ const moved = (s: Snapshot): number =>
   }).length;
 
 async function openLarge() {
-  const file = join(tempDir(), 'Animación.coreo');
+  const file = join(tempDir(), 'Animación.markbook');
   writeFileSync(file, JSON.stringify(makeLargeSong({ people: 12, pages: 3 })));
   const launched = await launchEditor({ args: [file] });
   apps.push(launched.app);

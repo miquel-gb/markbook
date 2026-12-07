@@ -1,5 +1,5 @@
-// Draws the app icon (the three-dot logo) as a 1024×1024 PNG at build/icon.png.
-// electron-builder derives the Windows .ico and macOS .icns from it.
+// Draws the app icon (three tape "X" marks on a dark rounded square, the Markbook logo) as a
+// 1024×1024 PNG at build/icon.png. electron-builder derives the Windows .ico and macOS .icns.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -7,18 +7,36 @@ import { Buffer } from 'node:buffer';
 import process from 'node:process';
 
 const SIZE = 1024;
-const BACKGROUND = [0x0b, 0x0c, 0x0e];
-const RADIUS = 220; // rounded square corners
-// Same layout as the logo in the top bar (18×18 viewBox).
-const DOTS = [
-  { x: 4, y: 5, color: [0xe0, 0x40, 0xfb] },
-  { x: 13, y: 4, color: [0xff, 0xd6, 0x00] },
-  { x: 9, y: 13, color: [0x26, 0xc6, 0xda] },
+// Designed on a 64×64 grid, like the logo in src/renderer/components/TopBar.tsx.
+const UNIT = SIZE / 64;
+const BACKGROUND = [0x15, 0x15, 0x18];
+const RADIUS = 14 * UNIT; // rounded square corners
+
+/** One strip of tape: a rectangle rotated `angle` degrees around (32, 32), then moved. */
+const strip = (x, y, w, h, angle, dx, dy) => ({ x, y, w, h, angle: (angle * Math.PI) / 180, dx, dy });
+const MARKS = [
+  // Light grey, green and amber marks: one colour per performer.
+  {
+    color: [0xe8, 0xe8, 0xea],
+    strips: [strip(24, 29, 16, 6, 45, -9, -9), strip(24, 29, 16, 6, -45, -9, -9)],
+  },
+  {
+    color: [0x5c, 0xc8, 0xa0],
+    strips: [strip(24, 29, 16, 6, 45, 10, -6), strip(24, 29, 16, 6, -45, 10, -6)],
+  },
+  { color: [0xf2, 0xb8, 0x4b], strips: [strip(20, 28, 24, 8, 42, 0, 11), strip(20, 28, 24, 8, -46, 0, 11)] },
 ];
-// The logo fills the middle 72% of the icon.
-const SCALE = (SIZE * 0.72) / 18;
-const OFFSET = SIZE * 0.14;
-const DOT_R = 3 * SCALE;
+
+function inStrip(s, px, py) {
+  // Undo the move and the rotation, then test the plain rectangle.
+  const x = px / UNIT - s.dx - 32;
+  const y = py / UNIT - s.dy - 32;
+  const cos = Math.cos(-s.angle);
+  const sin = Math.sin(-s.angle);
+  const rx = x * cos - y * sin + 32;
+  const ry = x * sin + y * cos + 32;
+  return rx >= s.x && rx <= s.x + s.w && ry >= s.y && ry <= s.y + s.h;
+}
 
 /** Coverage of a pixel by a shape (4×4 supersampling). */
 function coverage(px, py, inside) {
@@ -40,12 +58,9 @@ for (let y = 0; y < SIZE; y++) {
   pixels[row] = 0; // filter: none
   for (let x = 0; x < SIZE; x++) {
     let rgb = [...BACKGROUND];
-    for (const dot of DOTS) {
-      const cx = OFFSET + dot.x * SCALE;
-      const cy = OFFSET + dot.y * SCALE;
-      if (Math.abs(x - cx) > DOT_R + 2 || Math.abs(y - cy) > DOT_R + 2) continue;
-      const a = coverage(x, y, (sx, sy) => (sx - cx) ** 2 + (sy - cy) ** 2 <= DOT_R ** 2);
-      rgb = rgb.map((c, k) => Math.round(c * (1 - a) + dot.color[k] * a));
+    for (const mark of MARKS) {
+      const a = coverage(x, y, (sx, sy) => mark.strips.some((s) => inStrip(s, sx, sy)));
+      if (a > 0) rgb = rgb.map((c, k) => Math.round(c * (1 - a) + mark.color[k] * a));
     }
     const edge = x < RADIUS || x > SIZE - RADIUS || y < RADIUS || y > SIZE - RADIUS;
     const alpha = edge ? coverage(x, y, inRoundedSquare) : 1;

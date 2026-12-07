@@ -8,11 +8,11 @@ import { useLibraryStore } from './store/libraryStore';
 /**
  * Chooses the start-up document:
  * 1. unsaved work left by a crash (if the user wants it back),
- * 2. a .coreo file the app was launched with (double click),
+ * 2. a .markbook file the app was launched with (double click),
  * 3. otherwise the welcome screen (recent songs, new, open, example).
  */
 export async function bootstrap(): Promise<void> {
-  const api = window.coreo;
+  const api = window.markbook;
   void useLibraryStore.getState().load();
   try {
     const recovery = await api.readRecovery();

@@ -7,7 +7,7 @@ import { errorMessage, isNotFound, writeFileAtomic } from './fsUtils';
 export type ReadSongResult =
   { ok: true; song: Song; repairs: RepairCode[]; migratedFrom?: number } | { ok: false; error: FileError };
 
-/** Reads and validates a .coreo file. Never throws. */
+/** Reads and validates a .markbook file. Never throws. */
 export async function readSongFile(path: string): Promise<ReadSongResult> {
   let text: string;
   try {
@@ -37,9 +37,9 @@ export async function writeSongFile(
   }
 }
 
-/** Makes a safe default file name from a song title ("Acto 1 · Baile" → "Acto 1 · Baile.coreo"). */
+/** Makes a safe default file name from a song title ("Acto 1 · Baile" → "Acto 1 · Baile.markbook"). */
 /** A name that is valid on every OS (no reserved characters, no trailing dots or spaces). */
-export function safeFileName(name: string, fallback = 'Coreo'): string {
+export function safeFileName(name: string, fallback = 'Markbook'): string {
   const clean = name
     // eslint-disable-next-line no-control-regex -- control characters are invalid in file names
     .replace(/[<>:"/\\|?*\u0000-\u001F]/gu, '')
@@ -49,9 +49,9 @@ export function safeFileName(name: string, fallback = 'Coreo'): string {
 }
 
 export function fileNameForTitle(title: string): string {
-  return `${safeFileName(title)}.coreo`;
+  return `${safeFileName(title)}.markbook`;
 }
 
 export function hasSongExtension(path: string): boolean {
-  return path.toLowerCase().endsWith('.coreo');
+  return path.toLowerCase().endsWith('.markbook');
 }

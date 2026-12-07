@@ -22,11 +22,11 @@ export const useLibraryStore = create<LibraryState>()((set, get) => {
   const persist = async (people: LibraryPerson[]): Promise<void> => {
     if (people === get().people) return;
     set({ people });
-    await window.coreo.writeLibrary(people);
+    await window.markbook.writeLibrary(people);
   };
   return {
     people: [],
-    load: async () => set({ people: await window.coreo.readLibrary() }),
+    load: async () => set({ people: await window.markbook.readLibrary() }),
     save: (people, songTitle) => persist(saveToLibrary(get().people, people, songTitle)),
     remove: (id) => persist(removeFromLibrary(get().people, id)),
     recordSong: (song) => persist(recordSongInLibrary(get().people, song)),

@@ -1,5 +1,5 @@
 /**
- * A large song for performance tests, written as plain .coreo JSON (the e2e tests cannot import
+ * A large song for performance tests, written as plain .markbook JSON (the e2e tests cannot import
  * the app's modules): 30 people, 20 pages in varied formations, with annotations and notes.
  */
 const COLORS = [

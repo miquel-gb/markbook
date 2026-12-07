@@ -46,7 +46,7 @@ export interface MainContext {
   recent: RecentFiles;
   recovery: RecoveryStore;
   library: LibraryStore;
-  /** Returns (once) the .coreo file the app was launched with, if any. */
+  /** Returns (once) the .markbook file the app was launched with, if any. */
   takeStartupFile: () => string | null;
   autosaveMs: number;
 }

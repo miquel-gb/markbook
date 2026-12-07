@@ -6,7 +6,7 @@ import { _electron as electron, type ElectronApplication, type Page } from '@pla
 
 export const STAGE_WIDTH = 1920;
 
-export function tempDir(prefix = 'coreo-e2e-'): string {
+export function tempDir(prefix = 'markbook-e2e-'): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 
@@ -14,7 +14,7 @@ export const tempUserData = (): string => tempDir();
 
 export interface LaunchOptions {
   userData?: string;
-  /** Extra command-line arguments (e.g. a .coreo file to open). */
+  /** Extra command-line arguments (e.g. a .markbook file to open). */
   args?: string[];
   env?: Record<string, string>;
 }
@@ -26,7 +26,7 @@ export async function launchApp(
   const userData = options.userData ?? tempUserData();
   const app = await electron.launch({
     args: ['.', ...(options.args ?? [])],
-    env: { ...process.env, COREO_USER_DATA: userData, ...options.env },
+    env: { ...process.env, MARKBOOK_USER_DATA: userData, ...options.env },
   });
   const page = await app.firstWindow();
   await page.waitForLoadState('domcontentloaded');

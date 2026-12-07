@@ -22,7 +22,7 @@ export async function pickBackgroundImage(
   previous?: Background,
   path?: string,
 ): Promise<PickedBackground | null> {
-  const result = await window.coreo.pickImage(path);
+  const result = await window.markbook.pickImage(path);
   if (result.status === 'cancelled') return null;
   if (result.status === 'error') {
     const m = t.background.imageError;

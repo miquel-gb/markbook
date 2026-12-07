@@ -24,7 +24,7 @@ export function WelcomeView() {
 
   useEffect(() => {
     let alive = true;
-    window.coreo.listRecent().then(
+    window.markbook.listRecent().then(
       (list) => alive && setRecent(list),
       () => alive && setRecent([]),
     );
@@ -34,7 +34,7 @@ export function WelcomeView() {
   }, []);
 
   const forget = async (path: string): Promise<void> => {
-    await window.coreo.removeRecent(path);
+    await window.markbook.removeRecent(path);
     setRecent((list) => (list ?? []).filter((r) => r.path !== path));
   };
 
@@ -237,7 +237,7 @@ function describe(r: RecentFile, now: number): string {
   );
 }
 
-/** "…\Coreo\Acto 1.coreo": the file and its folder. */
+/** "…\Markbook\Acto 1.markbook": the file and its folder. */
 export function shortenPath(path: string): string {
   const parts = path.split(/[\\/]/u).filter(Boolean);
   if (parts.length <= 2) return path;

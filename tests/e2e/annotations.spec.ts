@@ -109,7 +109,7 @@ test('a page image background is embedded and survives saving and reopening', as
   const userData = tempUserData();
   const dir = tempDir();
   const imagePath = join(dir, 'plano.png');
-  const songPath = join(dir, 'Con plano.coreo');
+  const songPath = join(dir, 'Con plano.markbook');
   const { app, page } = await open(userData);
 
   // A small red PNG made by Electron itself.

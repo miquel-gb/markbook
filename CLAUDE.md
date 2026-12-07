@@ -1,4 +1,4 @@
-# Coreo
+# Markbook
 
 App de escritorio (Electron + TypeScript + React + Konva) para organizar posiciones de coreografías.
 

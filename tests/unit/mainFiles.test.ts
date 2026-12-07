@@ -7,11 +7,11 @@ import { RecoveryStore } from '../../src/main/files/recovery';
 import { fileNameForTitle, readSongFile, writeSongFile } from '../../src/main/files/songFiles';
 import { makeSong } from './fixtures';
 
-const tempDir = (): string => mkdtempSync(join(tmpdir(), 'coreo-unit-'));
+const tempDir = (): string => mkdtempSync(join(tmpdir(), 'markbook-unit-'));
 
 describe('song files on disk', () => {
   it('writes and reads back a song', async () => {
-    const path = join(tempDir(), 'a.coreo');
+    const path = join(tempDir(), 'a.markbook');
     const song = makeSong();
     const written = await writeSongFile(path, song, new Date('2026-12-06T10:00:00Z'));
     expect(written).toEqual({ ok: true, savedAt: '2026-12-06T10:00:00.000Z' });
@@ -20,7 +20,7 @@ describe('song files on disk', () => {
   });
 
   it('accepts a UTF-8 BOM', async () => {
-    const path = join(tempDir(), 'bom.coreo');
+    const path = join(tempDir(), 'bom.markbook');
     await writeSongFile(path, makeSong());
     writeFileSync(path, `\uFEFF${readFileSync(path, 'utf8')}`);
     expect((await readSongFile(path)).ok).toBe(true);
@@ -28,12 +28,12 @@ describe('song files on disk', () => {
 
   it('reports missing and corrupt files without throwing', async () => {
     const dir = tempDir();
-    expect(await readSongFile(join(dir, 'nope.coreo'))).toMatchObject({
+    expect(await readSongFile(join(dir, 'nope.markbook'))).toMatchObject({
       ok: false,
       error: { code: 'notFound' },
     });
-    writeFileSync(join(dir, 'bad.coreo'), 'garbage');
-    expect(await readSongFile(join(dir, 'bad.coreo'))).toMatchObject({
+    writeFileSync(join(dir, 'bad.markbook'), 'garbage');
+    expect(await readSongFile(join(dir, 'bad.markbook'))).toMatchObject({
       ok: false,
       error: { code: 'invalidJson' },
     });
@@ -46,9 +46,9 @@ describe('song files on disk', () => {
   });
 
   it('builds safe file names from titles', () => {
-    expect(fileNameForTitle('Acto 1 · Baile')).toBe('Acto 1 · Baile.coreo');
-    expect(fileNameForTitle('a/b:c*?')).toBe('abc.coreo');
-    expect(fileNameForTitle('  ...  ')).toBe('Coreo.coreo');
+    expect(fileNameForTitle('Acto 1 · Baile')).toBe('Acto 1 · Baile.markbook');
+    expect(fileNameForTitle('a/b:c*?')).toBe('abc.markbook');
+    expect(fileNameForTitle('  ...  ')).toBe('Markbook.markbook');
   });
 });
 
@@ -66,10 +66,10 @@ describe('recent files', () => {
 
   it('persists and flags files that no longer exist', async () => {
     const dir = tempDir();
-    const existing = join(dir, 'x.coreo');
+    const existing = join(dir, 'x.markbook');
     await writeSongFile(existing, makeSong());
     const recent = new RecentFiles(dir);
-    await recent.add(join(dir, 'gone.coreo'), { title: 'Gone', pageCount: 1, peopleCount: 0 });
+    await recent.add(join(dir, 'gone.markbook'), { title: 'Gone', pageCount: 1, peopleCount: 0 });
     await recent.add(existing, { title: 'X', pageCount: 3, peopleCount: 2 });
     const list = await new RecentFiles(dir).list();
     expect(list.map((e) => [e.title, e.exists, e.pageCount])).toEqual([

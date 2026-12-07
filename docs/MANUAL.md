@@ -1,16 +1,16 @@
-# Manual de uso de Coreo
+# Manual de uso de Markbook
 
-Coreo sirve para planificar dónde está cada persona en cada momento de una coreografía. Una **canción** es una secuencia de **páginas**; cada página es una posición en el escenario, con su letra o sus notas.
+Markbook sirve para planificar dónde está cada persona en cada momento de una coreografía. Una **canción** es una secuencia de **páginas**; cada página es una posición en el escenario, con su letra o sus notas.
 
 ## Pantalla de inicio
 
-Al abrir Coreo aparece la pantalla de inicio:
+Al abrir Markbook aparece la pantalla de inicio:
 
 - **Continuar donde lo dejaste**: abre la última canción con la que trabajaste.
 - **Nueva canción** (Ctrl+N), **Abrir canción** (Ctrl+O) o **Canción de ejemplo**, para ver cómo funciona.
 - **Recientes** (a la derecha): las últimas canciones abiertas o guardadas, con su número de páginas y personas. La × las quita de la lista sin borrar el archivo. Con muchas canciones aparece un cuadro para filtrar.
 
-Para volver aquí, usa **Cerrar canción** en el menú de la canción (si hay cambios sin guardar, Coreo pregunta antes). Si abres Coreo con doble clic en un archivo `.coreo`, va directamente a esa canción.
+Para volver aquí, usa **Cerrar canción** en el menú de la canción (si hay cambios sin guardar, Markbook pregunta antes). Si abres Markbook con doble clic en un archivo `.markbook`, va directamente a esa canción.
 
 ## Primeros pasos
 
@@ -18,7 +18,7 @@ Para volver aquí, usa **Cerrar canción** en el menú de la canción (si hay ca
 2. Escribe el título, elige el fondo del escenario y marca qué personas quieres traer de la canción actual o de la biblioteca.
 3. Pulsa **Crear canción**. Se abre el editor con la primera página.
 4. Coloca a las personas, escribe las notas y crea más páginas con **Nueva página** (Ctrl+Enter).
-5. Guarda con Ctrl+S. Las canciones se guardan como archivos `.coreo`.
+5. Guarda con Ctrl+S. Las canciones se guardan como archivos `.markbook`.
 
 La ventana tiene tres vistas, arriba: **Editor**, **Reparto** y **Ajustes**.
 
@@ -75,14 +75,14 @@ Al seleccionar una anotación aparece una barra para cambiar color, grosor, disc
 
 ## Reparto y biblioteca
 
-En la vista **Reparto** gestionas las personas de la canción: nombre, iniciales (1–3 letras), color y si aparecen **por defecto** en las páginas nuevas. Coreo avisa si dos personas tienen colores muy parecidos o las mismas iniciales.
+En la vista **Reparto** gestionas las personas de la canción: nombre, iniciales (1–3 letras), color y si aparecen **por defecto** en las páginas nuevas. Markbook avisa si dos personas tienen colores muy parecidos o las mismas iniciales.
 
 La **biblioteca de personas** (panel derecho de Reparto) guarda personas para usarlas en otras canciones:
 
 - **Añadir**: trae a la canción a alguien de la biblioteca.
 - **Guardar este reparto en la biblioteca**: guarda a todas las personas de la canción.
 - **Importar personas desde CSV…**: añade personas desde un archivo con columnas `nombre,iniciales,color` (iniciales y color opcionales; se aceptan `,`, `;` o tabuladores y una fila de cabecera).
-- **Copiar reparto de otra canción…**: elige un archivo `.coreo` y trae a sus personas.
+- **Copiar reparto de otra canción…**: elige un archivo `.markbook` y trae a sus personas.
 
 Las personas que ya están en la canción (mismo nombre) no se duplican.
 
@@ -123,8 +123,8 @@ El botón **Presentar** muestra las páginas a pantalla completa, para ensayar c
 ## Guardar y abrir
 
 - **Guardar** (Ctrl+S) y **Guardar como…** (Ctrl+Shift+S).
-- **Abrir…** (Ctrl+O), la lista de **recientes** de la pantalla de inicio o del menú de la canción, o arrastra un archivo `.coreo` a la ventana.
-- Coreo guarda una copia de seguridad mientras trabajas. Si la aplicación se cierra sin guardar, al volver a abrirla te ofrece recuperar los cambios.
+- **Abrir…** (Ctrl+O), la lista de **recientes** de la pantalla de inicio o del menú de la canción, o arrastra un archivo `.markbook` a la ventana.
+- Markbook guarda una copia de seguridad mientras trabajas. Si la aplicación se cierra sin guardar, al volver a abrirla te ofrece recuperar los cambios.
 - Todo se puede deshacer con Ctrl+Z y rehacer con Ctrl+Shift+Z.
 
 ## Atajos de teclado

@@ -149,7 +149,7 @@ async function measure(page: Page) {
 
 test('dragging and paging stay fluid with 30 people and 20 pages', async () => {
   test.setTimeout(180_000);
-  const file = join(tempDir(), 'Rendimiento.coreo');
+  const file = join(tempDir(), 'Rendimiento.markbook');
   writeFileSync(file, JSON.stringify(makeLargeSong()));
   const { app, page } = await launchEditor({ args: [file] });
   try {

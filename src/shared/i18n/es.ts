@@ -5,7 +5,7 @@
  */
 export const es = {
   app: {
-    name: 'Coreo',
+    name: 'Markbook',
   },
   appMenu: {
     file: 'Archivo',
@@ -14,7 +14,7 @@ export const es = {
   nativeDialogs: {
     openTitle: 'Abrir canción',
     saveTitle: 'Guardar canción',
-    fileFilter: 'Canciones de Coreo',
+    fileFilter: 'Canciones de Markbook',
     imageTitle: 'Elegir imagen de fondo',
     imageFilter: 'Imágenes (PNG, JPG, SVG)',
     csvTitle: 'Importar personas desde CSV',
@@ -85,10 +85,10 @@ export const es = {
     openError: {
       title: 'No se pudo abrir la canción',
       saveTitle: 'No se pudo guardar la canción',
-      invalidJson: 'El archivo «{file}» no es una canción de Coreo válida o está dañado.',
-      notACoreoFile: 'El archivo «{file}» no parece una canción de Coreo.',
+      invalidJson: 'El archivo «{file}» no es una canción de Markbook válida o está dañado.',
+      notAMarkbookFile: 'El archivo «{file}» no parece una canción de Markbook.',
       newerVersion:
-        '«{file}» se creó con una versión más nueva de Coreo. Actualiza la aplicación para abrirlo.',
+        '«{file}» se creó con una versión más nueva de Markbook. Actualiza la aplicación para abrirlo.',
       unsupportedVersion: '«{file}» usa un formato antiguo que esta versión no sabe convertir.',
       invalidContent: 'El archivo «{file}» está dañado o incompleto y no se puede abrir.',
       readFailed: 'No se pudo leer «{file}».',
@@ -103,11 +103,11 @@ export const es = {
     recovery: {
       title: 'Recuperar cambios sin guardar',
       message:
-        'Coreo se cerró sin guardar los cambios de «{title}» (copia de {time}). ¿Quieres recuperarlos?',
+        'Markbook se cerró sin guardar los cambios de «{title}» (copia de {time}). ¿Quieres recuperarlos?',
       recover: 'Recuperar',
       discard: 'Descartar',
     },
-    dropHint: 'Suelta el archivo .coreo para abrirlo',
+    dropHint: 'Suelta el archivo .markbook para abrirlo',
   },
   newSong: {
     title: 'Nueva canción',
@@ -416,13 +416,13 @@ export const es = {
     label: 'Inicio',
     continueLabel: 'Continuar donde lo dejaste',
     open: 'Abrir',
-    emptyTitle: 'Te damos la bienvenida a Coreo',
+    emptyTitle: 'Te damos la bienvenida a Markbook',
     emptyMessage:
       'Planifica las posiciones de tu coreografía página a página: quién está dónde en cada momento de la canción.',
     newSong: 'Nueva canción',
     newSongHint: 'Título, fondo y reparto',
     openSong: 'Abrir canción',
-    openSongHint: 'Un archivo .coreo',
+    openSongHint: 'Un archivo .markbook',
     example: 'Canción de ejemplo',
     exampleHint: 'Para ver cómo funciona',
     tipsTitle: 'Para empezar',

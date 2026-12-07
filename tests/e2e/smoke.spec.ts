@@ -1,5 +1,5 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import type { CoreoApi } from '@shared/ipc';
+import type { MarkbookApi } from '@shared/ipc';
 import { killApp, launchEditor } from './helpers';
 
 let app: ElectronApplication;
@@ -26,7 +26,9 @@ test('opens the editor with the four zones and a 16:9 stage', async () => {
 });
 
 test('exposes the typed preload API without Node access', async () => {
-  const info = await window.evaluate(() => (globalThis as unknown as { coreo: CoreoApi }).coreo.getAppInfo());
+  const info = await window.evaluate(() =>
+    (globalThis as unknown as { markbook: MarkbookApi }).markbook.getAppInfo(),
+  );
   expect(info.version).toMatch(/\d+\.\d+\.\d+/u);
   const hasRequire = await window.evaluate(() => typeof (globalThis as { require?: unknown }).require);
   expect(hasRequire).toBe('undefined');

@@ -1,4 +1,4 @@
-# Coreo
+# Markbook
 
 Desktop app (Electron + TypeScript + React + Konva) to plan dancer positions for choreographies, page by page. See `SPEC.md` (Spanish) for the full specification and `DECISIONS.md` for decisions taken along the way.
 
@@ -30,7 +30,7 @@ The user manual (Spanish) is [docs/MANUAL.md](docs/MANUAL.md); the app shows it 
 ```
 src/shared/    model types, constants, pure operations, utils (tested with Vitest)
 src/main/      Electron main process: window, IPC handlers, files
-src/preload/   typed `window.coreo` API exposed to the renderer
+src/preload/   typed `window.markbook` API exposed to the renderer
 src/renderer/  React UI: components, Konva canvas, stores, i18n (es.ts)
 tests/unit/    Vitest
 tests/e2e/     Playwright + Electron

@@ -78,8 +78,8 @@ function ExportDialog({ format: kind, onClose }: { format: ExportFormat; onClose
     try {
       const title = song.title.trim() || t.topBar.untitledSong;
       const result = pdf
-        ? await window.coreo.savePdf(await buildPdf(song, currentIndex, options, onProgress), title)
-        : await window.coreo.saveImages(await buildImages(song, currentIndex, options, onProgress), title);
+        ? await window.markbook.savePdf(await buildPdf(song, currentIndex, options, onProgress), title)
+        : await window.markbook.saveImages(await buildImages(song, currentIndex, options, onProgress), title);
       setProgress(null);
       if (result.status === 'cancelled') return;
       if (result.status === 'error') {
@@ -102,7 +102,7 @@ function ExportDialog({ format: kind, onClose }: { format: ExportFormat; onClose
           { id: 'open', label: pdf ? e.openPdf : e.openFolder, variant: 'primary' },
         ],
       });
-      if (choice === 'open') await window.coreo.openPath(result.path);
+      if (choice === 'open') await window.markbook.openPath(result.path);
     } catch (err) {
       setProgress(null);
       await showMessage({

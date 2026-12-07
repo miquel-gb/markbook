@@ -40,8 +40,8 @@ function Presentation() {
   const page = song.pages[pageIndex];
 
   useEffect(() => {
-    void window.coreo.setFullScreen(true);
-    return () => void window.coreo.setFullScreen(false);
+    void window.markbook.setFullScreen(true);
+    return () => void window.markbook.setFullScreen(false);
   }, []);
 
   useEffect(() => {

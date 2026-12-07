@@ -235,7 +235,7 @@ describe('PDF layout', () => {
   const base = {
     measure,
     date: '6 dic 2026',
-    labels: { page: 'Página 1', notesHeading: 'Notas', app: 'Coreo' },
+    labels: { page: 'Página 1', notesHeading: 'Notas', app: 'Markbook' },
   };
 
   it('picks the pages to export', () => {
