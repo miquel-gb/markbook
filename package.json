@@ -1,7 +1,7 @@
 {
   "name": "markbook",
   "productName": "Markbook",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "description": "Desktop app to plan dancer positions for choreographies, page by page.",
   "main": "./out/main/index.js",
