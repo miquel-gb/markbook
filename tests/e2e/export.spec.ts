@@ -118,6 +118,21 @@ test('formation tools act on the selected people and can be undone', async () =>
   await expect(page.getByTestId('save-status')).toHaveText('Cambios sin guardar');
   await page.keyboard.press('Control+z');
   await expect(page.getByTestId('save-status')).toHaveCount(0);
+
+  // The shapes menu drops down right under its button, inside the window.
+  const shapesButton = bar.getByRole('button', { name: 'Figuras' });
+  await shapesButton.click();
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem')).toHaveCount(6);
+  const button = await shapesButton.boundingBox();
+  const box = await menu.boundingBox();
+  if (!button || !box) throw new Error('Not visible');
+  expect(Math.abs(box.x - button.x)).toBeLessThan(2);
+  expect(box.y - (button.y + button.height)).toBeGreaterThanOrEqual(0);
+  expect(box.y - (button.y + button.height)).toBeLessThan(10);
+  await menu.getByRole('menuitem', { name: 'Círculo' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.getByTestId('save-status')).toHaveText('Cambios sin guardar');
 });
 
 test('people are imported from a CSV file into the cast', async () => {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface MenuItem {
   label: string;
@@ -19,7 +20,11 @@ export interface ContextMenuProps {
   onClose: () => void;
 }
 
-/** Floating menu at a screen position; closes on outside click, Escape, scroll or blur. */
+/**
+ * Floating menu at a screen position; closes on outside click, Escape, scroll or blur. It is
+ * rendered into <body>: inside a transformed parent (like the centred selection bar), a fixed
+ * element would be placed relative to that parent instead of the window.
+ */
 export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x, y });
@@ -57,7 +62,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       ref={ref}
       role="menu"
@@ -94,6 +99,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
           </button>
         ),
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
