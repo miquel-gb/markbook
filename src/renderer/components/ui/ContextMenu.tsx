@@ -86,7 +86,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
               item.onSelect();
             }}
             className={`flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left hover:bg-raised disabled:pointer-events-none disabled:opacity-40 ${
-              item.danger ? 'text-red-400' : ''
+              item.danger ? 'text-danger' : ''
             }`}
           >
             <span className="max-w-80 truncate">{item.label}</span>

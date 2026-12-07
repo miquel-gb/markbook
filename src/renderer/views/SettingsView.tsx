@@ -96,8 +96,10 @@ export function SettingsView() {
                     role="radio"
                     aria-checked={settings.markerStyle === s.id}
                     onClick={() => updateSettings({ markerStyle: s.id })}
-                    className={`rounded px-3 py-1 text-[13px] ${
-                      settings.markerStyle === s.id ? 'bg-raised text-fg' : 'text-muted hover:text-fg'
+                    className={`rounded px-3 py-1 text-[14px] ${
+                      settings.markerStyle === s.id
+                        ? 'bg-accent-soft font-semibold text-accent'
+                        : 'text-muted hover:text-fg'
                     }`}
                   >
                     {s.label}
@@ -141,7 +143,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-8 items-center justify-between gap-4">
-      <span className="text-[13px]">{label}</span>
+      <span className="text-[14px]">{label}</span>
       {children}
     </div>
   );
@@ -167,9 +169,9 @@ function Slider({ value, min, max, step, label, onChange }: SliderProps) {
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
-        className="w-48 accent-[#8AB4FF]"
+        className="w-48 accent-accent"
       />
-      <span className="w-14 text-right text-[13px] text-faint">
+      <span className="w-14 text-right text-[14px] text-faint">
         {format(t.settingsView.units, { value })}
       </span>
     </span>

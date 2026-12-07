@@ -143,3 +143,16 @@ Decisions not covered by `SPEC.md`, or open questions from the spec that have be
 - Short moves (less than about two marker sizes) are trimmed less, so their arrow never flips or disappears.
 - **PDF layout gives priority to the stage image**: margins 28 → 20 pt, a more compact header, and side notes only take the width the stage leaves (at least 110 pt, about 13% of a 16:9 page instead of 25%). On a 16:9 page the stage is now about 80% of the page width (was about 66%).
 - **Texts shrink instead of the image**: notes start at 8 pt and shrink down to 6 pt before the last line is cut with "…"; the legend reserves the rows that 25 people need at 7 pt (fewer rows for smaller casts), and longer casts shrink the legend font (down to 4.5 pt) to stay in that space. Dot size and spacing scale with the font.
+
+## Shared style guide (2026-12-07)
+
+The look follows the style guide of the author's other app (Cuebook, `docs/style-guide.md` in that repository), which replaces the colours of the original mockups:
+
+- **Tokens** in `src/renderer/styles.css`: background `#0b0b0d`, surface `#151518`, raised `#1c1c20`, border `#26262b`, text `#e8e8ea` / muted `#8a8a93`, amber accent `#f2b84b` (with `accent-ink` and `accent-soft`), danger `#ff6b6b`, success ("playing") `#5cc8a0`, review `#ff9a4d`. The old token names (`app`, `panel`, `raised`, `line`, `fg`, `muted`, `faint`, `accent`) are kept so components did not change meaning; `warn` is now the accent, as the guide uses the accent for warnings.
+- **Type**: base size 14 px (was 13); dialog titles 18 px bold, card titles 16 px, screen titles 22–24 px bold.
+- **One filled accent control per view**: "Exportar PDF" in the editor, "Abrir" on the welcome screen's continue card, the confirm button of each dialog, "Nueva persona" in the cast view. Other buttons are surface-coloured with a border that turns muted on hover; destructive buttons only turn red on hover.
+- **View switch** (Editor / Reparto / Ajustes) is a segmented control. Its active option uses the soft accent with accent text, not a filled accent as in the guide, so it does not compete with "Exportar PDF" in the same bar.
+- **Save status** is a status line: "Cambios sin guardar" as an accent badge, "Guardado hace…" in green with ✓. Saving stays manual (Ctrl+S) with crash recovery, as SPEC.md asks; the guide's autosave is not adopted.
+- **Cast warnings** (similar colours, repeated initials) use the review colour: they are things a person should check.
+- **Canvas**: selection, handles, guides and the selected travel path use the amber accent. Stage content (backgrounds, grid, people's colours) is unchanged.
+- Visible focus outline (2 px accent) on every control, `color-scheme: dark`, accent-coloured sliders and checkboxes, dialogs on the raised surface with the guide's shadow.

@@ -35,7 +35,7 @@ export function Sidebar() {
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={`rounded-md py-1.5 font-medium ${
-              tab === item.id ? 'bg-raised text-fg' : 'text-muted hover:text-fg'
+              tab === item.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-fg'
             }`}
           >
             {item.label}

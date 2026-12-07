@@ -70,14 +70,14 @@ export function CastView() {
           <button
             type="button"
             onClick={() => openPersonDialog({ mode: 'create' })}
-            className="rounded-md bg-accent px-4 py-2 font-semibold text-app hover:brightness-110"
+            className="rounded-md bg-accent px-4 py-2 font-semibold text-accent-ink hover:brightness-110"
           >
             {t.cast.newPerson}
           </button>
         </div>
 
         {(similar.length > 0 || duplicates.length > 0) && (
-          <div className="mb-4 space-y-1.5 rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-warn">
+          <div className="mb-4 space-y-1.5 rounded-[10px] border border-review/50 bg-review/10 px-4 py-3 text-review">
             {similar.map(([a, b]) => (
               <Warning
                 key={`${a.id}-${b.id}`}
@@ -118,7 +118,7 @@ export function CastView() {
                 return (
                   <tr
                     key={person.id}
-                    className={`border-t border-line ${flagged.has(person.id) ? 'bg-warn/5' : ''}`}
+                    className={`border-t border-line ${flagged.has(person.id) ? 'bg-review/5' : ''}`}
                   >
                     <td className="py-2 pl-4">
                       <PersonAvatar
@@ -136,7 +136,7 @@ export function CastView() {
                         label={t.sidebar.defaultToggle}
                       />
                     </td>
-                    <td className={`py-2 ${present ? 'text-emerald-400' : 'text-faint'}`}>
+                    <td className={`py-2 ${present ? 'text-playing' : 'text-faint'}`}>
                       {present ? t.sidebar.onStage : t.sidebar.offStage}
                     </td>
                     <td className="py-2">
@@ -199,7 +199,7 @@ function LibraryPanel() {
 
   return (
     <aside className="flex w-[320px] shrink-0 flex-col border-l border-line px-5 py-6" aria-label={l.title}>
-      <h2 className="text-[17px] font-semibold">{l.title}</h2>
+      <h2 className="text-[18px] font-semibold">{l.title}</h2>
       <p className="mt-1 mb-4 text-[12px] text-muted">{l.subtitle}</p>
       <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         {available.map((person) => (
@@ -224,13 +224,13 @@ function LibraryPanel() {
               type="button"
               aria-label={format(l.addNamed, { name: person.name })}
               onClick={() => addFromLibrary(person)}
-              className="rounded-md border border-line px-3 py-1.5 text-[13px] hover:bg-raised"
+              className="rounded-md border border-line px-3 py-1.5 text-[14px] hover:bg-raised"
             >
               {l.add}
             </button>
           </li>
         ))}
-        {available.length === 0 && <li className="py-6 text-center text-[13px] text-faint">{l.empty}</li>}
+        {available.length === 0 && <li className="py-6 text-center text-[14px] text-faint">{l.empty}</li>}
       </ul>
       <div className="mt-4 space-y-2">
         {unsaved && song.people.length > 0 && (
@@ -248,7 +248,7 @@ function PanelButton({ onClick, children }: { onClick: () => void; children: Rea
     <button
       type="button"
       onClick={onClick}
-      className="w-full rounded-md border border-line py-2.5 text-[13px] hover:bg-raised"
+      className="w-full rounded-md border border-line py-2.5 text-[14px] hover:bg-raised"
     >
       {children}
     </button>

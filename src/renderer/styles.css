@@ -1,18 +1,41 @@
 @import 'tailwindcss';
 
+/*
+ * Colours, type and shapes follow the shared style guide (Cuebook's docs/style-guide.md):
+ * dark and quiet, one filled accent action per view, every status colour means one thing.
+ */
 @theme {
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
 
-  --color-app: #0e0f12;
-  --color-panel: #121318;
-  --color-raised: #1a1c22;
-  --color-line: #23262d;
-  --color-fg: #e6e8ec;
-  --color-muted: #8b909a;
-  --color-faint: #5c616b;
-  --color-accent: #8ab4ff;
-  --color-accent-soft: #1b2a45;
-  --color-warn: #f5b942;
+  /* App background; sunken text inputs. */
+  --color-app: #0b0b0d;
+  /* Panels, bars, cards, default buttons. */
+  --color-panel: #151518;
+  /* Dialogs, floating cards, hovered rows. */
+  --color-raised: #1c1c20;
+  /* Every border and divider; empty tracks. */
+  --color-line: #26262b;
+  --color-fg: #e8e8ea;
+  /* Secondary text, hints, idle icons; hover border of buttons. */
+  --color-muted: #8a8a93;
+  /* Least important text (placeholders, disabled hints). */
+  --color-faint: #5f5f68;
+  /* The main action, selection, focus, "in progress", warnings. */
+  --color-accent: #f2b84b;
+  /* Text and icons on accent backgrounds. */
+  --color-accent-ink: #1a1408;
+  /* Tinted background of a highlighted card (with an accent border). */
+  --color-accent-soft: #2a2112;
+  /* Warnings use the accent. */
+  --color-warn: #f2b84b;
+  /* Errors and destructive actions. */
+  --color-danger: #ff6b6b;
+  /* Live, running, success ("Guardado"). */
+  --color-playing: #5cc8a0;
+  /* "A person should check this". */
+  --color-review: #ff9a4d;
+
+  --radius-card: 10px;
 }
 
 html,
@@ -26,10 +49,50 @@ body {
   background: var(--color-app);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   overflow: hidden;
+  color-scheme: dark;
+}
+
+/* Visible focus on every focusable control. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Outlined pill: the colour is the meaning (accent = modified/warning, danger = error). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+input[type='range'],
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-accent);
 }
 
 textarea,
@@ -43,7 +106,7 @@ input {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2d35;
+  background: #34343b;
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -59,18 +122,18 @@ input {
 }
 .manual h1 {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 12px;
 }
 .manual h2 {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   margin: 28px 0 8px;
   padding-top: 4px;
   scroll-margin-top: 8px;
 }
 .manual h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   margin: 18px 0 6px;
 }

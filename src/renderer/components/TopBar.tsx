@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Play } from 'lucide-react';
+import { Check, ChevronDown, Play } from 'lucide-react';
 import type { RecentFile } from '@shared/ipc';
 import { closeDocument, openDocument, saveDocument } from '../documentActions';
 import { format, t } from '../i18n';
@@ -24,23 +24,26 @@ export function TopBar() {
   const setView = useUiStore((s) => s.setView);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-4 border-b border-line bg-app px-4">
+    <header className="flex h-12 shrink-0 items-center gap-4 border-b border-line bg-panel px-4">
       <div className="flex items-center gap-2">
         <Logo />
-        <span className="text-[15px] font-semibold">{t.app.name}</span>
+        <span className="text-[16px] font-bold">{t.app.name}</span>
       </div>
 
       <SongMenuButton title={title || t.topBar.untitledSong} />
 
-      <nav className="flex items-center gap-1" aria-label={t.nav.views}>
+      <nav
+        className="flex items-center gap-0.5 rounded-lg border border-line bg-app p-0.5"
+        aria-label={t.nav.views}
+      >
         {VIEWS.map((v) => (
           <button
             key={v.id}
             type="button"
             onClick={() => setView(v.id)}
             aria-current={view === v.id ? 'page' : undefined}
-            className={`rounded-md px-3 py-1.5 ${
-              view === v.id ? 'bg-raised text-fg' : 'text-muted hover:text-fg'
+            className={`rounded-md px-3 py-1 ${
+              view === v.id ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-fg'
             }`}
           >
             {v.label}
@@ -54,7 +57,7 @@ export function TopBar() {
           type="button"
           onClick={startPresentation}
           title="F5"
-          className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 hover:bg-raised"
+          className="flex items-center gap-2 rounded-md border border-line bg-panel px-3 py-1.5 hover:border-muted"
         >
           <Play size={12} fill="currentColor" />
           {t.topBar.present}
@@ -63,7 +66,7 @@ export function TopBar() {
           type="button"
           onClick={() => useDialogStore.getState().setExportDialog('pdf')}
           title="Ctrl+P"
-          className="rounded-md bg-fg px-3.5 py-1.5 font-semibold text-app hover:bg-white"
+          className="rounded-md border border-accent bg-accent px-3 py-1.5 font-semibold text-accent-ink hover:brightness-110"
         >
           {t.topBar.exportPdf}
         </button>
@@ -131,7 +134,7 @@ function SongMenuButton({ title }: { title: string }) {
         onClick={() => void open()}
         aria-haspopup="menu"
         aria-label={`${t.topBar.songMenu}: ${title}`}
-        className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5 text-[13px] hover:bg-raised"
+        className="flex items-center gap-2 rounded-md border border-line bg-panel px-3 py-1.5 font-semibold hover:border-muted"
       >
         <span className="max-w-72 truncate">{title}</span>
         <ChevronDown size={14} className="text-muted" />
@@ -164,8 +167,7 @@ function SaveStatus() {
 
   if (dirty) {
     return (
-      <span className="flex items-center gap-1.5 text-warn" data-testid="save-status">
-        <span className="h-2 w-2 rounded-full bg-warn" aria-hidden="true" />
+      <span className="badge text-accent" role="status" data-testid="save-status">
         {t.topBar.unsaved}
       </span>
     );
@@ -174,7 +176,12 @@ function SaveStatus() {
   // A save that happened after the last tick counts as "just now".
   const ago = formatRelativeTime(lastSavedAt, Math.max(now, lastSavedAt));
   return (
-    <span className="text-muted" data-testid="save-status">
+    <span
+      className="flex items-center gap-1 text-[12px] text-playing"
+      role="status"
+      data-testid="save-status"
+    >
+      <Check size={13} aria-hidden="true" />
       {ago === t.relativeTime.moment ? t.topBar.savedJustNow : format(t.topBar.savedAgo, { time: ago })}
     </span>
   );

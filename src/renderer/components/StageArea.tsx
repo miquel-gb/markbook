@@ -169,7 +169,7 @@ export function StageArea() {
         <>
           <div
             ref={scrollRef}
-            className="min-h-0 flex-1 overflow-auto [scrollbar-color:#2c2f37_transparent]"
+            className="min-h-0 flex-1 overflow-auto [scrollbar-color:#34343b_transparent]"
             data-testid="stage-scroll"
             onMouseDownCapture={onMouseDownCapture}
           >
@@ -215,7 +215,7 @@ function SelectionBar() {
     <div
       role="toolbar"
       aria-label={t.selection.bar}
-      className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-line bg-panel/95 px-3 py-1 shadow-lg"
+      className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-line bg-raised px-3 py-1 whitespace-nowrap shadow-[0_8px_30px_rgb(0_0_0/50%)]"
     >
       <span className="mr-2 text-muted">
         {selected.length === 1 ? t.selection.countOne : format(t.selection.count, { count: selected.length })}

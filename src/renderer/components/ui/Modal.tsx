@@ -47,17 +47,17 @@ export function Modal({ title, onClose, children, footer, widthClass = 'w-[480px
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${widthClass} max-h-[90vh] overflow-hidden rounded-xl border border-line bg-panel shadow-2xl outline-none`}
+        className={`${widthClass} max-h-[90vh] overflow-hidden rounded-xl border border-line bg-raised shadow-[0_10px_40px_rgb(0_0_0/55%)] outline-none`}
       >
         <header className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 id={titleId} className="text-[17px] font-semibold">
+          <h2 id={titleId} className="text-[18px] font-bold">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="rounded-md p-1 text-muted hover:bg-raised hover:text-fg"
+            className="rounded-md p-1 text-muted hover:text-fg"
           >
             <X size={16} />
           </button>
@@ -79,15 +79,17 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' }) {
   const styles = {
-    primary: 'bg-fg text-app font-semibold hover:bg-white',
-    secondary: 'border border-line text-fg hover:bg-raised',
-    danger: 'bg-red-500 text-white font-semibold hover:bg-red-400',
+    // The one main action of a dialog.
+    primary: 'border border-accent bg-accent text-accent-ink font-semibold hover:brightness-110',
+    secondary: 'border border-line bg-panel text-fg hover:border-muted',
+    // Destructive: default look, red on hover (the safe choice is the primary button).
+    danger: 'border border-line bg-panel text-fg hover:border-danger hover:text-danger',
   }[variant];
   return (
     <button
       type="button"
       {...props}
-      className={`rounded-md px-4 py-2 disabled:pointer-events-none disabled:opacity-50 ${styles} ${className}`}
+      className={`rounded-md px-3 py-[7px] disabled:pointer-events-none disabled:opacity-40 ${styles} ${className}`}
     />
   );
 }

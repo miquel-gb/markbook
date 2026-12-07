@@ -39,7 +39,7 @@ function PageBackgroundDialog({ pageId, onClose }: { pageId: string; onClose: ()
             name={radioName}
             checked={!own}
             onChange={() => setPageBackground(pageId, null)}
-            className="accent-[#8AB4FF]"
+            className="accent-accent"
           />
           {t.background.useSongBackground}
         </label>
@@ -49,7 +49,7 @@ function PageBackgroundDialog({ pageId, onClose }: { pageId: string; onClose: ()
             name={radioName}
             checked={!!own}
             onChange={() => setPageBackground(pageId, song.settings.background)}
-            className="accent-[#8AB4FF]"
+            className="accent-accent"
           />
           {t.background.ownBackground}
         </label>

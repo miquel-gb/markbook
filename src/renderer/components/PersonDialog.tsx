@@ -124,7 +124,7 @@ function PersonDialog({ state, onClose }: { state: PersonDialogState; onClose: (
           </div>
           <div className="-mt-2 space-y-1 text-[12px]">
             <p className="text-faint">{t.personDialog.initialsHint}</p>
-            {showErrors && nameMissing && <p className="text-red-400">{t.personDialog.nameRequired}</p>}
+            {showErrors && nameMissing && <p className="text-danger">{t.personDialog.nameRequired}</p>}
             {sameInitials.length > 0 && (
               <p className="text-warn">
                 {format(t.personDialog.duplicateInitials, { names: names(sameInitials) })}

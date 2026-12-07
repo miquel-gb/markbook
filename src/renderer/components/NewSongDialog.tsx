@@ -127,9 +127,7 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
               placeholder={n.songTitlePlaceholder}
               className="w-full rounded-md border border-line bg-app px-3 py-2.5 outline-none focus:border-accent"
             />
-            {showErrors && !title.trim() && (
-              <p className="mt-1 text-[12px] text-red-400">{n.titleRequired}</p>
-            )}
+            {showErrors && !title.trim() && <p className="mt-1 text-[12px] text-danger">{n.titleRequired}</p>}
           </div>
 
           <fieldset>
@@ -151,7 +149,7 @@ function NewSongDialog({ onClose }: { onClose: () => void }) {
                   className="block h-full w-full rounded bg-black"
                   style={{
                     backgroundImage:
-                      'linear-gradient(#2a2d35 1px, transparent 1px), linear-gradient(90deg, #2a2d35 1px, transparent 1px)',
+                      'linear-gradient(#26262b 1px, transparent 1px), linear-gradient(90deg, #26262b 1px, transparent 1px)',
                     backgroundSize: '12px 12px',
                   }}
                 />

@@ -94,7 +94,7 @@ export function BackgroundEditor({ value, assets, onChange }: BackgroundEditorPr
       </div>
 
       {value.kind === 'color' && (
-        <label className="flex items-center gap-3 text-[13px] text-muted">
+        <label className="flex items-center gap-3 text-[14px] text-muted">
           <input
             type="color"
             value={value.color}
@@ -110,14 +110,14 @@ export function BackgroundEditor({ value, assets, onChange }: BackgroundEditorPr
       {value.kind === 'image' && (
         <div className="space-y-3">
           {choice === 'image' && image && (
-            <p className="flex items-center gap-2 text-[13px] text-muted">
+            <p className="flex items-center gap-2 text-[14px] text-muted">
               <ImageIcon size={14} />
               <span className="truncate">{image.name}</span>
             </p>
           )}
           {choice === 'image' && (
             <div className="flex items-center gap-3">
-              <span className="w-20 text-[13px] text-muted">{t.background.fit}</span>
+              <span className="w-20 text-[14px] text-muted">{t.background.fit}</span>
               <div
                 className="flex rounded-md border border-line p-0.5"
                 role="radiogroup"
@@ -130,8 +130,10 @@ export function BackgroundEditor({ value, assets, onChange }: BackgroundEditorPr
                     role="radio"
                     aria-checked={value.fit === f.id}
                     onClick={() => onChange({ ...value, fit: f.id })}
-                    className={`rounded px-3 py-1 text-[13px] ${
-                      value.fit === f.id ? 'bg-raised text-fg' : 'text-muted hover:text-fg'
+                    className={`rounded px-3 py-1 text-[14px] ${
+                      value.fit === f.id
+                        ? 'bg-accent-soft font-semibold text-accent'
+                        : 'text-muted hover:text-fg'
                     }`}
                   >
                     {f.label}
@@ -141,7 +143,7 @@ export function BackgroundEditor({ value, assets, onChange }: BackgroundEditorPr
             </div>
           )}
           <label className="flex items-center gap-3">
-            <span className="w-20 text-[13px] text-muted">{t.background.opacity}</span>
+            <span className="w-20 text-[14px] text-muted">{t.background.opacity}</span>
             <input
               type="range"
               min={10}
@@ -150,9 +152,9 @@ export function BackgroundEditor({ value, assets, onChange }: BackgroundEditorPr
               value={Math.round(value.opacity * 100)}
               onChange={(e) => onChange({ ...value, opacity: Number(e.target.value) / 100 })}
               aria-label={t.background.opacity}
-              className="w-48 accent-[#8AB4FF]"
+              className="w-48 accent-accent"
             />
-            <span className="w-10 text-right text-[13px] text-faint">{Math.round(value.opacity * 100)}%</span>
+            <span className="w-10 text-right text-[14px] text-faint">{Math.round(value.opacity * 100)}%</span>
           </label>
         </div>
       )}

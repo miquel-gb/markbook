@@ -33,7 +33,7 @@ import { StageBackdrop, usePeopleById } from './PageScene';
 import { EDITOR_TRANSITION_S, LeavingMarkers, usePageTransition } from './usePageTransition';
 import { TextEditor } from './TextEditor';
 
-const ACCENT = '#8AB4FF';
+const ACCENT = '#F2B84B';
 /** Below this size (logical units) a rubber-band drag counts as a click on the empty stage. */
 const MIN_BAND = 6;
 /** Arrows and lines shorter than this (logical units) are not created. */
@@ -669,7 +669,7 @@ export function EditorCanvas({ width }: { width: number }) {
             borderStroke={ACCENT}
             borderDash={multi ? [6, 4] : undefined}
             anchorStroke={ACCENT}
-            anchorFill="#0E0F12"
+            anchorFill="#0B0B0D"
             anchorSize={10}
             anchorCornerRadius={2}
             boundBoxFunc={(oldBox, newBox) => (newBox.width < 8 || newBox.height < 8 ? oldBox : newBox)}
@@ -719,14 +719,14 @@ export function EditorCanvas({ width }: { width: number }) {
                 stroke={ACCENT}
                 strokeWidth={2}
                 dash={[8, 6]}
-                fill="rgba(138,180,255,0.08)"
+                fill="rgba(242,184,75,0.08)"
               />
             )}
             {hovered && hoveredPerson && (
               <Label x={hovered.x} y={hovered.y - radius - 14}>
                 <Tag
-                  fill="#1A1C22"
-                  stroke="#2E323B"
+                  fill="#1C1C20"
+                  stroke="#26262B"
                   strokeWidth={1.5}
                   cornerRadius={8}
                   pointerDirection="down"
@@ -738,7 +738,7 @@ export function EditorCanvas({ width }: { width: number }) {
                   fontFamily={CANVAS_FONT}
                   fontSize={24}
                   padding={12}
-                  fill="#E6E8EC"
+                  fill="#E8E8EA"
                 />
               </Label>
             )}
@@ -785,7 +785,7 @@ function EndpointHandles({ annotation, scale, getNode, setCursor }: EndpointHand
           x={annotation.points[i * 2] ?? 0}
           y={annotation.points[i * 2 + 1] ?? 0}
           radius={radius}
-          fill="#0E0F12"
+          fill="#0B0B0D"
           stroke={ACCENT}
           strokeWidth={2 / scale}
           draggable
@@ -996,7 +996,7 @@ function TravelHandle({
       x={m.x}
       y={m.y}
       radius={HANDLE_RADIUS_PX / scale}
-      fill="#0E0F12"
+      fill="#0B0B0D"
       stroke={ACCENT}
       strokeWidth={2 / scale}
       draggable

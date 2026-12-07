@@ -101,7 +101,7 @@ function Presentation() {
           </Stage>
         )}
       </div>
-      <div className="flex h-8 shrink-0 items-center justify-between px-4 text-[12px] text-[#5C616B]">
+      <div className="flex h-8 shrink-0 items-center justify-between px-4 text-[12px] text-faint">
         <span data-testid="presentation-page">
           {format(t.status.pageOf, { current: pageIndex + 1, total })}
         </span>

@@ -47,14 +47,14 @@ export function WelcomeView() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-app px-4">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-4">
         <Logo />
-        <span className="text-[15px] font-semibold">{t.app.name}</span>
+        <span className="text-[16px] font-bold">{t.app.name}</span>
         <button
           type="button"
           onClick={openManual}
           title="F1"
-          className="ml-auto flex items-center gap-2 rounded-md border border-line px-3 py-1.5 hover:bg-raised"
+          className="ml-auto flex items-center gap-2 rounded-md border border-line bg-panel px-3 py-1.5 hover:border-muted"
         >
           <BookOpen size={14} />
           {w.manual}
@@ -72,20 +72,20 @@ export function WelcomeView() {
           ) : latest ? (
             <div className="flex flex-col items-start gap-1 rounded-xl border border-accent bg-accent-soft px-5 py-[18px]">
               <span className="text-[12px] text-accent">{w.continueLabel}</span>
-              <strong className="text-[22px] font-semibold">{latest.title || t.topBar.untitledSong}</strong>
+              <strong className="text-[24px] font-bold">{latest.title || t.topBar.untitledSong}</strong>
               <span className="text-muted">{describe(latest, now)}</span>
               <button
                 type="button"
                 data-testid="welcome-continue"
                 onClick={() => void openDocument(latest.path)}
-                className="mt-2.5 rounded-md bg-accent px-6 py-2 font-semibold text-app hover:brightness-110"
+                className="mt-2.5 rounded-xl bg-accent px-6 py-2 font-semibold text-accent-ink hover:brightness-110"
               >
                 {w.open}
               </button>
             </div>
           ) : (
             <div className="flex flex-col items-start gap-1 rounded-xl border border-line bg-panel px-5 py-[18px]">
-              <strong className="text-[22px] font-semibold">{w.emptyTitle}</strong>
+              <strong className="text-[24px] font-bold">{w.emptyTitle}</strong>
               <span className="text-muted">{w.emptyMessage}</span>
             </div>
           )}
@@ -113,7 +113,7 @@ export function WelcomeView() {
             />
           </div>
 
-          <div className="flex flex-col items-start gap-1.5 rounded-[10px] border border-line px-4 py-3.5 text-muted">
+          <div className="flex flex-col items-start gap-1.5 rounded-[10px] border border-line bg-panel px-4 py-3.5 text-muted">
             <strong className="font-semibold text-fg">{w.tipsTitle}</strong>
             <ul className="grid list-disc gap-1 pl-[18px]">
               {w.tips.map((tip) => (
@@ -128,7 +128,7 @@ export function WelcomeView() {
 
         <section className="flex min-w-0 flex-col gap-2.5">
           <div className="flex items-center gap-3">
-            <h2 className="text-[15px] font-semibold">{w.recent}</h2>
+            <h2 className="text-[16px] font-bold">{w.recent}</h2>
             {list.length >= FILTER_FROM && (
               <input
                 aria-label={w.filterLabel}
@@ -162,9 +162,7 @@ export function WelcomeView() {
                         {format(w.ago, { time: formatRelativeTime(Date.parse(r.openedAt), now) })}
                       </span>
                     ) : (
-                      <span className="ml-auto shrink-0 rounded bg-red-500/15 px-1.5 text-[11px] text-red-300">
-                        {w.missing}
-                      </span>
+                      <span className="badge ml-auto shrink-0 text-danger">{w.missing}</span>
                     )}
                   </span>
                   <span className="truncate text-[12px] text-muted">
@@ -176,7 +174,7 @@ export function WelcomeView() {
                   title={w.remove}
                   aria-label={format(w.removeNamed, { title: r.title || t.topBar.untitledSong })}
                   onClick={() => void forget(r.path)}
-                  className="rounded-md p-1.5 text-muted hover:bg-raised hover:text-fg"
+                  className="rounded-md p-1.5 text-muted hover:text-fg"
                 >
                   <X size={14} />
                 </button>

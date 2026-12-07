@@ -241,7 +241,7 @@ function ExportDialog({ format: kind, onClose }: { format: ExportFormat; onClose
         </div>
         <div className="min-w-0 flex-1">
           <div className="mb-2 text-muted">{format(e.preview, { current: previewIndex + 1, total })}</div>
-          <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-line bg-[#0B0C0E] p-5">
+          <div className="flex aspect-[4/3] items-center justify-center rounded-lg border border-line bg-app p-5">
             <Preview
               song={song}
               pageIndex={previewIndex}
@@ -286,7 +286,7 @@ function Segmented<T extends string>({
           aria-checked={item.id === value}
           onClick={() => onChange(item.id)}
           className={`flex-1 rounded-md px-2 py-1.5 ${
-            item.id === value ? 'bg-raised font-medium text-fg' : 'text-muted hover:text-fg'
+            item.id === value ? 'bg-accent-soft font-semibold text-accent' : 'text-muted hover:text-fg'
           }`}
         >
           {item.label}

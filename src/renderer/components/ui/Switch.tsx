@@ -15,7 +15,7 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       title={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-8 shrink-0 items-center rounded-full transition-colors ${
-        checked ? 'bg-accent' : 'bg-[#2c2f37]'
+        checked ? 'bg-accent' : 'bg-line'
       }`}
     >
       <span
