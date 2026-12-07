@@ -146,6 +146,9 @@ test('the window opens where it was left, with its size', async () => {
   const first = track(await launchApp({ userData }));
   // The renderer must be listening before it is asked to close.
   await expect(first.page.getByRole('main', { name: 'Inicio' })).toBeVisible();
+  await expect(first.page.getByTestId('welcome-credits')).toHaveText(
+    /^Markbook \d+\.\d+\.\d+ · Creado por Miquel Ginés Borràs$/u,
+  );
   const wanted = await first.app.evaluate(({ BrowserWindow, screen }) => {
     const area = screen.getPrimaryDisplay().workArea;
     // Something that fits even on a CI runner's 1024 × 768 screen.

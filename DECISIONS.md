@@ -200,3 +200,7 @@ The look follows the style guide of the author's other app (Cuebook, `docs/style
 
 - "Tresbolillo" (staggered rows) is a variant of the block: rows alternate between `cols` and `cols - 1` places, each centred, so every row is shifted half a gap from the next and nobody stands right behind someone. Rows are 0.8 × the spacing apart (closer than the block), which keeps the nearest neighbour in the next row at about the normal spacing. A shorter front row keeps its row's half-gap grid, so the staggering holds.
 - The workflows use `actions/checkout`, `actions/setup-node` and `actions/upload-artifact` v7, which run on Node 24 (v4 ran on Node 20, which GitHub has deprecated).
+
+## Authorship
+
+- The welcome screen ends with a discreet footer, "Markbook <version> · Creado por Miquel Ginés Borràs" (version from the app). The same author is in `package.json` (`author`) and in the installer's copyright and maintainer fields. The README no longer has a roadmap.

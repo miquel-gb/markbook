@@ -257,13 +257,6 @@ End-to-end tests (Playwright for Electron) drive the built app in a temporary pr
 fixed 1440 × 900 size: files and recovery, the editor, annotations and backgrounds, the cast,
 exports and the presentation. A smoke test starts the packaged app after each release build.
 
-## Roadmap
-
-- Code signing for the installer
-- Automatic updates from GitHub Releases
-- Music and timing: a timestamp or a track position per page
-- Builds for macOS and Linux (already configured in `electron-builder.yml`)
-
 ## Licence
 
-Private project. All rights reserved.
+© 2026 Miquel Ginés Borràs. Private project. All rights reserved.

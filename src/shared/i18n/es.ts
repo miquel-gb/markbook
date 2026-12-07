@@ -443,6 +443,7 @@ export const es = {
       'O muestra la página anterior; F5 presenta a pantalla completa.',
     ],
     manualLink: 'Abrir el manual (F1)',
+    credits: 'Markbook {version} · Creado por Miquel Ginés Borràs',
     manual: 'Manual',
     recent: 'Recientes',
     recentEmpty: 'Las canciones que abras o guardes aparecerán aquí.',

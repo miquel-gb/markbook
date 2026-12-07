@@ -20,7 +20,12 @@ export function WelcomeView() {
   const [filter, setFilter] = useState('');
   // Relative times are computed once, when the screen opens.
   const [now] = useState(() => Date.now());
+  const [version, setVersion] = useState<string | null>(null);
   const w = t.welcome;
+
+  useEffect(() => {
+    void window.markbook.getAppInfo().then((info) => setVersion(info.version));
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -183,6 +188,10 @@ export function WelcomeView() {
           </ul>
         </section>
       </main>
+
+      <footer className="shrink-0 py-3 text-center text-[12px] text-faint" data-testid="welcome-credits">
+        {version ? format(w.credits, { version }) : ' '}
+      </footer>
     </div>
   );
 }

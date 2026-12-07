@@ -1,7 +1,7 @@
 # Installers: `npm run dist` (current platform) or `npm run dist:dir` (unpacked, for testing).
 appId: app.markbook.desktop
 productName: Markbook
-copyright: Copyright © 2026 Markbook
+copyright: Copyright © 2026 Miquel Ginés Borràs
 directories:
   output: release
   buildResources: build
@@ -38,5 +38,5 @@ linux:
   target: [AppImage, deb]
   category: Utility
   icon: build/icon.png
-  maintainer: Markbook
+  maintainer: Miquel Ginés Borràs
   artifactName: Markbook-${version}-${arch}.${ext}
