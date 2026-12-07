@@ -188,3 +188,18 @@ input {
 .manual a {
   color: var(--color-accent);
 }
+.manual img {
+  display: block;
+  max-width: 100%;
+  margin: 12px 0;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+}
+.manual li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -20px;
+}
+.manual input[type='checkbox'] {
+  margin-right: 8px;
+  accent-color: var(--color-accent);
+}

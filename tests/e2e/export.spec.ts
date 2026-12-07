@@ -125,9 +125,13 @@ test('the user manual opens with F1', async () => {
   const { page } = await open();
   await page.keyboard.press('F1');
   const manual = page.getByRole('dialog', { name: 'Manual de uso' });
-  await expect(manual.getByRole('heading', { name: 'Modo presentación (F5)' })).toBeVisible();
-  await manual.getByRole('button', { name: 'Exportar' }).click();
+  await expect(manual.getByRole('heading', { name: '9. Modo presentación (F5)' })).toBeVisible();
+  // Screenshots are bundled with the app and load.
+  const image = manual.getByRole('img', { name: /^Editor con las miniaturas/u });
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1440);
+  await manual.getByRole('button', { name: '8. Exportar' }).click();
   await page.keyboard.press('Escape');
   await expect(manual).toBeHidden();
-  expect(existsSync(join(process.cwd(), 'docs', 'MANUAL.md'))).toBe(true);
+  expect(existsSync(join(process.cwd(), 'docs', 'manual-usuario.md'))).toBe(true);
 });

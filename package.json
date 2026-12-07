@@ -16,6 +16,7 @@
     "test:e2e": "electron-vite build && playwright test",
     "test:perf": "electron-vite build && playwright test -c playwright.perf.config.mts",
     "test:packaged": "playwright test -c playwright.packaged.config.mts",
+    "docs:images": "electron-vite build && playwright test -c playwright.docs.config.mts",
     "format": "prettier --write .",
     "icon": "node scripts/make-icon.mjs",
     "dist": "electron-vite build && electron-builder --publish never",

@@ -11,6 +11,7 @@
     "playwright.config.mts",
     "playwright.perf.config.mts",
     "playwright.packaged.config.mts",
+    "playwright.docs.config.mts",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*"

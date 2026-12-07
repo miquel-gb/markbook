@@ -1,9 +1,27 @@
 import { useMemo, useRef } from 'react';
 import { marked } from 'marked';
-import manualSource from '../../../docs/MANUAL.md?raw';
+import manualSource from '../../../docs/manual-usuario.md?raw';
 import { t } from '../i18n';
 import { useDialogStore } from '../store/dialogStore';
 import { Modal } from './ui/Modal';
+
+/** Screenshots the manual links as `images/<name>.png`, bundled with the app. */
+const IMAGES = import.meta.glob<string>('../../../docs/images/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+const IMAGE_URLS = new Map(
+  Object.entries(IMAGES).map(([path, url]) => [`images/${path.split('/').pop() ?? ''}`, url]),
+);
+
+/** Points the manual's relative image paths at the bundled files. */
+function withBundledImages(html: string): string {
+  return html.replace(/src="(images\/[^"]+)"/gu, (match, src: string) => {
+    const url = IMAGE_URLS.get(src);
+    return url ? `src="${url}" loading="lazy"` : match;
+  });
+}
 
 export function ManualDialogHost() {
   const open = useDialogStore((s) => s.manualOpen);
@@ -23,11 +41,11 @@ function sections(source: string): string[] {
 }
 
 /**
- * The user manual (docs/MANUAL.md, bundled with the app) rendered in a dialog. It is our own
+ * The user manual (docs/manual-usuario.md, bundled with the app) rendered in a dialog. It is our own
  * file, so its HTML is trusted.
  */
 function ManualDialog({ onClose }: { onClose: () => void }) {
-  const html = useMemo(() => marked.parse(manualSource, { async: false }), []);
+  const html = useMemo(() => withBundledImages(marked.parse(manualSource, { async: false })), []);
   const toc = useMemo(() => sections(manualSource), []);
   const bodyRef = useRef<HTMLDivElement>(null);
 
